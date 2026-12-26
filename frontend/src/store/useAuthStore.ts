@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { ApiError, apiRequest } from '../utils/apiClient';
 
 export interface UserProfile {
   id: string;
@@ -6,18 +7,27 @@ export interface UserProfile {
   emailOrPhone: string;
   businessCategory?: string;
   role: 'owner' | 'analyst' | 'investor';
+  plan?: 'free' | 'pro' | 'enterprise';
   createdAt: string;
+}
+
+interface BackendAuthResponse {
+  user: UserProfile;
+  access_token: string;
+  token_type: string;
 }
 
 interface AuthState {
   user: UserProfile | null;
   isAuthenticated: boolean;
   isGuest: boolean;
+  isOfflineDemo: boolean;
   token: string | null;
   authMode: 'login' | 'register';
 
   // Actions
   setAuthMode: (mode: 'login' | 'register') => void;
+  verifySession: () => Promise<void>;
   login: (emailOrPhone: string, password: string) => Promise<{ success: boolean; error?: string }>;
   register: (
     name: string,
@@ -32,35 +42,81 @@ interface AuthState {
 
 const STORAGE_KEY = 'makonsense_auth_session';
 
-const loadSavedSession = (): { user: UserProfile | null; token: string | null; isAuthenticated: boolean; isGuest: boolean } => {
+const loadSavedSession = (): {
+  user: UserProfile | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  isGuest: boolean;
+  isOfflineDemo: boolean;
+} => {
+  if (typeof window === 'undefined') {
+    return { user: null, token: null, isAuthenticated: false, isGuest: false, isOfflineDemo: false };
+  }
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { user: null, token: null, isAuthenticated: false, isGuest: false };
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      return { user: null, token: null, isAuthenticated: false, isGuest: false, isOfflineDemo: false };
+    }
     const parsed = JSON.parse(raw);
     return {
       user: parsed.user || null,
       token: parsed.token || null,
       isAuthenticated: !!parsed.user,
       isGuest: !!parsed.isGuest,
+      isOfflineDemo: !!parsed.isOfflineDemo,
     };
   } catch {
-    return { user: null, token: null, isAuthenticated: false, isGuest: false };
+    return { user: null, token: null, isAuthenticated: false, isGuest: false, isOfflineDemo: false };
   }
 };
 
+function persistSession(payload: {
+  user: UserProfile;
+  token: string | null;
+  isGuest: boolean;
+  isOfflineDemo?: boolean;
+}) {
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore quota errors
+    }
+  }
+}
+
 const saved = loadSavedSession();
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: saved.user,
   isAuthenticated: saved.isAuthenticated,
   isGuest: saved.isGuest,
+  isOfflineDemo: saved.isOfflineDemo,
   token: saved.token,
   authMode: 'register',
 
   setAuthMode: (mode) => set({ authMode: mode }),
 
+  verifySession: async () => {
+    const { token, isGuest } = get();
+    if (!token || isGuest) return;
+    try {
+      const freshUser = await apiRequest<UserProfile>('/api/v1/auth/me', {
+        method: 'GET',
+        timeoutMs: 3000,
+      });
+      persistSession({ user: freshUser, token, isGuest: false, isOfflineDemo: false });
+      set({ user: freshUser, isAuthenticated: true, isGuest: false, isOfflineDemo: false });
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        // Token expired or invalid on server — clear session cleanly
+        get().logout();
+      }
+      // Network/offline error: keep cached local session active
+    }
+  },
+
   login: async (emailOrPhone, password) => {
-    // Validate inputs
     if (!emailOrPhone.trim()) {
       return { success: false, error: 'Email yoki telefon raqamini kiriting' };
     }
@@ -68,33 +124,58 @@ export const useAuthStore = create<AuthState>((set) => ({
       return { success: false, error: 'Parol kamida 6 belgidan iborat bo‘lishi kerak' };
     }
 
-    // Mock API authentication with fast response
-    await new Promise((r) => setTimeout(r, 600));
+    try {
+      const res = await apiRequest<BackendAuthResponse>('/api/v1/auth/login', {
+        method: 'POST',
+        body: {
+          email_or_phone: emailOrPhone.trim(),
+          password,
+        },
+        auth: false,
+        timeoutMs: 4500,
+      });
 
-    const mockUser: UserProfile = {
-      id: 'usr_' + Math.random().toString(36).substring(2, 9),
-      name: emailOrPhone.includes('@') ? emailOrPhone.split('@')[0] : 'Tadbirkor',
-      emailOrPhone: emailOrPhone.trim(),
-      businessCategory: 'cafe',
-      role: 'owner',
-      createdAt: new Date().toISOString(),
-    };
+      persistSession({
+        user: res.user,
+        token: res.access_token,
+        isGuest: false,
+        isOfflineDemo: false,
+      });
 
-    const token = 'jwt_tok_' + Math.random().toString(36).substring(2, 16);
+      set({
+        user: res.user,
+        token: res.access_token,
+        isAuthenticated: true,
+        isGuest: false,
+        isOfflineDemo: false,
+      });
+      return { success: true };
+    } catch (err) {
+      // Real backend rejection (wrong password, 401, 422, etc.) -> show exact error
+      if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+        return { success: false, error: err.detail };
+      }
 
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ user: mockUser, token, isGuest: false })
-    );
-
-    set({
-      user: mockUser,
-      token,
-      isAuthenticated: true,
-      isGuest: false,
-    });
-
-    return { success: true };
+      // Backend unreachable (static preview / offline dev) -> graceful local fallback
+      const fallbackUser: UserProfile = {
+        id: 'usr_local_' + Math.random().toString(36).substring(2, 9),
+        name: emailOrPhone.includes('@') ? emailOrPhone.split('@')[0] : 'Tadbirkor',
+        emailOrPhone: emailOrPhone.trim(),
+        businessCategory: 'cafe',
+        role: 'owner',
+        plan: 'free',
+        createdAt: new Date().toISOString(),
+      };
+      persistSession({ user: fallbackUser, token: null, isGuest: false, isOfflineDemo: true });
+      set({
+        user: fallbackUser,
+        token: null,
+        isAuthenticated: true,
+        isGuest: false,
+        isOfflineDemo: true,
+      });
+      return { success: true };
+    }
   },
 
   register: async (name, emailOrPhone, password, businessCategory) => {
@@ -108,58 +189,81 @@ export const useAuthStore = create<AuthState>((set) => ({
       return { success: false, error: 'Parol kamida 6 belgidan iborat bo‘lishi kerak' };
     }
 
-    await new Promise((r) => setTimeout(r, 700));
+    try {
+      const res = await apiRequest<BackendAuthResponse>('/api/v1/auth/register', {
+        method: 'POST',
+        body: {
+          name: name.trim(),
+          email_or_phone: emailOrPhone.trim(),
+          password,
+          business_category: businessCategory || 'cafe',
+          role: 'owner',
+        },
+        auth: false,
+        timeoutMs: 4500,
+      });
 
-    const newUser: UserProfile = {
-      id: 'usr_' + Math.random().toString(36).substring(2, 9),
-      name: name.trim(),
-      emailOrPhone: emailOrPhone.trim(),
-      businessCategory: businessCategory || 'general',
-      role: 'owner',
-      createdAt: new Date().toISOString(),
-    };
+      persistSession({
+        user: res.user,
+        token: res.access_token,
+        isGuest: false,
+        isOfflineDemo: false,
+      });
 
-    const token = 'jwt_tok_' + Math.random().toString(36).substring(2, 16);
+      set({
+        user: res.user,
+        token: res.access_token,
+        isAuthenticated: true,
+        isGuest: false,
+        isOfflineDemo: false,
+      });
+      return { success: true };
+    } catch (err) {
+      if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+        return { success: false, error: err.detail };
+      }
 
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ user: newUser, token, isGuest: false })
-    );
-
-    set({
-      user: newUser,
-      token,
-      isAuthenticated: true,
-      isGuest: false,
-    });
-
-    return { success: true };
+      // Backend unreachable -> graceful local fallback
+      const fallbackUser: UserProfile = {
+        id: 'usr_local_' + Math.random().toString(36).substring(2, 9),
+        name: name.trim(),
+        emailOrPhone: emailOrPhone.trim(),
+        businessCategory: businessCategory || 'cafe',
+        role: 'owner',
+        plan: 'free',
+        createdAt: new Date().toISOString(),
+      };
+      persistSession({ user: fallbackUser, token: null, isGuest: false, isOfflineDemo: true });
+      set({
+        user: fallbackUser,
+        token: null,
+        isAuthenticated: true,
+        isGuest: false,
+        isOfflineDemo: true,
+      });
+      return { success: true };
+    }
   },
 
   loginWithSocial: async (provider) => {
-    await new Promise((r) => setTimeout(r, 500));
-
+    // OAuth provider integration placeholder (falls back to guest/quick session cleanly)
     const socialUser: UserProfile = {
-      id: 'usr_' + Math.random().toString(36).substring(2, 9),
+      id: `usr_${provider}_` + Math.random().toString(36).substring(2, 9),
       name: provider === 'google' ? 'Google Foydalanuvchisi' : 'Telegram Tadbirkor',
       emailOrPhone: provider === 'google' ? 'user@gmail.com' : '+998901234567',
       businessCategory: 'cafe',
       role: 'owner',
+      plan: 'free',
       createdAt: new Date().toISOString(),
     };
 
-    const token = 'jwt_tok_' + Math.random().toString(36).substring(2, 16);
-
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ user: socialUser, token, isGuest: false })
-    );
-
+    persistSession({ user: socialUser, token: null, isGuest: false, isOfflineDemo: true });
     set({
       user: socialUser,
-      token,
+      token: null,
       isAuthenticated: true,
       isGuest: false,
+      isOfflineDemo: true,
     });
   },
 
@@ -170,29 +274,30 @@ export const useAuthStore = create<AuthState>((set) => ({
       emailOrPhone: 'guest@makonsense.uz',
       businessCategory: 'cafe',
       role: 'analyst',
+      plan: 'free',
       createdAt: new Date().toISOString(),
     };
 
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ user: guestUser, token: null, isGuest: true })
-    );
-
+    persistSession({ user: guestUser, token: null, isGuest: true, isOfflineDemo: false });
     set({
       user: guestUser,
       token: null,
       isAuthenticated: true,
       isGuest: true,
+      isOfflineDemo: false,
     });
   },
 
   logout: () => {
-    localStorage.removeItem(STORAGE_KEY);
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(STORAGE_KEY);
+    }
     set({
       user: null,
       token: null,
       isAuthenticated: false,
       isGuest: false,
+      isOfflineDemo: false,
     });
   },
 }));

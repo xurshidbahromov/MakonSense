@@ -1,22 +1,26 @@
 from fastapi import APIRouter
 from app.core.config import settings
-from app.core.database import check_db_connection
+from app.core.database import check_db_connection, get_app_db_backend
+from app.services.osm_proxy_service import get_osm_cache_stats
 
 router = APIRouter()
 
 
 @router.get("/health")
 async def health_check():
-    """Health check endpoint verifying system state and database availability."""
+    """Health check endpoint verifying system state, persistence layer, and OSM cache stats."""
     db_ok = await check_db_connection()
     return {
         "status": "healthy",
         "service": settings.PROJECT_NAME,
         "version": settings.VERSION,
         "database": {
-            "type": "PostgreSQL + PostGIS",
-            "connected": db_ok,
-            "mode": "PostGIS Live" if db_ok else "Embedded Spatial Fallback Active"
+            "spatial_postgis": {
+                "connected": db_ok,
+                "mode": "PostGIS Live" if db_ok else "Embedded Spatial Fallback Active",
+            },
+            "app_persistence": get_app_db_backend(),
         },
-        "target_city": "Tashkent, Uzbekistan"
+        "osm_proxy_cache": get_osm_cache_stats(),
+        "target_city": "Tashkent, Uzbekistan",
     }

@@ -44,6 +44,9 @@ ENV/
 pgdata/
 *.mvt
 *.sqlite3
+*.db
+*.db-wal
+*.db-shm
 
 # IDE & OS files
 .DS_Store

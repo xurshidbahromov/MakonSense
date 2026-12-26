@@ -9,11 +9,13 @@ import {
   Share2,
   Check,
   DollarSign,
+  ExternalLink,
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 
 export const AuditReportModal: React.FC = () => {
-  const { reportModalOpen, setReportModalOpen, auditReport, auditLoading } = useAnalyticsStore();
+  const { reportModalOpen, setReportModalOpen, auditReport, auditLoading, setCurrentView } =
+    useAnalyticsStore();
   const [copied, setCopied] = useState(false);
 
   // Close Audit Modal on Escape key
@@ -47,7 +49,10 @@ export const AuditReportModal: React.FC = () => {
 
   const handleCopySummary = () => {
     if (!auditReport) return;
-    const summaryText = `MakonSense Audit [${auditReport.report_id}]\nManzil: ${auditReport.business_name}\nKoordinata: ${auditReport.target_location.latitude.toFixed(4)}, ${auditReport.target_location.longitude.toFixed(4)}\nMakonScore: ${auditReport.makon_score}/100 (${auditReport.status})\nTavsiya: ${auditReport.recommendation}`;
+    const shareUrl = auditReport.share_path
+      ? `${window.location.origin}${auditReport.share_path}`
+      : `${window.location.origin}/report/${auditReport.report_id}`;
+    const summaryText = `MakonSense Audit [${auditReport.report_id}]\nManzil: ${auditReport.business_name}\nKoordinata: ${auditReport.target_location.latitude.toFixed(4)}, ${auditReport.target_location.longitude.toFixed(4)}\nMakonScore: ${auditReport.makon_score}/100 (${auditReport.status})\nTavsiya: ${auditReport.recommendation}\nHisobot havolasi: ${shareUrl}`;
     navigator.clipboard?.writeText(summaryText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -106,6 +111,21 @@ export const AuditReportModal: React.FC = () => {
                 </>
               )}
             </button>
+
+            {auditReport && (
+              <button
+                type="button"
+                onClick={() => {
+                  setReportModalOpen(false);
+                  setCurrentView('report', auditReport.report_id);
+                }}
+                title="Ulashiladigan hisobot sahifasida ochish"
+                className="press-scale flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0E9F6E]/10 hover:bg-[#0E9F6E]/20 text-[#0E9F6E] border border-[#0E9F6E]/25 text-xs font-semibold cursor-pointer"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">Sahifa</span>
+              </button>
+            )}
 
             <button
               type="button"

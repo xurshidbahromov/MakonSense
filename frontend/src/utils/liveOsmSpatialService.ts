@@ -110,23 +110,45 @@ export async function reverseGeocodeOsm(
   if (cached) return cached;
 
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
+    // 1. Prefer server-side 2-tier cached OSM proxy (eliminates browser rate-limits)
+    let data: any = null;
+    try {
+      const proxyController = new AbortController();
+      const proxyTimeout = setTimeout(() => proxyController.abort(), 3200);
+      const proxyRes = await fetch(
+        `/api/v1/spatial/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`,
+        { signal: proxyController.signal, headers: { Accept: 'application/json' } }
+      );
+      clearTimeout(proxyTimeout);
+      if (proxyRes.ok) {
+        const proxyJson = await proxyRes.json();
+        if (proxyJson?.data) {
+          data = proxyJson.data;
+        }
+      }
+    } catch {
+      // Backend proxy offline — fall back to direct public Nominatim
+    }
 
-    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat.toFixed(
-      6
-    )}&lon=${lon.toFixed(6)}&zoom=18&addressdetails=1&accept-language=uz,en,ru`;
+    if (!data) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
 
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        Accept: 'application/json',
-      },
-    });
-    clearTimeout(timeoutId);
+      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat.toFixed(
+        6
+      )}&lon=${lon.toFixed(6)}&zoom=18&addressdetails=1&accept-language=uz,en,ru`;
 
-    if (!res.ok) throw new Error('Nominatim status ' + res.status);
-    const data = await res.json();
+      const res = await fetch(url, {
+        signal: controller.signal,
+        headers: {
+          Accept: 'application/json',
+        },
+      });
+      clearTimeout(timeoutId);
+
+      if (!res.ok) throw new Error('Nominatim status ' + res.status);
+      data = await res.json();
+    }
     const addr = data.address || {};
 
     const rawPoiName = data.name ? normalizeToUzbekLatin(data.name) : '';
@@ -337,7 +359,33 @@ const OVERPASS_ENDPOINTS = [
   'https://overpass.kumi.systems/api/interpreter',
 ];
 
-async function queryOverpass(query: string): Promise<any> {
+async function queryOverpass(
+  lat: number,
+  lon: number,
+  radiusMeters: number,
+  query: string
+): Promise<any> {
+  // 1. Prefer backend 2-tier cached Overpass proxy (24h DB + memory cache)
+  try {
+    const proxyController = new AbortController();
+    const proxyTimer = setTimeout(() => proxyController.abort(), 4500);
+    const proxyRes = await fetch('/api/v1/spatial/overpass', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ latitude: lat, longitude: lon, radius_meters: radiusMeters }),
+      signal: proxyController.signal,
+    });
+    clearTimeout(proxyTimer);
+    if (proxyRes.ok) {
+      const proxyData = await proxyRes.json();
+      if (Array.isArray(proxyData?.elements) && proxyData.elements.length > 0) {
+        return proxyData;
+      }
+    }
+  } catch {
+    // Backend proxy offline — fall back to direct public Overpass mirrors
+  }
+
   for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
       const controller = new AbortController();
@@ -402,7 +450,7 @@ export async function fetchLiveOsmSpatialIntelligence(
       district_name: baseLocal.context.district_name,
       region_name: baseLocal.context.region_name,
     }),
-    queryOverpass(overpassQuery).catch(() => null),
+    queryOverpass(lat, lon, scanRadius, overpassQuery).catch(() => null),
   ]);
 
   // If Overpass didn't return elements, still return baseLocal enriched with real Nominatim street/district name
@@ -711,22 +759,44 @@ export async function searchOsmPlacesUzbekistan(query: string): Promise<LiveOsmS
   if (trimmed.length < 2) return [];
 
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
+    // 1. Prefer backend cached search proxy
+    let data: any[] | null = null;
+    try {
+      const proxyController = new AbortController();
+      const proxyTimeout = setTimeout(() => proxyController.abort(), 3000);
+      const proxyRes = await fetch(
+        `/api/v1/spatial/search?q=${encodeURIComponent(trimmed)}`,
+        { signal: proxyController.signal, headers: { Accept: 'application/json' } }
+      );
+      clearTimeout(proxyTimeout);
+      if (proxyRes.ok) {
+        const proxyJson = await proxyRes.json();
+        if (Array.isArray(proxyJson?.results)) {
+          data = proxyJson.results;
+        }
+      }
+    } catch {
+      // Backend proxy offline — fallback to direct Nominatim
+    }
 
-    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=uz&q=${encodeURIComponent(
-      trimmed
-    )}&addressdetails=1&limit=6&accept-language=uz,en,ru`;
+    if (!data) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
 
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: { Accept: 'application/json' },
-    });
-    clearTimeout(timeoutId);
+      const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=uz&q=${encodeURIComponent(
+        trimmed
+      )}&addressdetails=1&limit=6&accept-language=uz,en,ru`;
 
-    if (!res.ok) return [];
-    const data = await res.json();
-    if (!Array.isArray(data)) return [];
+      const res = await fetch(url, {
+        signal: controller.signal,
+        headers: { Accept: 'application/json' },
+      });
+      clearTimeout(timeoutId);
+
+      if (!res.ok) return [];
+      const raw = await res.json();
+      data = Array.isArray(raw) ? raw : [];
+    }
 
     return data
       .map((item: any, idx: number): LiveOsmSearchPlace | null => {

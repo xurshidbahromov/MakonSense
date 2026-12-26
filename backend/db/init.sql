@@ -203,3 +203,55 @@ INSERT INTO residential_complexes (name, developer, units_count, completion_year
     ST_Multi(ST_GeomFromText('POLYGON((69.2750 41.2970, 69.2800 41.2970, 69.2800 41.3000, 69.2750 41.3000, 69.2750 41.2970))', 4326))
 )
 ON CONFLICT DO NOTHING;
+
+
+-- 5. Application Persistence Tables (Auth, Saved Locations, Shareable Reports, OSM Proxy Cache)
+CREATE TABLE IF NOT EXISTS users (
+    id VARCHAR(48) PRIMARY KEY,
+    name VARCHAR(160) NOT NULL,
+    email_or_phone VARCHAR(180) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    business_category VARCHAR(64) NOT NULL DEFAULT 'cafe',
+    role VARCHAR(32) NOT NULL DEFAULT 'owner',
+    plan VARCHAR(32) NOT NULL DEFAULT 'free',
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS saved_locations (
+    id VARCHAR(64) PRIMARY KEY,
+    user_id VARCHAR(48) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name VARCHAR(255) NOT NULL,
+    district VARCHAR(180) NOT NULL DEFAULT 'Toshkent sh.',
+    latitude DOUBLE PRECISION NOT NULL,
+    longitude DOUBLE PRECISION NOT NULL,
+    category VARCHAR(64) NOT NULL DEFAULT 'cafe',
+    radius_meters INTEGER NOT NULL DEFAULT 500,
+    score DOUBLE PRECISION NOT NULL DEFAULT 0.0,
+    status VARCHAR(80) NOT NULL DEFAULT 'O''RTACHA SALOHIYAT',
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_saved_locations_user ON saved_locations (user_id);
+
+CREATE TABLE IF NOT EXISTS audit_reports (
+    report_id VARCHAR(32) PRIMARY KEY,
+    user_id VARCHAR(48) REFERENCES users(id) ON DELETE SET NULL,
+    business_name VARCHAR(255) NOT NULL,
+    business_category VARCHAR(64) NOT NULL,
+    latitude DOUBLE PRECISION NOT NULL,
+    longitude DOUBLE PRECISION NOT NULL,
+    radius_meters INTEGER NOT NULL DEFAULT 500,
+    makon_score DOUBLE PRECISION NOT NULL,
+    status VARCHAR(80) NOT NULL,
+    payload_json TEXT NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_audit_reports_user ON audit_reports (user_id);
+
+CREATE TABLE IF NOT EXISTS osm_cache (
+    cache_key VARCHAR(160) PRIMARY KEY,
+    endpoint_type VARCHAR(32) NOT NULL,
+    payload_json TEXT NOT NULL,
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_osm_cache_expires ON osm_cache (expires_at);

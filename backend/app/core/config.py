@@ -1,41 +1,61 @@
+import os
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "MakonSense Spatial Intelligence"
-    VERSION: str = "1.0.0-MVP"
+    VERSION: str = "1.1.0"
     API_V1_STR: str = "/api/v1"
-    
+    ENV: str = "development"
+
+    # Security & JWT
+    SECRET_KEY: str = os.getenv(
+        "SECRET_KEY",
+        "makonsense-dev-secret-change-in-production-9f8e7d6c5b4a3210",
+    )
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
+
     # Database configuration
-    DATABASE_URL: str = "postgresql+asyncpg://makon_admin:makon_secure_password@localhost:5432/makonsense_db"
-    SYNC_DATABASE_URL: str = "postgresql://makon_admin:makon_secure_password@localhost:5432/makonsense_db"
-    USE_FALLBACK_SPATIAL: bool = True  # Enable embedded spatial engine if PostgreSQL is unavailable
-    
-    # CORS Configuration
+    DATABASE_URL: str = (
+        "postgresql+asyncpg://makon_admin:makon_secure_password@localhost:5432/makonsense_db"
+    )
+    SYNC_DATABASE_URL: str = (
+        "postgresql://makon_admin:makon_secure_password@localhost:5432/makonsense_db"
+    )
+    SQLITE_FALLBACK_URL: str = "sqlite+aiosqlite:///./makonsense_app.db"
+    USE_FALLBACK_SPATIAL: bool = True
+
+    # OpenStreetMap Proxy Configuration
+    OSM_USER_AGENT: str = "MakonSense-Spatial-Intelligence/1.1 (https://makonsense.uz; contact@makonsense.uz)"
+    OSM_CACHE_TTL_SECONDS: int = 60 * 60 * 24  # 24 hours
+    OSM_SEARCH_CACHE_TTL_SECONDS: int = 60 * 60 * 12  # 12 hours
+
+    # CORS Configuration (restrict via CORS_ORIGINS env in production)
     CORS_ORIGINS: List[str] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://localhost:4173",
         "http://localhost:3000",
         "http://localhost:8000",
-        "*"
     ]
-    
+
     # Default city focus (Tashkent Center: Amir Temur Square)
     TASHKENT_LAT: float = 41.311081
     TASHKENT_LON: float = 69.240562
-    
+
     # MakonScore Factor Weights
-    WEIGHT_TRANSIT: float = 0.30     # w_t (500m radius)
-    WEIGHT_ANCHOR: float = 0.25      # w_a (800m radius)
-    WEIGHT_COMPETITION: float = 0.25 # w_c (400m radius)
-    WEIGHT_RESIDENTIAL: float = 0.20 # w_r (600m radius)
+    WEIGHT_TRANSIT: float = 0.30
+    WEIGHT_ANCHOR: float = 0.25
+    WEIGHT_COMPETITION: float = 0.25
+    WEIGHT_RESIDENTIAL: float = 0.20
 
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=True,
-        extra="ignore"
+        extra="ignore",
     )
 
 

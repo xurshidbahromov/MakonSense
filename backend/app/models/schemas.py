@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 
@@ -26,12 +26,16 @@ class NearestMetroInfo(BaseModel):
     distance_meters: float
     line_name: Optional[str] = None
     passenger_flow_score: int = 50
+    lat: Optional[float] = None
+    lon: Optional[float] = None
 
 
 class AnchorInfo(BaseModel):
     name: str
     category: str
     distance_meters: float
+    lat: Optional[float] = None
+    lon: Optional[float] = None
 
 
 class CompetitorDetail(BaseModel):
@@ -39,6 +43,8 @@ class CompetitorDetail(BaseModel):
     brand: Optional[str] = None
     category: str
     distance_meters: float
+    lat: Optional[float] = None
+    lon: Optional[float] = None
 
 
 class AnalysisContext(BaseModel):
@@ -49,6 +55,16 @@ class AnalysisContext(BaseModel):
     major_anchors: List[AnchorInfo] = Field(default_factory=list)
     estimated_households: int = 0
     commercial_density_label: str = "O'rtacha"
+    location_label: Optional[str] = None
+    district_name: Optional[str] = None
+    region_name: Optional[str] = None
+    street_address: Optional[str] = None
+    mahalla_name: Optional[str] = None
+    bus_stops_count: Optional[int] = None
+    scanned_objects_count: Optional[int] = None
+    is_live_osm: Optional[bool] = None
+    financials: Optional[Dict[str, Any]] = None
+    hourly_traffic: Optional[List[Dict[str, Any]]] = None
 
 
 class InspectResponse(BaseModel):
@@ -80,6 +96,69 @@ class HexagonFeature(BaseModel):
     tier: str  # 'high', 'medium', 'low'
 
 
+# ============================
+# Auth & User Schemas
+# ============================
+
+class RegisterRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=160)
+    email_or_phone: str = Field(..., min_length=4, max_length=180)
+    password: str = Field(..., min_length=6, max_length=128)
+    business_category: str = Field(default="cafe", max_length=64)
+    role: str = Field(default="owner", max_length=32)
+
+
+class LoginRequest(BaseModel):
+    email_or_phone: str = Field(..., min_length=4, max_length=180)
+    password: str = Field(..., min_length=6, max_length=128)
+
+
+class UserProfileResponse(BaseModel):
+    id: str
+    name: str
+    emailOrPhone: str
+    businessCategory: str
+    role: str
+    plan: str
+    createdAt: str
+
+
+class AuthResponse(BaseModel):
+    user: UserProfileResponse
+    access_token: str
+    token_type: str = "bearer"
+
+
+# ============================
+# Saved Locations Schemas
+# ============================
+
+class SavedLocationCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=255)
+    district: str = Field(default="Toshkent sh.", max_length=180)
+    coordinates: Coordinates
+    category: str = Field(default="cafe", max_length=64)
+    radiusMeters: int = Field(default=500, ge=100, le=5000)
+    score: float = Field(default=0.0, ge=0.0, le=100.0)
+    status: str = Field(default="O'RTACHA SALOHIYAT", max_length=80)
+
+
+class SavedLocationResponse(BaseModel):
+    id: str
+    name: str
+    district: str
+    coordinates: Coordinates
+    category: str
+    radiusMeters: int
+    score: float
+    status: str
+    savedAt: str
+
+
+# ============================
+# Audit Reports Schemas
+# ============================
+
 class ReportRequest(BaseModel):
     latitude: float
     longitude: float
@@ -87,6 +166,8 @@ class ReportRequest(BaseModel):
     business_name: Optional[str] = "Yangi Tijoriy Nuqta"
     radius_meters: int = 500
     requested_by: Optional[str] = "Tijoriy Mijoz"
+    # Optional client-enriched report snapshot (includes Live OSM + Huff + Unit-Econ)
+    client_snapshot: Optional[Dict[str, Any]] = None
 
 
 class ReportResponse(BaseModel):
@@ -102,4 +183,27 @@ class ReportResponse(BaseModel):
     factors: FactorsBreakdown
     context: AnalysisContext
     executive_summary: str
-    swot_analysis: dict
+    swot_analysis: Dict[str, Any]
+    share_path: Optional[str] = None
+
+
+class ReportSummaryItem(BaseModel):
+    report_id: str
+    business_name: str
+    business_category: str
+    makon_score: float
+    status: str
+    latitude: float
+    longitude: float
+    created_at: str
+    share_path: str
+
+
+# ============================
+# Spatial OSM Proxy Schemas
+# ============================
+
+class OverpassScanRequest(BaseModel):
+    latitude: float = Field(..., ge=-90.0, le=90.0)
+    longitude: float = Field(..., ge=-180.0, le=180.0)
+    radius_meters: int = Field(default=500, ge=200, le=1500)

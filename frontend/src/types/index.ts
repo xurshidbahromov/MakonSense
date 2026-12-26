@@ -107,6 +107,7 @@ export interface AuditReport {
     opportunities: string[];
     threats: string[];
   };
+  share_path?: string;
 }
 
 export interface HexFeature {

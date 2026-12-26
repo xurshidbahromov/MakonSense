@@ -13,6 +13,41 @@ import {
   recommendOptimalBusinessFormat,
   simulateUnitEconomics,
 } from '../utils/spatialIntelligenceModels';
+import { apiRequest, getStoredAuthToken } from '../utils/apiClient';
+
+export type AppViewMode = 'landing' | 'app' | 'auth' | 'report';
+
+function resolveRouteFromWindow(): { view: AppViewMode; reportId: string | null } {
+  if (typeof window === 'undefined') {
+    return { view: 'landing', reportId: null };
+  }
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+  const reportMatch = pathname.match(/^\/report\/([A-Za-z0-9_-]+)$/i);
+  if (reportMatch) {
+    return { view: 'report', reportId: reportMatch[1].toUpperCase() };
+  }
+  if (pathname === '/app' || window.location.hash === '#app') {
+    return { view: 'app', reportId: null };
+  }
+  if (pathname === '/auth') {
+    return { view: 'auth', reportId: null };
+  }
+  return { view: 'landing', reportId: null };
+}
+
+function pushUrlForView(view: AppViewMode, reportId?: string | null) {
+  if (typeof window === 'undefined') return;
+  let targetPath = '/';
+  if (view === 'app') targetPath = '/app';
+  else if (view === 'auth') targetPath = '/auth';
+  else if (view === 'report' && reportId) targetPath = `/report/${reportId}`;
+
+  if (window.location.pathname !== targetPath || window.location.hash) {
+    window.history.pushState({ view, reportId: reportId || null }, '', targetPath);
+  }
+}
+
+const initialRoute = resolveRouteFromWindow();
 
 export interface LayerVisibility {
   hexagons: boolean;
@@ -88,7 +123,8 @@ interface AnalyticsState {
   auditLoading: boolean;
   basemapMode: 'light' | 'dark' | 'satellite';
   pitchMode: '2d' | '3d';
-  currentView: 'landing' | 'app' | 'auth';
+  currentView: AppViewMode;
+  sharedReportId: string | null;
 
   // A/B Compare state
   compareCoords: Coordinates;
@@ -110,7 +146,8 @@ interface AnalyticsState {
   toggleLayer: (key: keyof LayerVisibility) => void;
   setBasemapMode: (mode: 'light' | 'dark' | 'satellite') => void;
   togglePitchMode: () => void;
-  setCurrentView: (view: 'landing' | 'app' | 'auth') => void;
+  setCurrentView: (view: AppViewMode, reportId?: string | null) => void;
+  syncRouteFromWindow: () => void;
   setReportModalOpen: (open: boolean) => void;
   inspectPoint: (coords?: Coordinates) => Promise<void>;
   generateAuditReport: () => Promise<void>;
@@ -121,6 +158,7 @@ interface AnalyticsState {
   setShowComparePinOnMap: (show: boolean) => void;
   swapCompareLocations: () => void;
   setActiveSidebarTab: (tab: SidebarTabKey) => void;
+  syncSavedLocationsFromServer: () => Promise<void>;
   saveCurrentLocation: (customName?: string) => void;
   removeSavedLocation: (id: string) => void;
   setHighlightedPoiCoords: (poi: { latitude: number; longitude: number; name: string } | null) => void;
@@ -148,8 +186,8 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
       ? 'dark'
       : 'light',
   pitchMode: '3d',
-  currentView:
-    typeof window !== 'undefined' && window.location.hash === '#app' ? 'app' : 'landing',
+  currentView: initialRoute.view,
+  sharedReportId: initialRoute.reportId,
 
   compareCoords: DEFAULT_COMPARE_COORDS,
   compareInspection: calculateLocalSpatialScore(DEFAULT_COMPARE_COORDS, 'cafe', 500),
@@ -171,11 +209,17 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
     }));
   },
 
-  setCurrentView: (view: 'landing' | 'app' | 'auth') => {
-    if (typeof window !== 'undefined') {
-      window.location.hash = view === 'app' ? '#app' : '';
-    }
-    set({ currentView: view });
+  setCurrentView: (view: AppViewMode, reportId?: string | null) => {
+    pushUrlForView(view, reportId);
+    set({
+      currentView: view,
+      sharedReportId: view === 'report' ? (reportId || get().sharedReportId) : null,
+    });
+  },
+
+  syncRouteFromWindow: () => {
+    const resolved = resolveRouteFromWindow();
+    set({ currentView: resolved.view, sharedReportId: resolved.reportId });
   },
 
   setSelectedCoords: (coords: Coordinates) => {
@@ -287,6 +331,28 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
     });
   },
 
+  syncSavedLocationsFromServer: async () => {
+    if (!getStoredAuthToken()) return;
+    try {
+      const serverLocations = await apiRequest<SavedLocation[]>('/api/v1/locations', {
+        method: 'GET',
+        timeoutMs: 3500,
+      });
+      if (Array.isArray(serverLocations) && serverLocations.length > 0) {
+        if (typeof window !== 'undefined') {
+          try {
+            window.localStorage.setItem(SAVED_LOCATIONS_KEY, JSON.stringify(serverLocations));
+          } catch {
+            // ignore
+          }
+        }
+        set({ savedLocations: serverLocations });
+      }
+    } catch {
+      // Backend offline or unauthenticated — keep local savedLocations
+    }
+  },
+
   saveCurrentLocation: (customName?: string) => {
     const { selectedCoords, category, radiusMeters, inspection, savedLocations } = get();
     const name =
@@ -302,8 +368,9 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
         item.category === category
     );
 
+    const tempId = `loc-${Date.now()}`;
     const newEntry: SavedLocation = {
-      id: `loc-${Date.now()}`,
+      id: tempId,
       name,
       district,
       coordinates: { ...selectedCoords },
@@ -319,7 +386,7 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
       updated = [...savedLocations];
       updated[existsIndex] = newEntry;
     } else {
-      updated = [newEntry, ...savedLocations].slice(0, 15);
+      updated = [newEntry, ...savedLocations].slice(0, 25);
     }
 
     if (typeof window !== 'undefined') {
@@ -330,6 +397,39 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
       }
     }
     set({ savedLocations: updated });
+
+    // Background sync to backend PostgreSQL/SQLite if user is logged in
+    if (getStoredAuthToken()) {
+      apiRequest<SavedLocation>('/api/v1/locations', {
+        method: 'POST',
+        body: {
+          name,
+          district,
+          coordinates: selectedCoords,
+          category,
+          radiusMeters,
+          score: inspection.makon_score,
+          status: inspection.status,
+        },
+        timeoutMs: 3500,
+      })
+        .then((savedFromServer) => {
+          const synced = get().savedLocations.map((item) =>
+            item.id === tempId ? savedFromServer : item
+          );
+          if (typeof window !== 'undefined') {
+            try {
+              window.localStorage.setItem(SAVED_LOCATIONS_KEY, JSON.stringify(synced));
+            } catch {
+              // ignore
+            }
+          }
+          set({ savedLocations: synced });
+        })
+        .catch(() => {
+          // Local cache already updated
+        });
+    }
   },
 
   removeSavedLocation: (id: string) => {
@@ -342,6 +442,13 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
       }
     }
     set({ savedLocations: updated });
+
+    if (getStoredAuthToken() && id.startsWith('loc_')) {
+      apiRequest<void>(`/api/v1/locations/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        timeoutMs: 3500,
+      }).catch(() => {});
+    }
   },
 
   setHighlightedPoiCoords: (poi) => {
@@ -384,47 +491,6 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
 
     set({ auditLoading: true, reportModalOpen: true });
 
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2000);
-
-      const response = await fetch('/api/v1/reports/audit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          latitude: coords.latitude,
-          longitude: coords.longitude,
-          business_category: category,
-          business_name: `${locLabel} — ${category.toUpperCase()} Loyihasi`,
-          radius_meters: radius,
-        }),
-        signal: controller.signal,
-      });
-
-      clearTimeout(timeoutId);
-
-      if (response.ok) {
-        const report: AuditReport = await response.json();
-        set({
-          auditReport: {
-            ...report,
-            context: {
-              ...currentInspection.context,
-              ...report.context,
-              location_label: currentInspection.context.location_label,
-              district_name: currentInspection.context.district_name,
-              financials: currentInspection.context.financials,
-              hourly_traffic: currentInspection.context.hourly_traffic,
-            },
-          },
-          auditLoading: false,
-        });
-        return;
-      }
-    } catch {
-      // Fallback below
-    }
-
     const fin = currentInspection.context.financials;
     const revRange = fin
       ? `$${(fin.monthly_revenue_min_usd / 1000).toFixed(1)}k – $${(fin.monthly_revenue_max_usd / 1000).toFixed(1)}k`
@@ -439,49 +505,82 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
       fin?.estimated_rent_sqm_usd || 22
     );
 
+    const enrichedSnapshot = {
+      business_name: `${locLabel} (${category.toUpperCase()})`,
+      makon_score: currentInspection.makon_score,
+      status: currentInspection.status,
+      recommendation: `${fmt.formatTitle} (${fmt.recommendedAreaSqm}, ish vaqti: ${fmt.operatingHours}). ${fmt.strategicAdvice}`,
+      risk_level:
+        currentInspection.makon_score >= 80
+          ? 'PAST XAVF / YUQORI RENTABELLIK'
+          : currentInspection.makon_score >= 55
+          ? "O'RTACHA XAVF / BARQAROR"
+          : 'YUQORI XAVF',
+      factors: currentInspection.factors,
+      context: {
+        ...currentInspection.context,
+        // Strip heavy raw GeoJSON from persisted audit payload
+        live_pois_geojson: undefined,
+      },
+      executive_summary: `${locLabel} (${currentInspection.context.district_name || 'Toshkent sh.'}) koordinatalari [${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)}] bo'yicha ${radius}m radiusda MakonScore indeksi ${currentInspection.makon_score}/100 ('${currentInspection.status}') deb baholandi. Huff gravitatsiya modeli bo'yicha kutilayotgan bozor ulushi ~${huff.marketSharePercent}%, zararsizlik nuqtasi (Break-even) kuniga ${unitEcon.breakEvenDailyCustomers} ta mijoz (${unitEcon.safetyMarginPercent >= 0 ? `+${unitEcon.safetyMarginPercent}% xavfsizlik zaxirasi` : `${unitEcon.safetyMarginPercent}%`}), oylik aylanma prognozi: ${revRange}.`,
+      swot_analysis: {
+        strengths: [
+          `Tranzit qulayligi indeksi: ${currentInspection.factors.transit_score}/100 (Kunlik ~${(fin?.daily_foot_traffic || 12400).toLocaleString()} piyoda oqimi${currentInspection.context.bus_stops_count ? `, +${currentInspection.context.bus_stops_count} ta avtobus bekati` : ''})`,
+          currentInspection.context.nearest_metro
+            ? `Metro bekatiga yaqinlik: ${currentInspection.context.nearest_metro.distance_meters}m (${currentInspection.context.nearest_metro.name})`
+            : "Asosiy avtomobil va piyoda koridorlari tutashuvida joylashgan",
+          `Huff modeli bo'yicha kutilayotgan bozor ulushi: ~${huff.marketSharePercent}% (${huff.saturationLabel})`,
+          `Hududiy iste'molchilar bazasi: ~${currentInspection.context.estimated_households.toLocaleString()} xonadon`,
+        ],
+        weaknesses: [
+          currentInspection.context.direct_competitors_count > 0
+            ? `${radius}m radiusda ${currentInspection.context.direct_competitors_count} ta real raqobatchi mavjud (eng yaqini ${currentInspection.context.nearest_competitor_meters}m, kannibalizatsiya xavfi ${huff.cannibalizationRiskPercent}%)`
+            : "Yaqin atrofda shu toifadagi yirik klaster shakllanmagani sababli birlamchi marketing xarajatlari talab etiladi",
+          `Zararsizlik nuqtasi (Break-even): kuniga kamida ${unitEcon.breakEvenDailyCustomers} ta xarid (~$${unitEcon.monthlyRentUsd.toLocaleString()}/oy ijara va OPEX qoplash uchun)`,
+        ],
+        opportunities: [
+          `Tavsiya etilgan format: ${fmt.formatTitle} (${fmt.recommendedAreaSqm}) — oylik sof foyda bazaviy ssenariyda ~$${(unitEcon.scenarios.base.monthlyNetProfitUsd / 1000).toFixed(1)}k (qoplash muddati ~${unitEcon.scenarios.base.paybackMonths} oy)`,
+          "Zamonaviy turar-joy majmualari va biznes markazlar hisobiga B2C hamda korporativ yetkazib berish (Delivery) ulushini oshirish",
+        ],
+        threats: [
+          "Tijoriy ko'chmas mulk ijara stavkalarining yillik 10–15% indeksatsiyasi",
+          "Yirik tarmoqli raqobatchilarning shu mikro-hududga kirib kelish ehtimoli",
+        ],
+      },
+    };
+
+    try {
+      const persistedReport = await apiRequest<AuditReport>('/api/v1/reports/audit', {
+        method: 'POST',
+        body: {
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          business_category: category,
+          business_name: enrichedSnapshot.business_name,
+          radius_meters: radius,
+          client_snapshot: enrichedSnapshot,
+        },
+        timeoutMs: 3500,
+      });
+
+      set({
+        auditReport: persistedReport,
+        auditLoading: false,
+      });
+      return;
+    } catch {
+      // Offline fallback if backend is unavailable
+    }
+
+    const fallbackId = `MKN-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
     set({
       auditReport: {
-        report_id: `MKN-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
+        report_id: fallbackId,
         generated_at: new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC',
         target_location: coords,
-        business_name: `${locLabel} (${category.toUpperCase()})`,
         business_category: category,
-        makon_score: currentInspection.makon_score,
-        status: currentInspection.status,
-        recommendation: `${fmt.formatTitle} (${fmt.recommendedAreaSqm}, ish vaqti: ${fmt.operatingHours}). ${fmt.strategicAdvice}`,
-        risk_level:
-          currentInspection.makon_score >= 80
-            ? 'PAST XAVF / YUQORI RENTABELLIK'
-            : currentInspection.makon_score >= 55
-            ? "O'RTACHA XAVF / BARQAROR"
-            : 'YUQORI XAVF',
-        factors: currentInspection.factors,
-        context: currentInspection.context,
-        executive_summary: `${locLabel} (${currentInspection.context.district_name || 'Toshkent sh.'}) koordinatalari [${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)}] bo'yicha ${radius}m radiusda MakonScore indeksi ${currentInspection.makon_score}/100 ('${currentInspection.status}') deb baholandi. Huff gravitatsiya modeli bo'yicha kutilayotgan bozor ulushi ~${huff.marketSharePercent}%, zararsizlik nuqtasi (Break-even) kuniga ${unitEcon.breakEvenDailyCustomers} ta mijoz (${unitEcon.safetyMarginPercent >= 0 ? `+${unitEcon.safetyMarginPercent}% xavfsizlik zaxirasi` : `${unitEcon.safetyMarginPercent}%`}), oylik aylanma prognozi: ${revRange}.`,
-        swot_analysis: {
-          strengths: [
-            `Tranzit qulayligi indeksi: ${currentInspection.factors.transit_score}/100 (Kunlik ~${(fin?.daily_foot_traffic || 12400).toLocaleString()} piyoda oqimi${currentInspection.context.bus_stops_count ? `, +${currentInspection.context.bus_stops_count} ta avtobus bekati` : ''})`,
-            currentInspection.context.nearest_metro
-              ? `Metro bekatiga yaqinlik: ${currentInspection.context.nearest_metro.distance_meters}m (${currentInspection.context.nearest_metro.name})`
-              : "Asosiy avtomobil va piyoda koridorlari tutashuvida joylashgan",
-            `Huff modeli bo'yicha kutilayotgan bozor ulushi: ~${huff.marketSharePercent}% (${huff.saturationLabel})`,
-            `Hududiy iste'molchilar bazasi: ~${currentInspection.context.estimated_households.toLocaleString()} xonadon`,
-          ],
-          weaknesses: [
-            currentInspection.context.direct_competitors_count > 0
-              ? `${radius}m radiusda ${currentInspection.context.direct_competitors_count} ta real raqobatchi mavjud (eng yaqini ${currentInspection.context.nearest_competitor_meters}m, kannibalizatsiya xavfi ${huff.cannibalizationRiskPercent}%)`
-              : "Yaqin atrofda shu toifadagi yirik klaster shakllanmagani sababli birlamchi marketing xarajatlari talab etiladi",
-            `Zararsizlik nuqtasi (Break-even): kuniga kamida ${unitEcon.breakEvenDailyCustomers} ta xarid (~$${unitEcon.monthlyRentUsd.toLocaleString()}/oy ijara va OPEX qoplash uchun)`,
-          ],
-          opportunities: [
-            `Tavsiya etilgan format: ${fmt.formatTitle} (${fmt.recommendedAreaSqm}) — oylik sof foyda bazaviy ssenariyda ~$${(unitEcon.scenarios.base.monthlyNetProfitUsd / 1000).toFixed(1)}k (qoplash muddati ~${unitEcon.scenarios.base.paybackMonths} oy)`,
-            "Zamonaviy turar-joy majmualari va biznes markazlar hisobiga B2C hamda korporativ yetkazib berish (Delivery) ulushini oshirish",
-          ],
-          threats: [
-            "Tijoriy ko'chmas mulk ijara stavkalarining yillik 10–15% indeksatsiyasi",
-            "Yirik tarmoqli raqobatchilarning shu mikro-hududga kirib kelish ehtimoli",
-          ],
-        },
+        ...enrichedSnapshot,
+        share_path: `/report/${fallbackId}`,
       },
       auditLoading: false,
     });
