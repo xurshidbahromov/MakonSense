@@ -4,6 +4,8 @@ import { MapView } from '../map/MapView';
 import { ScoreCard } from '../sidebar/ScoreCard';
 import { MetricsBreakdown } from '../sidebar/MetricsBreakdown';
 import { AuditReportModal } from '../sidebar/AuditReportModal';
+import { UpgradePaywallModal } from '../billing/UpgradePaywallModal';
+import { DemoRequestModal } from '../landing/DemoRequestModal';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 
 export const WorkspaceView: React.FC = () => {
@@ -42,6 +44,12 @@ export const WorkspaceView: React.FC = () => {
 
       {/* 5-Section Executive Spatial & Financial Audit Modal */}
       <AuditReportModal />
+
+      {/* Pay-per-Report & Pro B2B Checkout Modal */}
+      <UpgradePaywallModal />
+
+      {/* B2B Demo Request Modal */}
+      <DemoRequestModal />
     </div>
   );
 };

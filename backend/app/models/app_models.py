@@ -62,3 +62,36 @@ class OsmCacheEntry(AppBase):
     payload_json = Column(Text, nullable=False)
     expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
     created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class LeadRecord(AppBase):
+    __tablename__ = "leads"
+
+    id = Column(String(48), primary_key=True)
+    name = Column(String(160), nullable=False)
+    phone = Column(String(64), nullable=False, index=True)
+    company_name = Column(String(180), nullable=True)
+    business_category = Column(String(64), default="cafe", nullable=False)
+    city = Column(String(100), default="Toshkent", nullable=False)
+    plan_interest = Column(String(64), default="pro_monthly", nullable=False)
+    message = Column(Text, nullable=True)
+    source = Column(String(64), default="landing_demo", nullable=False)
+    status = Column(String(32), default="new", nullable=False)  # new | contacted | won
+    created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class PaymentOrderRecord(AppBase):
+    __tablename__ = "payment_orders"
+
+    order_id = Column(String(40), primary_key=True)
+    user_id = Column(String(48), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    plan_id = Column(String(64), nullable=False)  # audit_single | pro_monthly | pro_annual | enterprise
+    provider = Column(String(32), nullable=False)  # click | payme | uzum | invoice
+    amount_uzs = Column(Integer, nullable=False)
+    amount_usd = Column(Float, nullable=False)
+    status = Column(String(32), default="pending", nullable=False)  # pending | paid | cancelled
+    payer_name = Column(String(160), nullable=True)
+    payer_phone = Column(String(64), nullable=True)
+    target_report_id = Column(String(32), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+    paid_at = Column(DateTime(timezone=True), nullable=True)

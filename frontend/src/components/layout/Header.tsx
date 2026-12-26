@@ -14,9 +14,11 @@ import {
   GitCompare,
   Plus,
   Compass,
+  Zap,
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useBillingStore } from '../../store/useBillingStore';
 import { SearchBar } from '../ui/SearchBar';
 import { initThemeFromStorage, toggleThemeWithoutSmear } from '../../utils/themeUtils';
 
@@ -38,6 +40,9 @@ export const Header: React.FC = () => {
     setBasemapMode,
   } = useAnalyticsStore();
   const { user, isGuest, logout, setAuthMode } = useAuthStore();
+  const { openPaywall, isProUser, getRemainingScans, freeDailyScanLimit } = useBillingStore();
+  const isPro = isProUser();
+  const remainingScans = getRemainingScans();
 
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [savedMenuOpen, setSavedMenuOpen] = useState(false);
@@ -284,6 +289,21 @@ export const Header: React.FC = () => {
             className="press-scale w-[36px] h-[36px] rounded-full bg-black/[0.035] dark:bg-white/[0.06] hover:bg-black/[0.07] dark:hover:bg-white/[0.12] border border-black/[0.06] dark:border-white/[0.09] flex items-center justify-center text-[#111111] dark:text-[#FDFDFD] cursor-pointer select-none"
           >
             {isDark ? <Moon className="w-3.5 h-3.5 text-[#0E9F6E]" /> : <Sun className="w-3.5 h-3.5 text-amber-500" />}
+          </button>
+
+          {/* Freemium Quota / PRO Plan Badge */}
+          <button
+            type="button"
+            onClick={() => openPaywall(isPro ? 'pro_annual' : 'pro_monthly')}
+            title={isPro ? 'MakonSense PRO faol' : 'Kunlik bepul limit · PRO tarifga o‘tish'}
+            className={`press-scale hidden sm:flex items-center gap-1.5 h-[36px] px-2.5 rounded-full text-[11px] font-mono font-bold border cursor-pointer select-none ${
+              isPro
+                ? 'bg-[#0E9F6E]/15 text-[#0E9F6E] border-[#0E9F6E]/35'
+                : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/25'
+            }`}
+          >
+            <Zap className="w-3 h-3" />
+            <span>{isPro ? 'PRO' : `${remainingScans}/${freeDailyScanLimit}`}</span>
           </button>
 
           {/* Audit PDF Export Button */}

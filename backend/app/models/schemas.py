@@ -207,3 +207,75 @@ class OverpassScanRequest(BaseModel):
     latitude: float = Field(..., ge=-90.0, le=90.0)
     longitude: float = Field(..., ge=-180.0, le=180.0)
     radius_meters: int = Field(default=500, ge=200, le=1500)
+
+
+# ============================
+# Leads & B2B Demo Schemas
+# ============================
+
+class LeadCreateRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=160)
+    phone: str = Field(..., min_length=7, max_length=64)
+    company_name: Optional[str] = Field(default=None, max_length=180)
+    business_category: str = Field(default="cafe", max_length=64)
+    city: str = Field(default="Toshkent", max_length=100)
+    plan_interest: str = Field(default="pro_monthly", max_length=64)
+    message: Optional[str] = Field(default=None, max_length=1200)
+    source: str = Field(default="landing_demo", max_length=64)
+
+
+class LeadResponse(BaseModel):
+    id: str
+    name: str
+    phone: str
+    company_name: Optional[str] = None
+    business_category: str
+    city: str
+    plan_interest: str
+    status: str
+    created_at: str
+    confirmation_message: str
+
+
+# ============================
+# Billing & Checkout Schemas
+# ============================
+
+class PricingPlanInfo(BaseModel):
+    id: str
+    name: str
+    badge: str
+    price_uzs: int
+    price_usd: float
+    billing_cycle: str  # one_time | monthly | annual | custom
+    description: str
+    features: List[str]
+
+
+class CheckoutRequest(BaseModel):
+    plan_id: str = Field(..., max_length=64)
+    provider: str = Field(default="click", max_length=32)  # click | payme | uzum | invoice
+    payer_name: Optional[str] = Field(default=None, max_length=160)
+    payer_phone: Optional[str] = Field(default=None, max_length=64)
+    target_report_id: Optional[str] = Field(default=None, max_length=32)
+
+
+class CheckoutResponse(BaseModel):
+    order_id: str
+    plan_id: str
+    plan_name: str
+    provider: str
+    amount_uzs: int
+    amount_usd: float
+    status: str
+    payment_instructions: str
+    can_instant_confirm: bool = True
+
+
+class OrderConfirmResponse(BaseModel):
+    order_id: str
+    status: str
+    plan_id: str
+    active_user_plan: str
+    unlocked_report_id: Optional[str] = None
+    message: str

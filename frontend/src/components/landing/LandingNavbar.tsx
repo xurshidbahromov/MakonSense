@@ -30,8 +30,8 @@ const NAV_TABS: TabItem[] = [
   { id: 'home', label: 'Bosh sahifa' },
   { id: 'solutions', label: 'Yechimlar', hasDropdown: 'solutions' },
   { id: 'regions', label: 'Hududlar', hasDropdown: 'regions' },
-  { id: 'radar', label: 'Shahar Radari', href: '#features' },
   { id: 'calculator', label: 'Moliya & ROI', href: '#calculator' },
+  { id: 'pricing', label: 'Tariflar', href: '#pricing' },
 ];
 
 export const LandingNavbar: React.FC = () => {

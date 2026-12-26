@@ -7,10 +7,13 @@ import { ProblemSolution } from './ProblemSolution';
 import { HowItWorks } from './HowItWorks';
 import { IndustrySolutions } from './IndustrySolutions';
 import { RoiCalculator } from './RoiCalculator';
+import { PricingSection } from './PricingSection';
+import { DemoRequestModal } from './DemoRequestModal';
 import { LocationCompareSection } from './LocationCompareSection';
 import { FaqSection } from './FaqSection';
 import { LandingFooter } from './LandingFooter';
 import { AuditReportModal } from '../sidebar/AuditReportModal';
+import { UpgradePaywallModal } from '../billing/UpgradePaywallModal';
 import { MorphObject } from './MorphObject';
 
 import { AmbientBackground } from '../ui/AmbientBackground';
@@ -58,11 +61,14 @@ export const LandingPage: React.FC = () => {
           <HowItWorks />
           <IndustrySolutions />
           <RoiCalculator />
+          <PricingSection />
           <FaqSection />
         </main>
 
         <LandingFooter />
         <AuditReportModal />
+        <DemoRequestModal />
+        <UpgradePaywallModal />
       </div>
     </div>
   );

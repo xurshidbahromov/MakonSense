@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, ArrowUp } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
+import { useBillingStore } from '../../store/useBillingStore';
 import { MakonSenseWordmark } from '../brand/MakonSenseWordmark';
 import { MorphAnchor } from './MorphObject';
 
@@ -17,6 +18,7 @@ interface FooterGroup {
 
 export const LandingFooter: React.FC = () => {
   const { setCurrentView, setSelectedCoords, generateAuditReport } = useAnalyticsStore();
+  const { openDemoModal } = useBillingStore();
   const [mousePos, setMousePos] = useState({ x: 0, y: 0, active: false });
 
   const footerGroups: FooterGroup[] = [
@@ -25,8 +27,8 @@ export const LandingFooter: React.FC = () => {
       items: [
         { label: 'MakonScore', href: '#features' },
         { label: 'PDF Audit', action: () => generateAuditReport() },
-        { label: 'A/B Taqqoslash', href: '#compare' },
-        { label: 'Kalkulyator', href: '#calculator' },
+        { label: 'Tariflar', href: '#pricing' },
+        { label: 'B2B Demo', action: () => openDemoModal('pro_monthly') },
       ],
     },
     {
@@ -123,15 +125,25 @@ export const LandingFooter: React.FC = () => {
             </p>
           </div>
 
-          <div className="lg:text-right">
-            <button
-              onClick={handleLaunch}
-              className="group inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[#111111] hover:bg-neutral-800 text-white dark:bg-[#FDFDFD] dark:hover:bg-neutral-200 dark:text-[#111111] text-base font-semibold cursor-pointer transition-all duration-200 shadow-sm active:scale-[0.98]"
-            >
-              <span>Hisoblashni boshlash</span>
-              <ArrowRight size={16} className="transition-transform duration-200 ease-out group-hover:translate-x-1" />
-            </button>
-            <p className="mt-3 text-xs text-neutral-500 dark:text-neutral-400">
+          <div className="lg:text-right space-y-3">
+            <div className="flex flex-wrap lg:justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => openDemoModal('pro_monthly')}
+                className="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-white/70 dark:bg-white/[0.08] hover:bg-white dark:hover:bg-white/[0.14] border border-black/[0.08] dark:border-white/[0.12] text-[#111111] dark:text-[#FDFDFD] text-sm sm:text-base font-semibold cursor-pointer transition-all duration-200 active:scale-[0.98]"
+              >
+                <span>B2B Demo so‘rash</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleLaunch}
+                className="group inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[#111111] hover:bg-neutral-800 text-white dark:bg-[#FDFDFD] dark:hover:bg-neutral-200 dark:text-[#111111] text-sm sm:text-base font-semibold cursor-pointer transition-all duration-200 shadow-sm active:scale-[0.98]"
+              >
+                <span>Hisoblashni boshlash</span>
+                <ArrowRight size={16} className="transition-transform duration-200 ease-out group-hover:translate-x-1" />
+              </button>
+            </div>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
               524,000+ O'zbekiston binosi indekslangan · 14 hudud
             </p>
           </div>

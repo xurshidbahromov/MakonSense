@@ -185,6 +185,87 @@ class TestMakonSenseCoreAPI(unittest.TestCase):
         self.assertTrue(body["cached"])
         self.assertEqual(body["data"]["name"], "Amir Temur Xiyoboni")
 
+    def test_leads_and_billing_checkout_upgrade_e2e(self):
+        # 1. Submit B2B Demo lead (public endpoint)
+        lead_res = self.client.post(
+            "/api/v1/leads",
+            json={
+                "name": "Sardor Retail",
+                "phone": "+998 90 555 44 33",
+                "company_name": "Sardor Coffee Chain",
+                "business_category": "cafe",
+                "city": "Toshkent",
+                "plan_interest": "pro_annual",
+                "message": "3 ta yangi filial uchun tahlil kerak",
+            },
+        )
+        self.assertEqual(lead_res.status_code, 201, lead_res.text)
+        self.assertTrue(lead_res.json()["id"].startswith("LD-"))
+
+        # 2. Fetch pricing catalog
+        plans_res = self.client.get("/api/v1/billing/plans")
+        self.assertEqual(plans_res.status_code, 200)
+        plan_ids = [p["id"] for p in plans_res.json()]
+        self.assertIn("audit_single", plan_ids)
+        self.assertIn("pro_monthly", plan_ids)
+        self.assertIn("pro_annual", plan_ids)
+
+        # 3. Register a fresh user, create Click order for Pro Monthly, confirm -> user plan upgrades to PRO
+        reg = self.client.post(
+            "/api/v1/auth/register",
+            json={
+                "name": "Pro Buyer",
+                "email_or_phone": "+998907778899",
+                "password": "password123",
+            },
+        )
+        self.assertEqual(reg.status_code, 201)
+        token = reg.json()["access_token"]
+        headers = {"Authorization": f"Bearer {token}"}
+
+        # Invalid provider rejected with 400
+        bad_order = self.client.post(
+            "/api/v1/billing/checkout",
+            headers=headers,
+            json={"plan_id": "pro_monthly", "provider": "crypto"},
+        )
+        self.assertEqual(bad_order.status_code, 400)
+
+        # Valid Click checkout order
+        order_res = self.client.post(
+            "/api/v1/billing/checkout",
+            headers=headers,
+            json={"plan_id": "pro_monthly", "provider": "click"},
+        )
+        self.assertEqual(order_res.status_code, 201, order_res.text)
+        order_id = order_res.json()["order_id"]
+        self.assertTrue(order_id.startswith("ORD-"))
+        self.assertEqual(order_res.json()["status"], "pending")
+
+        # Confirm order -> upgrades user to pro
+        confirm_res = self.client.post(
+            f"/api/v1/billing/orders/{order_id}/confirm",
+            headers=headers,
+        )
+        self.assertEqual(confirm_res.status_code, 200, confirm_res.text)
+        self.assertEqual(confirm_res.json()["status"], "paid")
+        self.assertEqual(confirm_res.json()["active_user_plan"], "pro")
+
+        # Verify /auth/me reflects upgraded PRO plan
+        me = self.client.get("/api/v1/auth/me", headers=headers)
+        self.assertEqual(me.status_code, 200)
+        self.assertEqual(me.json()["plan"], "pro")
+
+        # Verify order history & leads list
+        orders = self.client.get("/api/v1/billing/orders", headers=headers)
+        self.assertEqual(orders.status_code, 200)
+        self.assertEqual(len(orders.json()), 1)
+        self.assertEqual(orders.json()[0]["status"], "paid")
+
+        leads_list = self.client.get("/api/v1/leads", headers=headers)
+        self.assertEqual(leads_list.status_code, 200)
+        self.assertGreaterEqual(len(leads_list.json()), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

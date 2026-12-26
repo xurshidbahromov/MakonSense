@@ -32,6 +32,14 @@ class Settings(BaseSettings):
     OSM_CACHE_TTL_SECONDS: int = 60 * 60 * 24  # 24 hours
     OSM_SEARCH_CACHE_TTL_SECONDS: int = 60 * 60 * 12  # 12 hours
 
+    # Telegram Bot Lead & Order Notifications (optional; set in .env for instant alerts)
+    TELEGRAM_BOT_TOKEN: str = os.getenv("TELEGRAM_BOT_TOKEN", "")
+    TELEGRAM_CHAT_ID: str = os.getenv("TELEGRAM_CHAT_ID", "")
+
+    # Freemium Quotas
+    FREE_DAILY_SCANS: int = 10
+    FREE_AUDIT_REPORTS: int = 1
+
     # CORS Configuration (restrict via CORS_ORIGINS env in production)
     CORS_ORIGINS: List[str] = [
         "http://localhost:5173",

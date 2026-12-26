@@ -14,6 +14,7 @@ import {
   simulateUnitEconomics,
 } from '../utils/spatialIntelligenceModels';
 import { apiRequest, getStoredAuthToken } from '../utils/apiClient';
+import { useBillingStore } from './useBillingStore';
 
 export type AppViewMode = 'landing' | 'app' | 'auth' | 'report';
 
@@ -227,6 +228,9 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
     const isSame =
       Math.abs(prev.latitude - coords.latitude) < 0.0001 &&
       Math.abs(prev.longitude - coords.longitude) < 0.0001;
+    if (!isSame && !useBillingStore.getState().recordScan()) {
+      return;
+    }
     const nextHistory = isSame
       ? get().recentHistory
       : [prev, ...get().recentHistory].slice(0, 10);
@@ -483,6 +487,9 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
   },
 
   generateAuditReport: async () => {
+    if (!useBillingStore.getState().consumeAuditQuota()) {
+      return;
+    }
     const coords = get().selectedCoords;
     const category = get().category;
     const radius = get().radiusMeters;

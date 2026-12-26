@@ -255,3 +255,36 @@ CREATE TABLE IF NOT EXISTS osm_cache (
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_osm_cache_expires ON osm_cache (expires_at);
+
+
+-- 6. Monetization & B2B Lead Capture Tables
+CREATE TABLE IF NOT EXISTS leads (
+    id VARCHAR(48) PRIMARY KEY,
+    name VARCHAR(160) NOT NULL,
+    phone VARCHAR(64) NOT NULL,
+    company_name VARCHAR(180),
+    business_category VARCHAR(64) NOT NULL DEFAULT 'cafe',
+    city VARCHAR(100) NOT NULL DEFAULT 'Toshkent',
+    plan_interest VARCHAR(64) NOT NULL DEFAULT 'pro_monthly',
+    message TEXT,
+    source VARCHAR(64) NOT NULL DEFAULT 'landing_demo',
+    status VARCHAR(32) NOT NULL DEFAULT 'new',
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_leads_phone ON leads (phone);
+
+CREATE TABLE IF NOT EXISTS payment_orders (
+    order_id VARCHAR(40) PRIMARY KEY,
+    user_id VARCHAR(48) REFERENCES users(id) ON DELETE SET NULL,
+    plan_id VARCHAR(64) NOT NULL,
+    provider VARCHAR(32) NOT NULL,
+    amount_uzs INTEGER NOT NULL,
+    amount_usd DOUBLE PRECISION NOT NULL,
+    status VARCHAR(32) NOT NULL DEFAULT 'pending',
+    payer_name VARCHAR(160),
+    payer_phone VARCHAR(64),
+    target_report_id VARCHAR(32),
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    paid_at TIMESTAMP WITH TIME ZONE
+);
+CREATE INDEX IF NOT EXISTS idx_payment_orders_user ON payment_orders (user_id);
