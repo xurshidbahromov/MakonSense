@@ -279,3 +279,24 @@ class OrderConfirmResponse(BaseModel):
     active_user_plan: str
     unlocked_report_id: Optional[str] = None
     message: str
+
+
+# ============================
+# MakonAI Strategic Consultant Schemas
+# ============================
+
+class AiChatMessage(BaseModel):
+    role: str = Field(..., pattern="^(user|assistant)$")
+    content: str = Field(..., min_length=1, max_length=2000)
+
+
+class AiConsultRequest(BaseModel):
+    question: str = Field(..., min_length=2, max_length=1000)
+    location_context: Dict[str, Any] = Field(default_factory=dict)
+    history: List[AiChatMessage] = Field(default_factory=list)
+
+
+class AiConsultResponse(BaseModel):
+    answer: str
+    ai_mode: str
+    suggested_followups: List[str] = Field(default_factory=list)

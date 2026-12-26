@@ -14,16 +14,20 @@ import {
   Eye,
   Clock,
   Target,
+  Bot,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAnalyticsStore, SidebarTabKey } from '../../store/useAnalyticsStore';
 import { CompetitorsRadar } from './CompetitorsRadar';
 import { FootTrafficDynamics } from './FootTrafficDynamics';
 import { CompareLocations } from './CompareLocations';
+import { AiConsultantChat } from './AiConsultantChat';
 import { scanTopHotspots } from '../../utils/clientSpatialEngine';
 import {
   recommendOptimalBusinessFormat,
   simulateUnitEconomics,
 } from '../../utils/spatialIntelligenceModels';
+import { computeDataConfidenceAndBenchmark } from '../../utils/uzbekistanMarketData';
 
 export const MetricsBreakdown: React.FC = () => {
   const {
@@ -77,6 +81,17 @@ export const MetricsBreakdown: React.FC = () => {
   }, [hotspots, regionFilter]);
 
   const rentPerSqm = fin?.estimated_rent_sqm_usd || 22;
+  const dataConfidence = useMemo(
+    () =>
+      computeDataConfidenceAndBenchmark({
+        districtName: context?.district_name,
+        regionName: context?.region_name,
+        isLiveOsm: context?.is_live_osm,
+        scannedObjectsCount: context?.scanned_objects_count,
+        makonScore: inspection?.makon_score ?? 0,
+      }),
+    [context, inspection?.makon_score]
+  );
   const unitEcon = useMemo(
     () =>
       simulateUnitEconomics(
@@ -94,16 +109,17 @@ export const MetricsBreakdown: React.FC = () => {
     { id: 'competitors', label: 'Raqobat', icon: <ShieldAlert className="w-3.5 h-3.5" /> },
     { id: 'traffic', label: 'Trafik', icon: <Activity className="w-3.5 h-3.5" /> },
     { id: 'compare', label: 'A/B', icon: <GitCompare className="w-3.5 h-3.5" /> },
-    { id: 'hotspots', label: 'Top AI', icon: <Compass className="w-3.5 h-3.5" /> },
+    { id: 'hotspots', label: 'Top', icon: <Compass className="w-3.5 h-3.5" /> },
+    { id: 'ai', label: 'AI', icon: <Bot className="w-3.5 h-3.5" /> },
   ];
 
   return (
     <div className="space-y-3.5">
-      {/* 5-Tab Segmented Navigation — Concentric radius: outer rounded-2xl (16px) - p-1 (4px) = inner rounded-xl (12px) */}
+      {/* 6-Tab Segmented Navigation — Concentric radius: outer rounded-2xl (16px) - p-1 (4px) = inner rounded-xl (12px) */}
       <div
         role="tablist"
         aria-label="Fazoviy tahlil bo'limlari"
-        className="grid grid-cols-5 gap-1 bg-black/[0.045] dark:bg-white/[0.06] p-1 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] select-none"
+        className="grid grid-cols-6 gap-1 bg-black/[0.045] dark:bg-white/[0.06] p-1 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] select-none"
       >
         {tabs.map((tab) => {
           const isActive = activeSidebarTab === tab.id;
@@ -161,6 +177,24 @@ export const MetricsBreakdown: React.FC = () => {
             <p className="text-[10.5px] leading-relaxed text-[#525854] dark:text-[#9CA3AF] select-text">
               {formatAdvisor.strategicAdvice}
             </p>
+
+            {/* Data Confidence & Calibrated District Rent Strip */}
+            <div className="pt-2 border-t border-black/[0.05] dark:border-white/[0.06] flex items-center justify-between gap-2 text-[10px]">
+              <span
+                title={dataConfidence.sourceSummary}
+                className="inline-flex items-center gap-1 font-mono font-semibold text-[#0E9F6E]"
+              >
+                <ShieldCheck className="w-3 h-3" />
+                <span>Aniqlik: {dataConfidence.confidencePercent}% ({dataConfidence.label})</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveSidebarTab('ai')}
+                className="font-semibold text-[#111111] dark:text-[#FDFDFD] hover:text-[#0E9F6E] transition-colors cursor-pointer"
+              >
+                AI dan so‘rash →
+              </button>
+            </div>
           </div>
 
           {/* 1. Transit Factor */}
@@ -605,6 +639,8 @@ export const MetricsBreakdown: React.FC = () => {
           </div>
         </div>
       )}
+      {/* TAB 6: MakonAI Strategic Consultant Chat */}
+      {activeSidebarTab === 'ai' && <AiConsultantChat />}
     </div>
   );
 };

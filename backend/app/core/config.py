@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     TELEGRAM_BOT_TOKEN: str = os.getenv("TELEGRAM_BOT_TOKEN", "")
     TELEGRAM_CHAT_ID: str = os.getenv("TELEGRAM_CHAT_ID", "")
 
+    # Gemini AI Strategic Consultant (optional; falls back to spatial rule engine if unset)
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
     # Freemium Quotas
     FREE_DAILY_SCANS: int = 10
     FREE_AUDIT_REPORTS: int = 1

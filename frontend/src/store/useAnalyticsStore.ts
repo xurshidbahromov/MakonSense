@@ -57,7 +57,7 @@ export interface LayerVisibility {
   scanRadius: boolean;
 }
 
-export type SidebarTabKey = 'factors' | 'competitors' | 'traffic' | 'compare' | 'hotspots';
+export type SidebarTabKey = 'factors' | 'competitors' | 'traffic' | 'compare' | 'hotspots' | 'ai';
 
 const DEFAULT_COORDS: Coordinates = {
   latitude: 41.3120,

@@ -22,5 +22,9 @@ async def health_check():
             "app_persistence": get_app_db_backend(),
         },
         "osm_proxy_cache": get_osm_cache_stats(),
+        "ai_advisor": {
+            "provider": "gemini" if bool((settings.GEMINI_API_KEY or "").strip()) else "spatial-rule-engine",
+            "model": settings.GEMINI_MODEL if bool((settings.GEMINI_API_KEY or "").strip()) else "makonai-v1",
+        },
         "target_city": "Tashkent, Uzbekistan",
     }

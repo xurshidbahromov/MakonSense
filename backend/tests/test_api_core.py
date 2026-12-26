@@ -266,6 +266,51 @@ class TestMakonSenseCoreAPI(unittest.TestCase):
         self.assertEqual(leads_list.status_code, 200)
         self.assertGreaterEqual(len(leads_list.json()), 1)
 
+    def test_makon_ai_strategic_consultant(self):
+        ctx = {
+            "location_label": "Amir Temur Xiyoboni",
+            "district_name": "Mirobod tumani",
+            "business_category": "cafe",
+            "makon_score": 87.5,
+            "status": "YUQORI SALOHIYAT",
+            "transit_score": 95.0,
+            "anchor_score": 84.0,
+            "competition_score": 52.0,
+            "residential_score": 76.0,
+            "huff_market_share_percent": 58,
+            "break_even_daily_customers": 54,
+            "daily_foot_traffic": 16800,
+            "monthly_revenue_min_usd": 19000,
+            "monthly_revenue_max_usd": 27000,
+            "estimated_rent_sqm_usd": 36,
+            "competitors": [{"name": "Safia Cafe", "distance_meters": 140}],
+        }
+
+        rent_q = self.client.post(
+            "/api/v1/ai/consult",
+            json={
+                "question": "Ijara egasi bilan qancha narxga savdolashishim kerak?",
+                "location_context": ctx,
+                "history": [],
+            },
+        )
+        self.assertEqual(rent_q.status_code, 200, rent_q.text)
+        body = rent_q.json()
+        self.assertIn("Amir Temur Xiyoboni", body["answer"])
+        self.assertIn("$36", body["answer"])
+        self.assertTrue(len(body["suggested_followups"]) >= 2)
+
+        comp_q = self.client.post(
+            "/api/v1/ai/consult",
+            json={
+                "question": "Yaqin raqobatchilarni qanday yengish mumkin?",
+                "location_context": ctx,
+                "history": [{"role": "user", "content": "Salom"}],
+            },
+        )
+        self.assertEqual(comp_q.status_code, 200)
+        self.assertIn("Safia Cafe", comp_q.json()["answer"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -7,6 +7,7 @@ import {
   HourlyTrafficSlot,
   HotspotCandidate,
 } from '../types';
+import { resolveDistrictMarketBenchmark } from './uzbekistanMarketData';
 
 const EARTH_RADIUS = 6371000.0; // meters
 
@@ -279,10 +280,14 @@ function buildFinancialForecast(
   makonScore: number,
   category: BusinessCategory,
   transitScore: number,
-  estimatedHouseholds: number
+  estimatedHouseholds: number,
+  districtName?: string,
+  regionName?: string
 ): FinancialForecast {
   const scoreNorm = Math.max(0.22, makonScore / 100);
   const transitNorm = Math.max(0.25, transitScore / 100);
+  const benchmark = resolveDistrictMarketBenchmark(districtName, regionName);
+  const purchasingMultiplier = benchmark.purchasingPowerIndex / 82;
 
   // Daily foot traffic passing within catchment
   const daily_foot_traffic = Math.round(
@@ -302,17 +307,24 @@ function buildFinancialForecast(
   };
 
   const econ = categoryEconomics[category] || categoryEconomics.cafe;
+  const calibratedAvgCheck = Number(
+    (econ.avgCheckUsd * Math.min(1.22, Math.max(0.84, purchasingMultiplier))).toFixed(1)
+  );
   const estimated_customers_daily = Math.max(
     25,
     Math.round(daily_foot_traffic * econ.captureRate * (0.75 + scoreNorm * 0.45))
   );
 
-  const grossMonthlyUsd = estimated_customers_daily * econ.avgCheckUsd * 30;
+  const grossMonthlyUsd = estimated_customers_daily * calibratedAvgCheck * 30;
   const monthly_revenue_min_usd = Math.round((grossMonthlyUsd * 0.86) / 100) * 100;
   const monthly_revenue_max_usd = Math.round((grossMonthlyUsd * 1.16) / 100) * 100;
 
-  // Commercial rent per m2 scales with transit & makonScore ($14 to $38 / m2)
-  const estimated_rent_sqm_usd = Math.round(13 + scoreNorm * 16 + transitNorm * 8);
+  // Calibrated commercial rent per m2 using real Uzbekistan district market medians
+  const positionInRange = Math.min(1, Math.max(0, (scoreNorm * 0.65 + transitNorm * 0.35 - 0.25) / 0.72));
+  const estimated_rent_sqm_usd = Math.round(
+    benchmark.rentFirstLineMinUsd +
+      positionInRange * (benchmark.rentFirstLineMaxUsd - benchmark.rentFirstLineMinUsd)
+  );
   const estimated_monthly_rent_usd = Math.round((estimated_rent_sqm_usd * econ.areaSqm) / 50) * 50;
 
   // Net margin ~22-28% after COGS, staff & rent
@@ -329,7 +341,7 @@ function buildFinancialForecast(
     daily_foot_traffic,
     monthly_visitors,
     estimated_customers_daily,
-    avg_check_usd: econ.avgCheckUsd,
+    avg_check_usd: calibratedAvgCheck,
     monthly_revenue_min_usd,
     monthly_revenue_max_usd,
     estimated_rent_sqm_usd,
@@ -480,7 +492,14 @@ export function calculateLocalSpatialScore(
   );
 
   const identity = resolveLocationIdentity(lat, lon);
-  const financials = buildFinancialForecast(makonScore, category, tScore, estimatedHouseholds);
+  const financials = buildFinancialForecast(
+    makonScore,
+    category,
+    tScore,
+    estimatedHouseholds,
+    identity.district_name,
+    identity.region_name
+  );
   const hourly_traffic = buildCategoryHourlyTraffic(category, financials.daily_foot_traffic);
 
   return {
