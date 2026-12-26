@@ -690,6 +690,37 @@ export const MapView: React.FC = () => {
         </div>
       )}
 
+      {/* Mobile Compact GPS & Zoom Controls (visible on < sm) */}
+      <div className="sm:hidden absolute top-[120px] right-3 z-20 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={handleGeolocate}
+          title="Mening joylashuvim (GPS)"
+          aria-label="Mening joylashuvimni aniqlash (GPS)"
+          className="press-scale w-[36px] h-[36px] rounded-full spatial-glass-island flex items-center justify-center text-[#0E9F6E] cursor-pointer"
+        >
+          <LocateFixed className="w-4 h-4" aria-hidden="true" />
+        </button>
+        <div className="spatial-glass-island h-[36px] p-0.5 rounded-full flex items-center gap-0.5">
+          <button
+            type="button"
+            onClick={() => mapRef.current?.zoomIn({ duration: 250 })}
+            aria-label="Xaritani yaqinlashtirish"
+            className="press-scale w-[30px] h-[30px] rounded-full flex items-center justify-center text-[#111111] dark:text-[#FDFDFD] cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => mapRef.current?.zoomOut({ duration: 250 })}
+            aria-label="Xaritani uzoqlashtirish"
+            className="press-scale w-[30px] h-[30px] rounded-full flex items-center justify-center text-[#111111] dark:text-[#FDFDFD] cursor-pointer"
+          >
+            <Minus className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
       {/* Floating Left HUD Layer Control Island */}
       <LayerControl />
 

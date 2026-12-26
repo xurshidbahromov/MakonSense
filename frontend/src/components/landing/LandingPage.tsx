@@ -66,10 +66,12 @@ export const LandingPage: React.FC = () => {
         </main>
 
         <LandingFooter />
-        <AuditReportModal />
-        <DemoRequestModal />
-        <UpgradePaywallModal />
       </div>
+
+      {/* Modals rendered outside z-10 content wrapper so they sit cleanly ABOVE z-[20] MorphObject */}
+      <AuditReportModal />
+      <DemoRequestModal />
+      <UpgradePaywallModal />
     </div>
   );
 };

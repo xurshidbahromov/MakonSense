@@ -66,7 +66,13 @@ export const PricingSection: React.FC = () => {
               }`}
             >
               <span>Yillik</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-[#0E9F6E]/20 text-[#0E9F6E] font-mono text-[10px] font-bold">
+              <span
+                className={`px-1.5 py-0.5 rounded-full font-mono text-[10px] font-bold ${
+                  annualBilling
+                    ? 'bg-[#0E9F6E] text-white'
+                    : 'bg-[#0E9F6E]/15 text-[#057A55] dark:text-[#10B981]'
+                }`}
+              >
                 -20%
               </span>
             </button>

@@ -369,7 +369,7 @@ export const AuthPage: React.FC = () => {
                   required
                   value={emailOrPhone}
                   onChange={(e) => setEmailOrPhone(e.target.value)}
-                  placeholder="nomi@kompaniya.uz yoki +998 (90) 123-45-67"
+                  placeholder="email@domen.uz yoki +998 90 123 45 67"
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.1] text-xs sm:text-sm text-[#111111] dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#0E9F6E] focus:ring-2 focus:ring-[#0E9F6E]/20 transition-all"
                 />
               </div>

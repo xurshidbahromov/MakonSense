@@ -12,6 +12,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
+import { getCategoryLabelUz } from '../../utils/categoryLabels';
 
 export const AuditReportModal: React.FC = () => {
   const { reportModalOpen, setReportModalOpen, auditReport, auditLoading, setCurrentView } =
@@ -189,8 +190,8 @@ export const AuditReportModal: React.FC = () => {
                     <span>•</span>
                     <span>
                       Biznes toifasi:{' '}
-                      <strong className="uppercase font-mono text-[#0E9F6E]">
-                        {auditReport.business_category}
+                      <strong className="font-mono text-[#0E9F6E]">
+                        {getCategoryLabelUz(auditReport.business_category)}
                       </strong>
                     </span>
                   </div>

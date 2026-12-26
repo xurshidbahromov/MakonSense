@@ -8,6 +8,7 @@ import {
   simulateUnitEconomics,
 } from '../../utils/spatialIntelligenceModels';
 import { computeDataConfidenceAndBenchmark } from '../../utils/uzbekistanMarketData';
+import { getCategoryLabelUz } from '../../utils/categoryLabels';
 
 interface ChatMessage {
   id: string;
@@ -164,7 +165,7 @@ export const AiConsultantChat: React.FC = () => {
     } catch {
       // Offline resilient fallback grounded in current point metrics
       const offlineReply =
-        `**${inspection.context.location_label || 'Tanlangan nuqta'} (${category.toUpperCase()}) tahlili:**\n` +
+        `**${inspection.context.location_label || 'Tanlangan nuqta'} (${getCategoryLabelUz(category)}) tahlili:**\n` +
         `• **Tavsiya etilgan format:** ${fmt.formatTitle} (${fmt.recommendedAreaSqm}).\n` +
         `• **Ijara muzokarasi:** Hudud medianasi $${confidence.benchmark.rentFirstLineMinUsd}–$${confidence.benchmark.rentFirstLineMaxUsd}/m². Muzokarani **$${confidence.negotiationTargetRentUsd}/m²** dan boshlang.\n` +
         `• **Bozor ulushi & Zararsizlik:** Huff ulushi ~**${huff.marketSharePercent}%**, zararsizlik nuqtasi kuniga **${unitEcon.breakEvenDailyCustomers} ta xarid**.`;

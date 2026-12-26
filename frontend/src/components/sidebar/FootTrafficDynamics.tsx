@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Activity, Clock, Flame, Users, DollarSign } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
+import { getCategoryLabelUz } from '../../utils/categoryLabels';
 
 export const FootTrafficDynamics: React.FC = () => {
   const { inspection, category } = useAnalyticsStore();
@@ -32,7 +33,7 @@ export const FootTrafficDynamics: React.FC = () => {
           </div>
           <div>
             <span className="text-[10px] uppercase font-mono font-bold text-[#7A807C] dark:text-[#9CA3AF] tracking-wider">
-              Piyodalar Dinamikasi ({category.toUpperCase()})
+              Piyodalar Dinamikasi ({getCategoryLabelUz(category)})
             </span>
             <div className="text-xs font-bold text-[#111111] dark:text-[#FDFDFD] tabular-nums">
               Kunlik ~{(fin?.daily_foot_traffic || 14200).toLocaleString()} piyoda

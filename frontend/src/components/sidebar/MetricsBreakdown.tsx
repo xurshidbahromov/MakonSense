@@ -28,6 +28,7 @@ import {
   simulateUnitEconomics,
 } from '../../utils/spatialIntelligenceModels';
 import { computeDataConfidenceAndBenchmark } from '../../utils/uzbekistanMarketData';
+import { getCategoryLabelUz } from '../../utils/categoryLabels';
 
 export const MetricsBreakdown: React.FC = () => {
   const {
@@ -130,14 +131,14 @@ export const MetricsBreakdown: React.FC = () => {
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveSidebarTab(tab.id)}
-              className={`press-scale flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-xl text-[11px] font-semibold cursor-pointer ${
+              className={`press-scale flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl text-[10px] leading-tight font-semibold cursor-pointer ${
                 isActive
                   ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111] shadow-sm'
                   : 'text-[#6E7470] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-white'
               }`}
             >
               <span className={isActive ? 'text-[#0E9F6E]' : ''}>{tab.icon}</span>
-              <span className="truncate">{tab.label}</span>
+              <span className="whitespace-nowrap">{tab.label}</span>
             </button>
           );
         })}
@@ -163,14 +164,14 @@ export const MetricsBreakdown: React.FC = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-1.5 text-[10px] text-[#525854] dark:text-[#9CA3AF]">
-              <div className="flex items-center gap-1 truncate">
+            <div className="flex flex-col gap-1 text-[10px] text-[#525854] dark:text-[#9CA3AF]">
+              <div className="flex items-center gap-1.5">
                 <Clock className="w-3 h-3 text-[#0E9F6E] shrink-0" />
-                <span className="truncate">{formatAdvisor.operatingHours}</span>
+                <span>{formatAdvisor.operatingHours}</span>
               </div>
-              <div className="flex items-center gap-1 truncate">
+              <div className="flex items-center gap-1.5">
                 <Target className="w-3 h-3 text-indigo-500 shrink-0" />
-                <span className="truncate">{formatAdvisor.pricingPositioning}</span>
+                <span>{formatAdvisor.pricingPositioning}</span>
               </div>
             </div>
 
@@ -557,7 +558,7 @@ export const MetricsBreakdown: React.FC = () => {
                   AI Optimal Joylashuv Qidiruvi
                 </span>
                 <div className="text-xs font-bold text-[#111111] dark:text-[#FDFDFD]">
-                  {category.toUpperCase()} uchun eng yuqori balli nuqtalar
+                  {getCategoryLabelUz(category)} uchun eng yuqori balli nuqtalar
                 </div>
               </div>
             </div>

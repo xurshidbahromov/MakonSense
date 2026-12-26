@@ -88,34 +88,34 @@ export const Header: React.FC = () => {
         {/* ========================================================= */}
         {/* ISLAND 1 (LEFT): BRAND & BACK DYNAMIC ISLAND              */}
         {/* ========================================================= */}
-        <div className="pointer-events-auto h-[50px] pl-2 pr-3.5 sm:px-3.5 rounded-full spatial-glass-pill flex items-center gap-2 sm:gap-2.5 shrink-0 select-none">
+        <div className="pointer-events-auto h-[46px] sm:h-[50px] pl-1.5 pr-2.5 sm:px-3.5 rounded-full spatial-glass-pill flex items-center gap-1.5 sm:gap-2.5 shrink-0 select-none">
           <button
             type="button"
             onClick={() => setCurrentView('landing')}
             title="Bosh sahifaga qaytish"
             aria-label="Bosh sahifaga qaytish"
-            className="press-scale flex items-center gap-1.5 h-[36px] px-2.5 sm:px-3 rounded-full bg-black/[0.04] dark:bg-white/[0.07] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] border border-black/[0.06] dark:border-white/[0.09] text-[#111111] dark:text-[#FDFDFD] text-xs font-medium group cursor-pointer"
+            className="press-scale flex items-center gap-1.5 h-[34px] sm:h-[36px] px-2 sm:px-3 rounded-full bg-black/[0.04] dark:bg-white/[0.07] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] border border-black/[0.06] dark:border-white/[0.09] text-[#111111] dark:text-[#FDFDFD] text-xs font-medium group cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[#0E9F6E] group-hover:-translate-x-0.5 transition-transform duration-150" />
-            <span className="hidden md:inline">Bosh sahifa</span>
+            <span className="hidden lg:inline">Bosh sahifa</span>
           </button>
 
           <div
-            className="flex items-center gap-2 cursor-pointer group select-none"
+            className="flex items-center gap-1.5 sm:gap-2 cursor-pointer group select-none"
             onClick={() => setCurrentView('landing')}
           >
             <img
               src="/brand/logo_icon.png"
               alt="MakonSense"
-              className="h-[22px] sm:h-[24px] w-auto object-contain transition-transform duration-150 group-hover:scale-105"
+              className="h-[20px] sm:h-[24px] w-auto object-contain transition-transform duration-150 group-hover:scale-105"
             />
             <div className="flex items-center gap-1.5">
               <img
                 src={isDark ? '/brand/logo_text_white.png' : '/brand/logo_text_dark.png'}
                 alt="MakonSense"
-                className="h-[12.5px] sm:h-[13.5px] w-auto object-contain hidden xs:block select-none"
+                className="h-[11.5px] sm:h-[13.5px] w-auto object-contain select-none"
               />
-              <span className="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-[#0E9F6E]/12 text-[#0E9F6E] border border-[#0E9F6E]/25 font-mono font-bold">
+              <span className="hidden xl:inline-block text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-[#0E9F6E]/12 text-[#0E9F6E] border border-[#0E9F6E]/25 font-mono font-bold">
                 GIS 2.4
               </span>
             </div>
@@ -125,15 +125,15 @@ export const Header: React.FC = () => {
         {/* ========================================================= */}
         {/* ISLAND 2 (CENTER): SEARCH & LIVE COORDINATE DYNAMIC ISLAND */}
         {/* ========================================================= */}
-        <div className="pointer-events-auto hidden sm:flex items-center h-[50px] px-2 rounded-full spatial-glass-pill flex-1 max-w-xl lg:max-w-2xl gap-2">
+        <div className="pointer-events-auto hidden sm:flex items-center h-[50px] px-2 rounded-full spatial-glass-pill flex-1 min-w-[240px] max-w-xl lg:max-w-2xl gap-2">
           <div className="flex-1 min-w-0">
             <SearchBar />
           </div>
 
-          {/* Active Location & Coordinate Pill (Selectable text for copying coordinates) */}
+          {/* Active Location & Coordinate Pill (shown on 2xl+ so SearchBar always has generous room at 1280–1440px) */}
           <div
             title={`${selectedCoords.latitude.toFixed(4)}° N, ${selectedCoords.longitude.toFixed(4)}° E`}
-            className="hidden xl:flex items-center gap-1.5 h-[36px] px-3 rounded-full bg-black/[0.035] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/[0.08] text-[11px] font-mono tabular-nums text-[#525854] dark:text-[#9CA3AF] shrink-0 select-text"
+            className="hidden 2xl:flex items-center gap-1.5 h-[36px] px-3 rounded-full bg-black/[0.035] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/[0.08] text-[11px] font-mono tabular-nums text-[#525854] dark:text-[#9CA3AF] shrink-0 select-text"
           >
             <MapPin className="w-3.5 h-3.5 text-[#0E9F6E] shrink-0" aria-hidden="true" />
             <span className="max-w-[135px] truncate font-sans font-semibold text-[#111111] dark:text-[#E5E7EB]">
@@ -149,21 +149,21 @@ export const Header: React.FC = () => {
         {/* ========================================================= */}
         {/* ISLAND 3 (RIGHT): ACTIONS, SAVED, THEME, PDF & PROFILE    */}
         {/* ========================================================= */}
-        <div className="pointer-events-auto h-[50px] px-2 sm:px-2.5 rounded-full spatial-glass-pill flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* AI Top Hotspots Quick Button */}
+        <div className="pointer-events-auto h-[46px] sm:h-[50px] px-1.5 sm:px-2.5 rounded-full spatial-glass-pill flex items-center gap-1 sm:gap-2 shrink-0">
+          {/* AI Top Hotspots Quick Button (hidden on mobile; accessible via Top tab) */}
           <button
             type="button"
             onClick={() => setActiveSidebarTab('hotspots')}
             title="AI Optimal Joylashuv Skayneri"
             aria-label="Eng yaxshi nuqtalar (AI Top Hotspots)"
-            className={`press-scale flex items-center gap-1.5 h-[36px] px-2.5 sm:px-3 rounded-full text-xs font-semibold border cursor-pointer select-none ${
+            className={`press-scale hidden md:flex items-center gap-1.5 h-[36px] px-2.5 rounded-full text-xs font-semibold border cursor-pointer select-none ${
               activeSidebarTab === 'hotspots'
                 ? 'bg-[#0E9F6E]/15 text-[#0E9F6E] border-[#0E9F6E]/40'
                 : 'bg-black/[0.035] dark:bg-white/[0.06] hover:bg-black/[0.07] dark:hover:bg-white/[0.11] text-[#111111] dark:text-[#FDFDFD] border-black/[0.06] dark:border-white/[0.09]'
             }`}
           >
             <Compass className="w-3.5 h-3.5 text-[#0E9F6E]" />
-            <span className="hidden lg:inline">Top Nuqtalar</span>
+            <span className="hidden 2xl:inline">Top Nuqtalar</span>
           </button>
 
           {/* Saved Locations Dropdown */}
@@ -309,12 +309,14 @@ export const Header: React.FC = () => {
           {/* Audit PDF Export Button */}
           <button
             type="button"
+            aria-label="PDF Audit hisobotini yaratish"
+            title="PDF Audit hisobotini yaratish"
             onClick={() => generateAuditReport()}
-            className="press-scale flex items-center gap-1.5 h-[36px] px-3 sm:px-4 rounded-full bg-[#111111] dark:bg-[#FDFDFD] hover:bg-[#27272A] dark:hover:bg-neutral-200 text-white dark:text-[#111111] font-semibold text-xs shadow-sm cursor-pointer select-none"
+            className="press-scale flex items-center justify-center gap-1.5 h-[34px] sm:h-[36px] w-[34px] sm:w-auto sm:px-3.5 rounded-full bg-[#111111] dark:bg-[#FDFDFD] hover:bg-[#27272A] dark:hover:bg-neutral-200 text-white dark:text-[#111111] font-semibold text-xs shadow-sm cursor-pointer select-none"
           >
             <FileText className="w-3.5 h-3.5 text-[#0E9F6E]" />
             <span className="hidden md:inline">PDF Audit</span>
-            <Sparkles className="w-3 h-3 text-[#0E9F6E] hidden sm:inline" />
+            <Sparkles className="w-3 h-3 text-[#0E9F6E] hidden xl:inline" />
           </button>
 
           {/* User Profile / Auth State Pill */}
@@ -325,15 +327,15 @@ export const Header: React.FC = () => {
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 aria-expanded={userMenuOpen}
                 aria-label="Foydalanuvchi profili menyusi"
-                className="press-scale flex items-center gap-1.5 h-[36px] pl-1.5 pr-2.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.11] border border-black/[0.06] dark:border-white/[0.09] cursor-pointer"
+                className="press-scale flex items-center gap-1 sm:gap-1.5 h-[34px] sm:h-[36px] pl-1 pr-1.5 sm:pl-1.5 sm:pr-2.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.11] border border-black/[0.06] dark:border-white/[0.09] cursor-pointer"
               >
                 <div className="w-6 h-6 rounded-full bg-[#0E9F6E] text-white flex items-center justify-center font-bold text-[10px]">
                   {user.name.charAt(0).toUpperCase()}
                 </div>
-                <span className="text-xs font-medium text-[#111111] dark:text-[#FDFDFD] max-w-[80px] truncate hidden lg:inline">
+                <span className="text-xs font-medium text-[#111111] dark:text-[#FDFDFD] max-w-[80px] truncate hidden xl:inline">
                   {user.name}
                 </span>
-                <ChevronDown size={12} className="text-[#7A807C]" />
+                <ChevronDown size={12} className="text-[#7A807C] hidden sm:block" />
               </button>
 
               {userMenuOpen && (

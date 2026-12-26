@@ -226,8 +226,8 @@ export const SearchBar: React.FC = () => {
             setQuery(e.target.value);
             setIsOpen(true);
           }}
-          placeholder="Manzil, metro yoki GPS (41.312, 69.280)..."
-          className="w-full h-[38px] bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.06] dark:hover:bg-white/[0.09] focus:bg-white/80 dark:focus:bg-[#1C1C1F]/90 border border-black/[0.06] dark:border-white/[0.1] focus:border-[#0E9F6E] dark:focus:border-[#0E9F6E] rounded-full pl-9 pr-14 text-base sm:text-xs text-[#111111] dark:text-[#FDFDFD] placeholder-[#7A807C] dark:placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0E9F6E]/20 transition-[border-color,box-shadow,background-color] duration-150 font-medium"
+          placeholder="Manzil, metro yoki GPS..."
+          className="w-full h-[38px] bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.06] dark:hover:bg-white/[0.09] focus:bg-white/80 dark:focus:bg-[#1C1C1F]/90 border border-black/[0.06] dark:border-white/[0.1] focus:border-[#0E9F6E] dark:focus:border-[#0E9F6E] rounded-full pl-9 pr-12 text-xs text-[#111111] dark:text-[#FDFDFD] placeholder-[#7A807C] dark:placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0E9F6E]/20 transition-[border-color,box-shadow,background-color] duration-150 font-medium"
         />
         {query ? (
           <button
@@ -287,7 +287,7 @@ export const SearchBar: React.FC = () => {
             )}
           </div>
 
-          <div className="max-h-72 overflow-y-auto divide-y divide-black/[0.04] dark:divide-white/[0.05] bg-transparent">
+          <div className="max-h-[40vh] sm:max-h-72 overflow-y-auto divide-y divide-black/[0.04] dark:divide-white/[0.05] bg-transparent">
             {parsedCoord && (
               <button
                 type="button"

@@ -18,11 +18,11 @@ import { AnimatedCounter } from '../ui/AnimatedCounter';
 import { BusinessCategory } from '../../types';
 
 const CATEGORIES: { id: BusinessCategory; label: string; icon: React.ReactNode }[] = [
-  { id: 'cafe', label: 'Kafe', icon: <Coffee className="w-3.5 h-3.5" /> },
-  { id: 'pharmacy', label: 'Dorixona', icon: <Pill className="w-3.5 h-3.5" /> },
-  { id: 'supermarket', label: 'Supermarket', icon: <ShoppingCart className="w-3.5 h-3.5" /> },
-  { id: 'school', label: "Ta'lim", icon: <GraduationCap className="w-3.5 h-3.5" /> },
-  { id: 'retail', label: 'Chakana', icon: <ShoppingBag className="w-3.5 h-3.5" /> },
+  { id: 'cafe', label: 'Kafe', icon: <Coffee className="w-3 h-3 shrink-0" /> },
+  { id: 'pharmacy', label: 'Dorixona', icon: <Pill className="w-3 h-3 shrink-0" /> },
+  { id: 'supermarket', label: 'Market', icon: <ShoppingCart className="w-3 h-3 shrink-0" /> },
+  { id: 'school', label: "Ta'lim", icon: <GraduationCap className="w-3 h-3 shrink-0" /> },
+  { id: 'retail', label: 'Chakana', icon: <ShoppingBag className="w-3 h-3 shrink-0" /> },
 ];
 
 const RADII = [300, 500, 800, 1000];
@@ -205,19 +205,19 @@ export const ScoreCard: React.FC = () => {
           <div className="grid grid-cols-3 gap-1.5 pt-0.5 select-text">
             <div className="bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.06] rounded-lg px-2 py-1.5">
               <div className="text-[9px] text-[#7A807C] dark:text-[#9CA3AF] truncate select-none">Kunlik oqim</div>
-              <div className="text-[11px] font-mono tabular-nums font-bold text-[#111111] dark:text-[#FDFDFD]">
+              <div className="text-[10.5px] sm:text-[11px] font-mono tabular-nums font-bold text-[#111111] dark:text-[#FDFDFD] whitespace-nowrap">
                 {(fin?.daily_foot_traffic || 12400).toLocaleString()}
               </div>
             </div>
             <div className="bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.06] rounded-lg px-2 py-1.5">
               <div className="text-[9px] text-[#7A807C] dark:text-[#9CA3AF] truncate select-none">Oylik tushum</div>
-              <div className="text-[11px] font-mono tabular-nums font-bold text-[#0E9F6E]">
+              <div className="text-[10px] sm:text-[11px] font-mono tabular-nums font-bold text-[#0E9F6E] whitespace-nowrap">
                 ${revMinK}k–${revMaxK}k
               </div>
             </div>
             <div className="bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.06] rounded-lg px-2 py-1.5">
               <div className="text-[9px] text-[#7A807C] dark:text-[#9CA3AF] truncate select-none">Qoplash (ROI)</div>
-              <div className="text-[11px] font-mono tabular-nums font-bold text-[#111111] dark:text-[#FDFDFD]">
+              <div className="text-[10.5px] sm:text-[11px] font-mono tabular-nums font-bold text-[#111111] dark:text-[#FDFDFD] whitespace-nowrap">
                 ~{fin?.payback_months || 11.2} oy
               </div>
             </div>
@@ -227,7 +227,7 @@ export const ScoreCard: React.FC = () => {
 
       {/* Bottom Row: Category Pills & Radius Segmented Controls */}
       <div className="space-y-2 select-none">
-        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar" role="group" aria-label="Biznes toifasi">
+        <div className="grid grid-cols-5 gap-1" role="group" aria-label="Biznes toifasi">
           {CATEGORIES.map((cat) => {
             const isSelected = category === cat.id;
             return (
@@ -236,7 +236,7 @@ export const ScoreCard: React.FC = () => {
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setCategory(cat.id)}
-                className={`press-scale flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+                className={`press-scale flex items-center justify-center gap-1 px-1 py-1.5 rounded-full text-[10px] sm:text-[10.5px] font-semibold whitespace-nowrap cursor-pointer ${
                   isSelected
                     ? 'bg-[#111111] text-white dark:bg-[#FDFDFD] dark:text-[#111111] shadow-sm'
                     : 'bg-black/[0.03] dark:bg-white/[0.04] text-[#525854] dark:text-[#9CA3AF] border border-black/[0.06] dark:border-white/[0.07] hover:text-[#111111] dark:hover:text-white'
@@ -250,9 +250,10 @@ export const ScoreCard: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-mono font-semibold text-[#7A807C] dark:text-[#9CA3AF] uppercase tracking-wider flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-[#0E9F6E]" />
-            <span>Izoxrona Radiusi:</span>
+          <span className="text-[9.5px] sm:text-[10px] font-mono font-semibold text-[#7A807C] dark:text-[#9CA3AF] uppercase tracking-wider flex items-center gap-1 whitespace-nowrap">
+            <Sparkles className="w-3 h-3 text-[#0E9F6E] shrink-0" />
+            <span className="sm:hidden">Radius:</span>
+            <span className="hidden sm:inline">Izoxrona Radiusi:</span>
           </span>
           <div
             className="flex items-center gap-1 bg-black/[0.04] dark:bg-white/[0.05] p-0.5 rounded-full border border-black/[0.06] dark:border-white/[0.07]"

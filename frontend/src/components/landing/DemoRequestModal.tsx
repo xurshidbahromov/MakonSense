@@ -202,11 +202,11 @@ export const DemoRequestModal: React.FC = () => {
                     <MapPin className="w-3 h-3 text-[#0E9F6E]" />
                     <span>Shahar va Soha</span>
                   </label>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-2 gap-1.5 items-center">
                     <select
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="h-10 px-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.1] text-xs focus:outline-none focus:border-[#0E9F6E]"
+                      className="h-10 w-full px-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.1] text-xs leading-none truncate focus:outline-none focus:border-[#0E9F6E]"
                     >
                       <option value="Toshkent">Toshkent</option>
                       <option value="Samarqand">Samarqand</option>
@@ -218,13 +218,13 @@ export const DemoRequestModal: React.FC = () => {
                     <select
                       value={businessCategory}
                       onChange={(e) => setBusinessCategory(e.target.value)}
-                      className="h-10 px-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.1] text-xs focus:outline-none focus:border-[#0E9F6E]"
+                      className="h-10 w-full px-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.1] text-xs leading-none truncate focus:outline-none focus:border-[#0E9F6E]"
                     >
-                      <option value="cafe">Kafe / HoReCa</option>
+                      <option value="cafe">Kafe</option>
                       <option value="pharmacy">Dorixona</option>
                       <option value="supermarket">Supermarket</option>
-                      <option value="retail">Chakana savdo</option>
-                      <option value="school">Ta‘lim markazi</option>
+                      <option value="retail">Chakana</option>
+                      <option value="school">Ta‘lim</option>
                     </select>
                   </div>
                 </div>

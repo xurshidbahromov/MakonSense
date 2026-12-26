@@ -64,7 +64,14 @@ export const LandingNavbar: React.FC = () => {
 
 
   return (
-    <header className="fixed top-3.5 sm:top-5 left-0 right-0 z-50 pointer-events-none transition-all duration-300">
+    <header className="fixed top-0 left-0 right-0 pt-3.5 sm:pt-5 z-50 pointer-events-none transition-all duration-300">
+      {/* Subtle top edge fade scrim when scrolled so sections don't peek harshly above the floating island */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-0 h-20 transition-opacity duration-300 bg-gradient-to-b from-[#FDFDFD]/80 via-[#FDFDFD]/30 to-transparent dark:from-[#0D0D0F]/85 dark:via-[#0D0D0F]/35 dark:to-transparent ${
+          scrolled ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
       {/* Dynamic Container: wide & borderless at top (max-w-7xl), compacts to original island width on scroll (max-w-5xl/6xl) */}
       <div
         className={`mx-auto transition-all duration-500 ease-out flex items-center justify-between gap-3 ${

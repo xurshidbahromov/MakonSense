@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
+import { getCategoryLabelUz } from '../../utils/categoryLabels';
 import {
   calculateHuffMarketShare,
   scanLocalWhiteSpaceVectors,
@@ -282,7 +283,7 @@ export const CompetitorsRadar: React.FC = () => {
       <div className="bg-[#0E9F6E]/[0.07] dark:bg-[#0E9F6E]/[0.1] border-l-2 border-[#0E9F6E] p-3 text-[11px] text-[#111111] dark:text-[#E5E7EB] leading-relaxed rounded-r-xl select-text">
         <strong className="text-[#0E9F6E] font-semibold block mb-0.5 flex items-center gap-1.5">
           <ShieldAlert className="w-3.5 h-3.5" />
-          <span>Strategik Differentsiatsiya ({category.toUpperCase()}):</span>
+          <span>Strategik Differentsiatsiya ({getCategoryLabelUz(category)}):</span>
         </strong>
         {strategyByCat[category] || strategyByCat.cafe}
       </div>

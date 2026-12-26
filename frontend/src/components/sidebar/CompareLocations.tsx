@@ -9,12 +9,12 @@ import {
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 
 const BENCHMARK_HUBS = [
-  { name: 'Tashkent City IBC', lat: 41.3145, lon: 69.2485 },
-  { name: 'Chilonzor Savdo Markazi', lat: 41.2728, lon: 69.2062 },
-  { name: 'Chorsu Bozori', lat: 41.3271, lon: 69.2346 },
-  { name: 'Oybek / Mirabad', lat: 41.2981, lon: 69.2783 },
-  { name: 'Yunusobod Mega Planet', lat: 41.3654, lon: 69.2907 },
-  { name: 'Buyuk Ipak Yo‘li', lat: 41.3262, lon: 69.3347 },
+  { name: 'Tashkent City', lat: 41.3145, lon: 69.2485 },
+  { name: 'Chilonzor', lat: 41.2728, lon: 69.2062 },
+  { name: 'Chorsu', lat: 41.3271, lon: 69.2346 },
+  { name: 'Oybek', lat: 41.2981, lon: 69.2783 },
+  { name: 'Yunusobod', lat: 41.3654, lon: 69.2907 },
+  { name: 'Buyuk Ipak', lat: 41.3262, lon: 69.3347 },
 ];
 
 export const CompareLocations: React.FC = () => {
@@ -44,44 +44,47 @@ export const CompareLocations: React.FC = () => {
   return (
     <div className="space-y-3.5">
       {/* Header + Interactive Map Pick & Swap Buttons */}
-      <div className="spatial-glass-subcard rounded-2xl p-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-500 border border-indigo-500/25 shrink-0">
-            <GitCompare className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <span className="text-[10px] uppercase font-mono font-bold text-[#7A807C] dark:text-[#9CA3AF] tracking-wider block">
+      <div className="spatial-glass-subcard rounded-2xl p-3 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-500 border border-indigo-500/25 shrink-0">
+              <GitCompare className="w-4 h-4" />
+            </div>
+            <span className="text-[10px] uppercase font-mono font-bold text-[#7A807C] dark:text-[#9CA3AF] tracking-wider">
               Jonli A/B Taqqoslash
             </span>
-            <div className="text-xs font-bold text-[#111111] dark:text-[#FDFDFD] truncate">
-              {labelA} vs {labelB}
-            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0 select-none">
+            <button
+              type="button"
+              onClick={swapCompareLocations}
+              aria-label="A va B nuqtalarni o'zaro almashtirish"
+              title="A va B nuqtalarni o'zaro almashtirish"
+              className="press-scale p-1.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] text-[#111111] dark:text-white cursor-pointer"
+            >
+              <ArrowLeftRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              aria-pressed={isPickingCompareOnMap}
+              onClick={() => setIsPickingCompareOnMap(!isPickingCompareOnMap)}
+              className={`press-scale flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                isPickingCompareOnMap
+                  ? 'bg-indigo-600 text-white shadow-sm animate-pulse'
+                  : 'bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25'
+              }`}
+            >
+              <Crosshair className="w-3.5 h-3.5" />
+              <span>{isPickingCompareOnMap ? 'Xaritani bosing...' : 'Xaritadan B tanlash'}</span>
+            </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0 select-none">
-          <button
-            type="button"
-            onClick={swapCompareLocations}
-            aria-label="A va B nuqtalarni o'zaro almashtirish"
-            title="A va B nuqtalarni o'zaro almashtirish"
-            className="press-scale p-1.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] text-[#111111] dark:text-white cursor-pointer"
-          >
-            <ArrowLeftRight className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            aria-pressed={isPickingCompareOnMap}
-            onClick={() => setIsPickingCompareOnMap(!isPickingCompareOnMap)}
-            className={`press-scale flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer ${
-              isPickingCompareOnMap
-                ? 'bg-indigo-600 text-white shadow-sm animate-pulse'
-                : 'bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25'
-            }`}
-          >
-            <Crosshair className="w-3.5 h-3.5" />
-            <span>{isPickingCompareOnMap ? 'Xaritani bosing...' : 'Xaritadan B tanlash'}</span>
-          </button>
+        <div className="text-xs font-bold text-[#111111] dark:text-[#FDFDFD] flex items-center gap-1.5 flex-wrap">
+          <span className="text-[#0E9F6E]">{labelA}</span>
+          <span className="text-[#7A807C] font-normal">vs</span>
+          <span className="text-indigo-500">{labelB}</span>
         </div>
       </div>
 

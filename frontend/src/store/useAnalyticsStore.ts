@@ -15,6 +15,7 @@ import {
 } from '../utils/spatialIntelligenceModels';
 import { apiRequest, getStoredAuthToken } from '../utils/apiClient';
 import { useBillingStore } from './useBillingStore';
+import { getCategoryLabelUz } from '../utils/categoryLabels';
 
 export type AppViewMode = 'landing' | 'app' | 'auth' | 'report';
 
@@ -513,7 +514,7 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
     );
 
     const enrichedSnapshot = {
-      business_name: `${locLabel} (${category.toUpperCase()})`,
+      business_name: `${locLabel} (${getCategoryLabelUz(category)})`,
       makon_score: currentInspection.makon_score,
       status: currentInspection.status,
       recommendation: `${fmt.formatTitle} (${fmt.recommendedAreaSqm}, ish vaqti: ${fmt.operatingHours}). ${fmt.strategicAdvice}`,

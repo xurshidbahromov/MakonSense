@@ -24,9 +24,27 @@ export const LayerControl: React.FC = () => {
   } = useAnalyticsStore();
 
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="hidden sm:block absolute top-[124px] left-3 sm:left-4 z-20 spatial-glass-island rounded-[22px] p-3 space-y-2.5 select-none w-60">
+    <>
+      {/* Mobile Compact Layer Control Toggle Pill */}
+      <button
+        type="button"
+        onClick={() => setMobileOpen((prev) => !prev)}
+        aria-label="Xarita qatlamlari va rejimini ochish"
+        aria-expanded={mobileOpen}
+        className="sm:hidden absolute top-[120px] left-3 z-20 spatial-glass-island h-[36px] px-3 rounded-full flex items-center gap-1.5 text-[11px] font-semibold text-[#111111] dark:text-[#FDFDFD] cursor-pointer press-scale"
+      >
+        <Layers className="w-3.5 h-3.5 text-[#0E9F6E]" aria-hidden="true" />
+        <span>Qatlamlar</span>
+      </button>
+
+      <div
+        className={`${
+          mobileOpen ? 'block top-[162px]' : 'hidden sm:block sm:top-[124px]'
+        } absolute left-3 sm:left-4 z-20 spatial-glass-island rounded-[22px] p-3 space-y-2.5 select-none w-[252px]`}
+      >
       {/* HUD Header */}
       <div className="flex items-center justify-between pb-2 border-b border-black/[0.06] dark:border-white/[0.08]">
         <div className="flex items-center gap-2">
@@ -168,15 +186,15 @@ export const LayerControl: React.FC = () => {
 
           {/* Accessible Color + Label Legend for H3 Clusters & Pins */}
           <div className="pt-2 border-t border-black/[0.05] dark:border-white/[0.06] grid grid-cols-3 gap-1 text-[9px] font-mono tabular-nums text-[#6E7470] dark:text-[#9CA3AF]">
-            <div className="flex items-center gap-1 bg-[#0E9F6E]/10 text-[#0E9F6E] px-1.5 py-1 rounded-[6px]">
+            <div className="flex items-center justify-center gap-1 bg-[#0E9F6E]/10 text-[#0E9F6E] px-1.5 py-1 rounded-[6px] whitespace-nowrap">
               <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E] shrink-0" />
               <span>≥80 A’lo</span>
             </div>
-            <div className="flex items-center gap-1 bg-amber-500/10 text-amber-600 dark:text-amber-400 px-1.5 py-1 rounded-[6px]">
+            <div className="flex items-center justify-center gap-1 bg-amber-500/10 text-amber-600 dark:text-amber-400 px-1.5 py-1 rounded-[6px] whitespace-nowrap">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
-              <span>58–79 O‘rta</span>
+              <span>58–79</span>
             </div>
-            <div className="flex items-center gap-1 bg-rose-500/10 text-rose-600 dark:text-rose-400 px-1.5 py-1 rounded-[6px]">
+            <div className="flex items-center justify-center gap-1 bg-rose-500/10 text-rose-600 dark:text-rose-400 px-1.5 py-1 rounded-[6px] whitespace-nowrap">
               <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
               <span>&lt;58 Past</span>
             </div>
@@ -184,6 +202,7 @@ export const LayerControl: React.FC = () => {
         </div>
       )}
     </div>
+    </>
   );
 };
 
