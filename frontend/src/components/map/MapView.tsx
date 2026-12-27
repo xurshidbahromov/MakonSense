@@ -81,15 +81,6 @@ function createCircleGeoJSON(centerLat: number, centerLon: number, radiusMeters:
   };
 }
 
-const QUICK_JUMP_HUBS = [
-  { label: 'Amir Temur', lat: 41.3120, lon: 69.2800 },
-  { label: 'Tashkent City', lat: 41.3145, lon: 69.2485 },
-  { label: 'Chorsu', lat: 41.3271, lon: 69.2346 },
-  { label: 'Chilonzor', lat: 41.2728, lon: 69.2062 },
-  { label: 'Samarqand', lat: 39.6542, lon: 66.9758 },
-  { label: 'Buxoro', lat: 39.7732, lon: 64.4215 },
-];
-
 export const MapView: React.FC = () => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -622,55 +613,6 @@ export const MapView: React.FC = () => {
       {/* MapLibre Canvas Container */}
       <div ref={mapContainerRef} className="w-full h-full" />
 
-      {/* Sub-Navbar Top-Left Floating Island: GPS + Undo + Quick City/Hub Jumper */}
-      <div className="hidden sm:flex absolute top-[72px] left-3 sm:left-4 z-20 items-center gap-1.5 max-w-[calc(100vw-480px)] overflow-x-auto no-scrollbar">
-        <button
-          type="button"
-          onClick={handleGeolocate}
-          title="Mening joylashuvim (GPS)"
-          aria-label="Mening joylashuvimni aniqlash (GPS)"
-          className="press-scale h-[38px] flex items-center gap-1.5 px-3 rounded-full spatial-glass-island text-[11px] font-semibold text-[#111111] dark:text-[#FDFDFD] hover:border-[#0E9F6E] shrink-0 cursor-pointer"
-        >
-          <LocateFixed className="w-3.5 h-3.5 text-[#0E9F6E]" aria-hidden="true" />
-          <span className="hidden xl:inline">GPS</span>
-        </button>
-
-        {recentHistory.length > 0 && (
-          <button
-            type="button"
-            onClick={goBackLocation}
-            title="Oldingi ko'rilgan nuqtaga qaytish"
-            aria-label="Oldingi nuqtaga qaytish"
-            className="press-scale h-[38px] flex items-center gap-1 px-3 rounded-full spatial-glass-island text-[11px] font-semibold text-[#111111] dark:text-[#FDFDFD] hover:border-[#0E9F6E] shrink-0 cursor-pointer"
-          >
-            <Undo2 className="w-3.5 h-3.5 text-[#0E9F6E]" aria-hidden="true" />
-            <span className="hidden xl:inline">Orqaga</span>
-          </button>
-        )}
-
-        <div className="hidden lg:flex items-center gap-1 spatial-glass-island h-[38px] p-1 rounded-full">
-          {QUICK_JUMP_HUBS.map((hub) => {
-            const isActive =
-              Math.abs(selectedCoords.latitude - hub.lat) < 0.004 &&
-              Math.abs(selectedCoords.longitude - hub.lon) < 0.004;
-            return (
-              <button
-                key={hub.label}
-                type="button"
-                onClick={() => setSelectedCoords({ latitude: hub.lat, longitude: hub.lon })}
-                className={`press-scale px-3 h-full rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer flex items-center ${
-                  isActive
-                    ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111] font-semibold shadow-sm'
-                    : 'text-[#525854] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-white'
-                }`}
-              >
-                {hub.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Interactive Mode Banner when Picking Location B on Map */}
       {isPickingCompareOnMap && (
         <div
@@ -690,39 +632,41 @@ export const MapView: React.FC = () => {
         </div>
       )}
 
-      {/* Mobile Compact GPS & Zoom Controls (visible on < sm) */}
-      <div className="sm:hidden absolute top-[120px] right-3 z-20 flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={handleGeolocate}
-          title="Mening joylashuvim (GPS)"
-          aria-label="Mening joylashuvimni aniqlash (GPS)"
-          className="press-scale w-[36px] h-[36px] rounded-full spatial-glass-island flex items-center justify-center text-[#0E9F6E] cursor-pointer"
-        >
-          <LocateFixed className="w-4 h-4" aria-hidden="true" />
-        </button>
-        <div className="spatial-glass-island h-[36px] p-0.5 rounded-full flex items-center gap-0.5">
+      {/* Mobile Compact Floating Controls (Top-Left Layer Popover + Top-Right GPS/Zoom) */}
+      <div className="md:hidden absolute top-[116px] left-3 right-3 z-20 flex items-center justify-between pointer-events-none">
+        <div className="pointer-events-auto">
+          <LayerControl placement="top-left-mobile" />
+        </div>
+        <div className="pointer-events-auto flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => mapRef.current?.zoomIn({ duration: 250 })}
-            aria-label="Xaritani yaqinlashtirish"
-            className="press-scale w-[30px] h-[30px] rounded-full flex items-center justify-center text-[#111111] dark:text-[#FDFDFD] cursor-pointer"
+            onClick={handleGeolocate}
+            title="Mening joylashuvim (GPS)"
+            aria-label="Mening joylashuvimni aniqlash (GPS)"
+            className="press-scale w-[36px] h-[36px] rounded-full spatial-glass-island flex items-center justify-center text-[#0E9F6E] cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <LocateFixed className="w-4 h-4" aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            onClick={() => mapRef.current?.zoomOut({ duration: 250 })}
-            aria-label="Xaritani uzoqlashtirish"
-            className="press-scale w-[30px] h-[30px] rounded-full flex items-center justify-center text-[#111111] dark:text-[#FDFDFD] cursor-pointer"
-          >
-            <Minus className="w-3.5 h-3.5" />
-          </button>
+          <div className="spatial-glass-island h-[36px] p-0.5 rounded-full flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={() => mapRef.current?.zoomIn({ duration: 250 })}
+              aria-label="Xaritani yaqinlashtirish"
+              className="press-scale w-[30px] h-[30px] rounded-full flex items-center justify-center text-[#111312] dark:text-[#F5F7F6] cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => mapRef.current?.zoomOut({ duration: 250 })}
+              aria-label="Xaritani uzoqlashtirish"
+              className="press-scale w-[30px] h-[30px] rounded-full flex items-center justify-center text-[#111312] dark:text-[#F5F7F6] cursor-pointer"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </div>
-
-      {/* Floating Left HUD Layer Control Island */}
-      <LayerControl />
 
       {/* Floating Glass Hover Tooltip */}
       {hoverInfo && hoverInfo.object && (
@@ -787,16 +731,19 @@ export const MapView: React.FC = () => {
         </div>
       )}
 
-      {/* Bottom Left Zoom Controls & Live Status Island */}
-      <div className="hidden md:flex absolute bottom-3.5 left-3.5 sm:left-4 z-20 flex-wrap items-center gap-2 max-w-[calc(100vw-500px)]">
-        {/* Custom Frosted Glass Zoom & Compass Capsule */}
+      {/* Desktop Quiet Bottom-Left Spatial Dock (Apple Maps / Mapbox Studio Minimalism) */}
+      <div className="hidden md:flex absolute bottom-4 left-4 z-20 flex-wrap items-center gap-2 max-w-[calc(100vw-480px)]">
+        {/* Layer Popover Trigger */}
+        <LayerControl placement="bottom-left" />
+
+        {/* Compact Zoom + Compass + GPS Capsule */}
         <div className="spatial-glass-island h-[38px] p-1 rounded-full flex items-center gap-0.5">
           <button
             type="button"
             onClick={() => mapRef.current?.zoomIn({ duration: 250 })}
             title="Yaqinlashtirish (+)"
             aria-label="Xaritani yaqinlashtirish"
-            className="press-scale w-[30px] h-[30px] rounded-full flex items-center justify-center text-[#111111] dark:text-[#FDFDFD] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
+            className="press-scale w-[30px] h-[30px] rounded-full flex items-center justify-center text-[#111312] dark:text-[#F5F7F6] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
           </button>
@@ -805,10 +752,11 @@ export const MapView: React.FC = () => {
             onClick={() => mapRef.current?.zoomOut({ duration: 250 })}
             title="Uzoqlashtirish (-)"
             aria-label="Xaritani uzoqlashtirish"
-            className="press-scale w-[30px] h-[30px] rounded-full flex items-center justify-center text-[#111111] dark:text-[#FDFDFD] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
+            className="press-scale w-[30px] h-[30px] rounded-full flex items-center justify-center text-[#111312] dark:text-[#F5F7F6] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
           >
             <Minus className="w-3.5 h-3.5" />
           </button>
+          <div className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.1] mx-0.5" />
           <button
             type="button"
             onClick={() =>
@@ -820,22 +768,33 @@ export const MapView: React.FC = () => {
             }
             title="Shimolga tekislash"
             aria-label="Xaritani shimolga tekislash"
-            className="press-scale w-[30px] h-[30px] rounded-full flex items-center justify-center text-[#0E9F6E] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
+            className="press-scale w-[30px] h-[30px] rounded-full flex items-center justify-center text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#0E9F6E] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
           >
             <Compass className="w-3.5 h-3.5" />
           </button>
+          <button
+            type="button"
+            onClick={handleGeolocate}
+            title="Mening joylashuvim (GPS)"
+            aria-label="Mening joylashuvimni aniqlash (GPS)"
+            className="press-scale w-[30px] h-[30px] rounded-full flex items-center justify-center text-[#0E9F6E] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
+          >
+            <LocateFixed className="w-3.5 h-3.5" />
+          </button>
         </div>
 
-        {/* Live Status Pill Island */}
-        <div className="spatial-glass-island h-[38px] px-3.5 rounded-full text-[11px] text-[#111111] dark:text-[#FDFDFD] flex items-center gap-2 pointer-events-none">
-          <span className="relative flex h-2 w-2" aria-hidden="true">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#0E9F6E] opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#0E9F6E]" />
-          </span>
-          <span className="font-medium truncate">
-            Xaritadagi istalgan nuqtani bosing — MakonScore va ROI darhol yangilanadi
-          </span>
-        </div>
+        {recentHistory.length > 0 && (
+          <button
+            type="button"
+            onClick={goBackLocation}
+            title="Oldingi ko'rilgan nuqtaga qaytish"
+            aria-label="Oldingi nuqtaga qaytish"
+            className="press-scale h-[38px] flex items-center gap-1.5 px-3 rounded-full spatial-glass-island text-[11px] font-semibold text-[#111312] dark:text-[#F5F7F6] hover:border-[#0E9F6E]/40 cursor-pointer"
+          >
+            <Undo2 className="w-3.5 h-3.5 text-[#0E9F6E]" aria-hidden="true" />
+            <span>Orqaga</span>
+          </button>
+        )}
 
         {showComparePinOnMap && abDistanceMeters !== null && (
           <div className="bg-indigo-600/90 backdrop-blur-2xl border border-indigo-400/30 text-white h-[38px] px-3.5 rounded-full text-[11px] font-mono tabular-nums flex items-center gap-2 shadow-lg">

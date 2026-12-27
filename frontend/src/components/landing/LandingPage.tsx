@@ -14,7 +14,6 @@ import { FaqSection } from './FaqSection';
 import { LandingFooter } from './LandingFooter';
 import { AuditReportModal } from '../sidebar/AuditReportModal';
 import { UpgradePaywallModal } from '../billing/UpgradePaywallModal';
-import { MorphObject } from './MorphObject';
 
 import { AmbientBackground } from '../ui/AmbientBackground';
 
@@ -31,14 +30,11 @@ export const LandingPage: React.FC = () => {
   });
 
   return (
-    <div className="relative min-h-screen text-[#111111] dark:text-[#FDFDFD] font-sans overflow-x-clip">
-      {/* Reusable Silky Emerald Atmospheric Background (fixed at z-0) */}
+    <div className="relative min-h-screen bg-[#FAFAFA] dark:bg-[#0B0C0D] text-[#111312] dark:text-[#F5F7F6] font-sans overflow-x-clip">
+      {/* Subtle Swiss Architectural Background (fixed at z-0) */}
       <AmbientBackground />
 
-      {/* Scroll-driven 3D Morphing Object (fixed at z-[20] - crisp and unblurred along the right side) */}
-      <MorphObject />
-
-      {/* Content Layer (relative z-10, safely above ambient background and 3D hologram) */}
+      {/* Content Layer */}
       <div className="relative z-10">
         {/* Minimalist Smooth Scroll Progress Bar */}
         <div className="fixed top-0 left-0 right-0 h-[2px] z-[100] pointer-events-none">

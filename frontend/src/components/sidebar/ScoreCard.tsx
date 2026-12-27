@@ -1,9 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Sparkles,
-  TrendingUp,
-  AlertTriangle,
-  ShieldCheck,
   Coffee,
   Pill,
   ShoppingCart,
@@ -44,7 +40,7 @@ export const ScoreCard: React.FC = () => {
   const [justSaved, setJustSaved] = useState(false);
 
   const score = inspection?.makon_score ?? 0;
-  const status = inspection?.status ?? 'TAHLIL QILINMOQDA';
+  const status = inspection?.status ?? 'Tahlil qilinmoqda';
   const fin = inspection?.context?.financials;
 
   const isAlreadySaved = savedLocations.some(
@@ -54,23 +50,20 @@ export const ScoreCard: React.FC = () => {
       item.category === category
   );
 
-  let color = '#0E9F6E'; // Silky Emerald
-  let badgeClass =
-    'bg-[#0E9F6E]/10 text-[#0E9F6E] border-[#0E9F6E]/30 dark:bg-[#0E9F6E]/15 dark:text-[#10B981]';
+  let accentColor = '#0E9F6E';
+  let statusPill =
+    'bg-[#0E9F6E]/10 text-[#057A55] dark:text-[#10B981]';
+  let statusLabel = 'Yuqori salohiyat';
 
   if (score < 55) {
-    color = '#E11D48';
-    badgeClass =
-      'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25';
+    accentColor = '#E11D48';
+    statusPill = 'bg-rose-500/10 text-rose-600 dark:text-rose-400';
+    statusLabel = 'Past salohiyat';
   } else if (score < 80) {
-    color = '#F59E0B';
-    badgeClass =
-      'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25';
+    accentColor = '#F59E0B';
+    statusPill = 'bg-amber-500/10 text-amber-700 dark:text-amber-400';
+    statusLabel = 'O‘rtacha salohiyat';
   }
-
-  const radius = 42;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (score / 100) * circumference;
 
   const revMinK = fin ? Math.round(fin.monthly_revenue_min_usd / 1000) : 16;
   const revMaxK = fin ? Math.round(fin.monthly_revenue_max_usd / 1000) : 23;
@@ -82,151 +75,116 @@ export const ScoreCard: React.FC = () => {
   };
 
   return (
-    <div className="relative space-y-3">
-      {/* Top Row: Location Identity + Bookmark + Status Pill */}
-      <div className="flex items-start justify-between gap-2">
+    <div className="space-y-3.5">
+      {/* 1. Crisp Location Title + Bookmark */}
+      <div className="flex items-start justify-between gap-2.5">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-[#7A807C] dark:text-[#9CA3AF]">
+          <div className="flex items-center gap-1.5 text-[11px] text-[#6B726E] dark:text-[#8E9692]">
             <MapPin className="w-3 h-3 text-[#0E9F6E] shrink-0" />
             <span className="truncate">
               {inspection?.context?.district_name || 'Toshkent sh.'}
             </span>
             {osmScanning ? (
-              <span className="px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 text-[8px] font-mono font-bold shrink-0 animate-pulse">
-                OSM SKAN...
+              <span className="inline-flex items-center gap-1 text-[10px] font-mono text-amber-600 dark:text-amber-400 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                skan...
               </span>
             ) : inspection?.context?.is_live_osm ? (
               <span
                 title={
                   inspection?.context?.scanned_objects_count
-                    ? `OpenStreetMap orqali ${inspection.context.scanned_objects_count} ta real obyekt tahlil qilindi`
-                    : 'Real-Time OpenStreetMap ma’lumotlari'
+                    ? `OpenStreetMap: ${inspection.context.scanned_objects_count} ta real obyekt`
+                    : 'Live OpenStreetMap'
                 }
-                className="px-1.5 py-0.2 rounded bg-[#0E9F6E]/15 text-[#0E9F6E] border border-[#0E9F6E]/25 text-[8px] font-mono font-bold shrink-0"
+                className="inline-flex items-center gap-1 text-[10px] font-mono text-[#0E9F6E] shrink-0"
               >
-                LIVE OSM{inspection?.context?.scanned_objects_count ? ` · ${inspection.context.scanned_objects_count}` : ''}
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E]" />
+                {inspection?.context?.scanned_objects_count
+                  ? `${inspection.context.scanned_objects_count} obyekt`
+                  : 'jonli'}
               </span>
             ) : null}
           </div>
-          <div className="flex items-center gap-1.5 mt-0.5">
-            <h2 className="text-sm font-bold text-[#111111] dark:text-[#FDFDFD] truncate tracking-tight select-text">
-              {inspection?.context?.location_label || 'Markaziy Nuqta'}
-            </h2>
-            <button
-              type="button"
-              onClick={handleSave}
-              aria-label={isAlreadySaved ? 'Manzil saqlangan' : 'Manzilni saqlash'}
-              title={isAlreadySaved ? 'Manzil saqlangan' : 'Manzilni saqlash'}
-              className={`press-scale p-1 rounded-md border cursor-pointer shrink-0 select-none ${
-                isAlreadySaved || justSaved
-                  ? 'bg-[#0E9F6E]/15 border-[#0E9F6E]/40 text-[#0E9F6E]'
-                  : 'bg-black/[0.03] dark:bg-white/[0.05] border-black/[0.06] dark:border-white/[0.08] text-[#7A807C] hover:text-[#111111] dark:hover:text-white'
-              }`}
-            >
-              {justSaved ? (
-                <Check className="w-3 h-3" />
-              ) : (
-                <Bookmark className="w-3 h-3" fill={isAlreadySaved ? 'currentColor' : 'none'} />
-              )}
-            </button>
-          </div>
+
+          <h2 className="text-[15.5px] font-bold text-[#111312] dark:text-[#F5F7F6] truncate tracking-[-0.02em] mt-0.5 select-text">
+            {inspection?.context?.location_label || 'Markaziy Nuqta'}
+          </h2>
         </div>
 
-        <div
-          className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border ${badgeClass} flex items-center gap-1.5 whitespace-nowrap shrink-0 select-none`}
+        <button
+          type="button"
+          onClick={handleSave}
+          aria-label={isAlreadySaved ? 'Manzil saqlangan' : 'Manzilni saqlash'}
+          title={isAlreadySaved ? 'Manzil saqlangan' : 'Manzilni saqlash'}
+          className={`press-scale w-8 h-8 rounded-full border flex items-center justify-center cursor-pointer shrink-0 select-none ${
+            isAlreadySaved || justSaved
+              ? 'bg-[#0E9F6E]/12 border-[#0E9F6E]/35 text-[#0E9F6E]'
+              : 'bg-black/[0.03] dark:bg-white/[0.04] border-black/[0.07] dark:border-white/[0.08] text-[#6B726E] hover:text-[#111312] dark:hover:text-white'
+          }`}
         >
-          <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: color }} />
-          <span>{status}</span>
-        </div>
+          {justSaved ? (
+            <Check className="w-3.5 h-3.5" />
+          ) : (
+            <Bookmark className="w-3.5 h-3.5" fill={isAlreadySaved ? 'currentColor' : 'none'} />
+          )}
+        </button>
       </div>
 
-      {/* Middle Row: Circular Score Gauge + Verdict & Live Financial Strip */}
-      <div className="flex items-center gap-3.5 pb-3 border-b border-black/[0.06] dark:border-white/[0.07]">
-        {/* Circular Activity Ring */}
-        <div className="relative w-20 h-20 flex-shrink-0 flex items-center justify-center select-none">
-          <svg className="w-full h-full transform -rotate-90" viewBox="0 0 108 108" aria-hidden="true">
-            <circle
-              cx="54"
-              cy="54"
-              r={radius}
-              className="stroke-black/[0.07] dark:stroke-white/[0.08]"
-              strokeWidth="7"
-              fill="transparent"
-            />
-            <circle
-              cx="54"
-              cy="54"
-              r={radius}
-              stroke={color}
-              strokeWidth="7"
-              strokeDasharray={circumference}
-              strokeDashoffset={strokeDashoffset}
-              strokeLinecap="round"
-              fill="transparent"
-              style={{ transition: 'stroke-dashoffset 500ms cubic-bezier(0.22, 1, 0.36, 1), stroke 300ms ease' }}
-            />
-          </svg>
-          <div className="absolute flex flex-col items-center justify-center text-center">
-            <span className="text-2xl font-bold tracking-tight text-[#111111] dark:text-[#FDFDFD] font-mono tabular-nums leading-none">
-              {loading ? (
-                <span className="animate-pulse">--</span>
-              ) : (
-                <AnimatedCounter value={score} decimals={1} />
-              )}
+      {/* 2. Editorial Score + Flat Hairline KPI Strip (zero boxed-card clutter) */}
+      <div className="space-y-3">
+        <div className="flex items-end justify-between gap-3">
+          <div className="flex items-baseline gap-1.5 select-text">
+            <span className="text-[36px] leading-none font-extrabold tracking-[-0.04em] text-[#111312] dark:text-[#F5F7F6] font-mono tabular-nums">
+              {loading ? '--' : <AnimatedCounter value={score} decimals={1} />}
             </span>
-            <span className="text-[8px] text-[#7A807C] dark:text-[#9CA3AF] font-mono font-semibold uppercase mt-0.5">
-              MakonScore
-            </span>
+            <span className="text-xs font-mono text-[#6B726E] dark:text-[#8E9692]">/ 100</span>
           </div>
+
+          <span
+            title={status}
+            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${statusPill}`}
+          >
+            {statusLabel}
+          </span>
         </div>
 
-        {/* Verdict + 3-Metric Financial Strip */}
-        <div className="flex-1 min-w-0 space-y-2">
-          <div className="text-[11px] leading-snug">
-            {score >= 80 ? (
-              <div className="flex items-start gap-1.5 text-[#111111] dark:text-[#E5E7EB] font-medium">
-                <ShieldCheck className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-[#0E9F6E]" />
-                <span>Yuqori rentabelli nuqta — kuchli tranzit va faol talab.</span>
-              </div>
-            ) : score >= 55 ? (
-              <div className="flex items-start gap-1.5 text-[#111111] dark:text-[#E5E7EB] font-medium">
-                <TrendingUp className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-amber-500" />
-                <span>Barqaror salohiyat — assortiment va narx ustunligi muhim.</span>
-              </div>
-            ) : (
-              <div className="flex items-start gap-1.5 text-rose-600 dark:text-rose-400 font-medium">
-                <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-rose-500" />
-                <span>Ehtiyotkorlik talab etiladi — oqim past yoki raqobat zich.</span>
-              </div>
-            )}
-          </div>
+        {/* Hairline Score Bar */}
+        <div className="w-full h-1 rounded-full bg-black/[0.07] dark:bg-white/[0.08] overflow-hidden">
+          <div
+            className="h-full rounded-full"
+            style={{
+              width: `${Math.min(100, Math.max(4, score))}%`,
+              backgroundColor: accentColor,
+              transition: 'width 480ms cubic-bezier(0.22, 1, 0.36, 1), background-color 250ms ease',
+            }}
+          />
+        </div>
 
-          {/* 3-Column Financial KPI Mini-Grid */}
-          <div className="grid grid-cols-3 gap-1.5 pt-0.5 select-text">
-            <div className="bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.06] rounded-lg px-2 py-1.5">
-              <div className="text-[9px] text-[#7A807C] dark:text-[#9CA3AF] truncate select-none">Kunlik oqim</div>
-              <div className="text-[10.5px] sm:text-[11px] font-mono tabular-nums font-bold text-[#111111] dark:text-[#FDFDFD] whitespace-nowrap">
-                {(fin?.daily_foot_traffic || 12400).toLocaleString()}
-              </div>
+        {/* 3 Borderless Flat Hairline KPIs */}
+        <div className="grid grid-cols-3 divide-x divide-black/[0.07] dark:divide-white/[0.08] pt-1 select-text">
+          <div className="pr-2.5">
+            <div className="text-[10px] text-[#6B726E] dark:text-[#8E9692] select-none">Kunlik oqim</div>
+            <div className="text-[13px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#F5F7F6] whitespace-nowrap mt-0.5">
+              {(fin?.daily_foot_traffic || 12400).toLocaleString()}
             </div>
-            <div className="bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.06] rounded-lg px-2 py-1.5">
-              <div className="text-[9px] text-[#7A807C] dark:text-[#9CA3AF] truncate select-none">Oylik tushum</div>
-              <div className="text-[10px] sm:text-[11px] font-mono tabular-nums font-bold text-[#0E9F6E] whitespace-nowrap">
-                ${revMinK}k–${revMaxK}k
-              </div>
+          </div>
+          <div className="px-2.5">
+            <div className="text-[10px] text-[#6B726E] dark:text-[#8E9692] select-none">Oylik tushum</div>
+            <div className="text-[13px] font-mono tabular-nums font-bold text-[#0E9F6E] whitespace-nowrap mt-0.5">
+              ${revMinK}k–${revMaxK}k
             </div>
-            <div className="bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.06] rounded-lg px-2 py-1.5">
-              <div className="text-[9px] text-[#7A807C] dark:text-[#9CA3AF] truncate select-none">Qoplash (ROI)</div>
-              <div className="text-[10.5px] sm:text-[11px] font-mono tabular-nums font-bold text-[#111111] dark:text-[#FDFDFD] whitespace-nowrap">
-                ~{fin?.payback_months || 11.2} oy
-              </div>
+          </div>
+          <div className="pl-2.5">
+            <div className="text-[10px] text-[#6B726E] dark:text-[#8E9692] select-none">Qoplash (ROI)</div>
+            <div className="text-[13px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#F5F7F6] whitespace-nowrap mt-0.5">
+              ~{fin?.payback_months || 11.2} oy
             </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom Row: Category Pills & Radius Segmented Controls */}
-      <div className="space-y-2 select-none">
+      {/* 3. Clean Category & Radius Controls */}
+      <div className="space-y-2 pt-2.5 border-t border-black/[0.06] dark:border-white/[0.07] select-none">
         <div className="grid grid-cols-5 gap-1" role="group" aria-label="Biznes toifasi">
           {CATEGORIES.map((cat) => {
             const isSelected = category === cat.id;
@@ -236,10 +194,10 @@ export const ScoreCard: React.FC = () => {
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setCategory(cat.id)}
-                className={`press-scale flex items-center justify-center gap-1 px-1 py-1.5 rounded-full text-[10px] sm:text-[10.5px] font-semibold whitespace-nowrap cursor-pointer ${
+                className={`press-scale flex items-center justify-center gap-1 px-1 py-1.5 rounded-lg text-[10.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                   isSelected
-                    ? 'bg-[#111111] text-white dark:bg-[#FDFDFD] dark:text-[#111111] shadow-sm'
-                    : 'bg-black/[0.03] dark:bg-white/[0.04] text-[#525854] dark:text-[#9CA3AF] border border-black/[0.06] dark:border-white/[0.07] hover:text-[#111111] dark:hover:text-white'
+                    ? 'bg-[#111312] text-white dark:bg-[#F5F7F6] dark:text-[#111312]'
+                    : 'bg-transparent text-[#5C635F] dark:text-[#9CA3AF] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] hover:text-[#111312] dark:hover:text-white'
                 }`}
               >
                 <span className={isSelected ? 'text-[#0E9F6E]' : 'text-[#7A807C]'}>{cat.icon}</span>
@@ -250,13 +208,11 @@ export const ScoreCard: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[9.5px] sm:text-[10px] font-mono font-semibold text-[#7A807C] dark:text-[#9CA3AF] uppercase tracking-wider flex items-center gap-1 whitespace-nowrap">
-            <Sparkles className="w-3 h-3 text-[#0E9F6E] shrink-0" />
-            <span className="sm:hidden">Radius:</span>
-            <span className="hidden sm:inline">Izoxrona Radiusi:</span>
+          <span className="text-[11px] font-medium text-[#6B726E] dark:text-[#8E9692] whitespace-nowrap">
+            Tahlil radiusi
           </span>
           <div
-            className="flex items-center gap-1 bg-black/[0.04] dark:bg-white/[0.05] p-0.5 rounded-full border border-black/[0.06] dark:border-white/[0.07]"
+            className="flex items-center gap-0.5 bg-black/[0.04] dark:bg-white/[0.05] p-0.5 rounded-lg"
             role="group"
             aria-label="Izoxrona radiusi"
           >
@@ -268,10 +224,10 @@ export const ScoreCard: React.FC = () => {
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setRadiusMeters(r)}
-                  className={`press-scale px-2.5 py-0.5 rounded-full text-[11px] font-mono tabular-nums font-bold cursor-pointer ${
+                  className={`press-scale px-2.5 py-0.5 rounded-md text-[11px] font-mono tabular-nums font-semibold cursor-pointer ${
                     isSelected
-                      ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111] shadow-sm'
-                      : 'text-[#6E7470] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-white'
+                      ? 'bg-white dark:bg-[#23272B] text-[#111312] dark:text-white shadow-xs'
+                      : 'text-[#6B726E] dark:text-[#8E9692] hover:text-[#111312] dark:hover:text-white'
                   }`}
                 >
                   {r}m

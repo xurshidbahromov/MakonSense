@@ -115,12 +115,12 @@ export const MetricsBreakdown: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-3.5">
-      {/* 6-Tab Segmented Navigation — Concentric radius: outer rounded-2xl (16px) - p-1 (4px) = inner rounded-xl (12px) */}
+    <div className="space-y-4">
+      {/* Crisp Linear-Style Underline Navigation Tabs */}
       <div
         role="tablist"
         aria-label="Fazoviy tahlil bo'limlari"
-        className="grid grid-cols-6 gap-1 bg-black/[0.045] dark:bg-white/[0.06] p-1 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] select-none"
+        className="grid grid-cols-6 border-b border-black/[0.07] dark:border-white/[0.08] -mx-1 select-none"
       >
         {tabs.map((tab) => {
           const isActive = activeSidebarTab === tab.id;
@@ -131,40 +131,196 @@ export const MetricsBreakdown: React.FC = () => {
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveSidebarTab(tab.id)}
-              className={`press-scale flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl text-[10px] leading-tight font-semibold cursor-pointer ${
+              className={`relative flex flex-col items-center justify-center gap-1 pb-2 pt-1 text-[10.5px] leading-tight font-semibold transition-colors cursor-pointer ${
                 isActive
-                  ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111] shadow-sm'
-                  : 'text-[#6E7470] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-white'
+                  ? 'text-[#111312] dark:text-[#F5F7F6]'
+                  : 'text-[#6B726E] dark:text-[#8E9692] hover:text-[#111312] dark:hover:text-white'
               }`}
             >
               <span className={isActive ? 'text-[#0E9F6E]' : ''}>{tab.icon}</span>
               <span className="whitespace-nowrap">{tab.label}</span>
+              {isActive && (
+                <span className="absolute bottom-0 inset-x-1.5 h-[2px] rounded-full bg-[#0E9F6E]" />
+              )}
             </button>
           );
         })}
       </div>
 
-      {/* TAB 1: AI Format Advisor + 4 Key Spatial Factors + Live Unit-Economics Simulator */}
+      {/* TAB 1: Flat Hairline Spatial Factors + AI Format + Unit-Economics */}
       {activeSidebarTab === 'factors' && (
-        <div className="space-y-2.5">
-          {/* 0. MakonAI Optimal Format & Operating Schedule Card */}
-          <div className="spatial-glass-subcard rounded-2xl p-3 space-y-2 border-l-2 border-l-[#0E9F6E]">
+        <div className="space-y-4">
+          {/* 1. Unified Flat 4-Factor Breakdown (Clean Hairlines, zero card-in-card clutter) */}
+          <div className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
+            {/* Factor 1: Transit */}
+            <div className="py-2.5 first:pt-0 space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#111312] dark:text-[#F5F7F6] flex items-center gap-1.5">
+                  <Train className="w-3.5 h-3.5 text-[#0E9F6E]" />
+                  <span>Tranzit va Piyodalar</span>
+                  <span className="text-[10px] font-mono text-[#6B726E]">30%</span>
+                </span>
+                <span className="font-mono tabular-nums font-bold text-[#111312] dark:text-[#F5F7F6]">
+                  {tScore.toFixed(1)}
+                </span>
+              </div>
+              <div className="w-full bg-black/[0.06] dark:bg-white/[0.08] h-1 rounded-full overflow-hidden">
+                <div
+                  className="bg-[#0E9F6E] h-full rounded-full"
+                  style={{ width: `${tScore}%`, transition: 'width 480ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                />
+              </div>
+              {context?.nearest_metro && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (context.nearest_metro?.lat && context.nearest_metro?.lon) {
+                      setHighlightedPoiCoords({
+                        latitude: context.nearest_metro.lat,
+                        longitude: context.nearest_metro.lon,
+                        name: context.nearest_metro.name,
+                      });
+                    }
+                  }}
+                  className="w-full text-[11px] text-[#5C635F] dark:text-[#9CA3AF] flex items-center justify-between cursor-pointer hover:text-[#0E9F6E] transition-colors text-left"
+                >
+                  <span className="truncate">
+                    Yaqin bekat: <strong className="text-[#111312] dark:text-[#E5E7EB] font-medium">{context.nearest_metro.name}</strong>
+                    {typeof context.bus_stops_count === 'number' && context.bus_stops_count > 0 && (
+                      <span className="text-[10px] font-mono text-[#0E9F6E] ml-1">
+                        (+{context.bus_stops_count} avtobus)
+                      </span>
+                    )}
+                  </span>
+                  <span className="font-mono tabular-nums font-semibold text-[#0E9F6E] flex items-center gap-1 shrink-0 ml-2">
+                    {context.nearest_metro.distance_meters.toFixed(0)}m
+                    <Eye className="w-3 h-3" />
+                  </span>
+                </button>
+              )}
+            </div>
+
+            {/* Factor 2: Anchors */}
+            <div className="py-2.5 space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#111312] dark:text-[#F5F7F6] flex items-center gap-1.5">
+                  <Magnet className="w-3.5 h-3.5 text-indigo-500" />
+                  <span>Tortish Markazlari</span>
+                  <span className="text-[10px] font-mono text-[#6B726E]">25%</span>
+                </span>
+                <span className="font-mono tabular-nums font-bold text-[#111312] dark:text-[#F5F7F6]">
+                  {aScore.toFixed(1)}
+                </span>
+              </div>
+              <div className="w-full bg-black/[0.06] dark:bg-white/[0.08] h-1 rounded-full overflow-hidden">
+                <div
+                  className="bg-indigo-500 h-full rounded-full"
+                  style={{ width: `${aScore}%`, transition: 'width 480ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                />
+              </div>
+              {context?.major_anchors && context.major_anchors.length > 0 ? (
+                <div className="space-y-0.5">
+                  {context.major_anchors.slice(0, 2).map((a, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        if (a.lat && a.lon) {
+                          setHighlightedPoiCoords({ latitude: a.lat, longitude: a.lon, name: a.name });
+                        }
+                      }}
+                      className="w-full text-[11px] text-[#5C635F] dark:text-[#9CA3AF] flex items-center justify-between cursor-pointer hover:text-indigo-500 transition-colors text-left"
+                    >
+                      <span className="truncate max-w-[250px] text-[#111312] dark:text-[#E5E7EB] font-medium">
+                        {a.name}
+                      </span>
+                      <span className="font-mono tabular-nums text-indigo-500 font-semibold text-[10.5px] flex items-center gap-1 shrink-0">
+                        {a.distance_meters.toFixed(0)}m
+                        <Eye className="w-2.5 h-2.5" />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[11px] text-[#6B726E]">Yaqin radiusda yirik savdo/universitet magnitlari kam.</p>
+              )}
+            </div>
+
+            {/* Factor 3: Competition */}
+            <div className="py-2.5 space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#111312] dark:text-[#F5F7F6] flex items-center gap-1.5">
+                  <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Raqobat Bosimi</span>
+                  <span className="text-[10px] font-mono text-amber-600 dark:text-amber-400">-22%</span>
+                </span>
+                <span className="font-mono tabular-nums font-bold text-amber-600 dark:text-amber-400">
+                  {cScore.toFixed(1)}
+                </span>
+              </div>
+              <div className="w-full bg-black/[0.06] dark:bg-white/[0.08] h-1 rounded-full overflow-hidden">
+                <div
+                  className="bg-amber-500 h-full rounded-full"
+                  style={{ width: `${cScore}%`, transition: 'width 480ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                />
+              </div>
+              <div className="text-[11px] text-[#5C635F] dark:text-[#9CA3AF] flex items-center justify-between">
+                <span>
+                  Toifadoshlar: <strong className="text-[#111312] dark:text-[#E5E7EB] tabular-nums">{context?.direct_competitors_count ?? 0} ta</strong> ({radiusMeters}m)
+                </span>
+                {context?.nearest_competitor_meters && (
+                  <span>
+                    Eng yaqini: <strong className="font-mono tabular-nums text-amber-600 dark:text-amber-400">{context.nearest_competitor_meters.toFixed(0)}m</strong>
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Factor 4: Residential */}
+            <div className="py-2.5 last:pb-0 space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#111312] dark:text-[#F5F7F6] flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-[#0E9F6E]" />
+                  <span>Turar-joy va Aholi</span>
+                  <span className="text-[10px] font-mono text-[#6B726E]">23%</span>
+                </span>
+                <span className="font-mono tabular-nums font-bold text-[#111312] dark:text-[#F5F7F6]">
+                  {rScore.toFixed(1)}
+                </span>
+              </div>
+              <div className="w-full bg-black/[0.06] dark:bg-white/[0.08] h-1 rounded-full overflow-hidden">
+                <div
+                  className="bg-[#111312] dark:bg-[#F5F7F6] h-full rounded-full"
+                  style={{ width: `${rScore}%`, transition: 'width 480ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                />
+              </div>
+              <div className="text-[11px] text-[#5C635F] dark:text-[#9CA3AF] flex items-center justify-between">
+                <span>Doimiy rezidentlar:</span>
+                <span className="font-mono tabular-nums font-semibold text-[#111312] dark:text-[#E5E7EB]">
+                  ~{(context?.estimated_households ?? 0).toLocaleString()} xonadon
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* 2. MakonAI Optimal Format & Data Confidence Callout */}
+          <div className="spatial-glass-subcard rounded-2xl p-3.5 space-y-2">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <span className="text-[9px] font-mono uppercase tracking-wider font-bold text-[#0E9F6E] flex items-center gap-1">
+                <span className="text-[10px] font-semibold text-[#0E9F6E] flex items-center gap-1">
                   <Sparkles className="w-3 h-3" />
-                  <span>MakonAI Tavsiya Etilgan Format</span>
+                  <span>Tavsiya etilgan format</span>
                 </span>
-                <div className="text-xs font-bold text-[#111111] dark:text-[#FDFDFD] mt-0.5 select-text">
+                <div className="text-[13px] font-bold text-[#111312] dark:text-[#F5F7F6] mt-0.5 select-text">
                   {formatAdvisor.formatTitle}
                 </div>
               </div>
-              <span className="px-2 py-0.5 rounded-md bg-[#0E9F6E]/15 text-[#0E9F6E] font-mono tabular-nums text-[10px] font-bold shrink-0">
+              <span className="px-2 py-0.5 rounded-md bg-[#0E9F6E]/10 text-[#0E9F6E] font-mono tabular-nums text-[10.5px] font-bold shrink-0">
                 {formatAdvisor.recommendedAreaSqm}
               </span>
             </div>
 
-            <div className="flex flex-col gap-1 text-[10px] text-[#525854] dark:text-[#9CA3AF]">
+            <div className="flex flex-col gap-1 text-[11px] text-[#5C635F] dark:text-[#9CA3AF]">
               <div className="flex items-center gap-1.5">
                 <Clock className="w-3 h-3 text-[#0E9F6E] shrink-0" />
                 <span>{formatAdvisor.operatingHours}</span>
@@ -175,228 +331,25 @@ export const MetricsBreakdown: React.FC = () => {
               </div>
             </div>
 
-            <p className="text-[10.5px] leading-relaxed text-[#525854] dark:text-[#9CA3AF] select-text">
+            <p className="text-[11.5px] leading-relaxed text-[#5C635F] dark:text-[#9CA3AF] select-text">
               {formatAdvisor.strategicAdvice}
             </p>
 
-            {/* Data Confidence & Calibrated District Rent Strip */}
-            <div className="pt-2 border-t border-black/[0.05] dark:border-white/[0.06] flex items-center justify-between gap-2 text-[10px]">
+            <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between gap-2 text-[11px]">
               <span
                 title={dataConfidence.sourceSummary}
                 className="inline-flex items-center gap-1 font-mono font-semibold text-[#0E9F6E]"
               >
-                <ShieldCheck className="w-3 h-3" />
-                <span>Aniqlik: {dataConfidence.confidencePercent}% ({dataConfidence.label})</span>
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Aniqlik: {dataConfidence.confidencePercent}%</span>
               </span>
               <button
                 type="button"
                 onClick={() => setActiveSidebarTab('ai')}
-                className="font-semibold text-[#111111] dark:text-[#FDFDFD] hover:text-[#0E9F6E] transition-colors cursor-pointer"
+                className="font-semibold text-[#111312] dark:text-[#F5F7F6] hover:text-[#0E9F6E] transition-colors cursor-pointer"
               >
                 AI dan so‘rash →
               </button>
-            </div>
-          </div>
-
-          {/* 1. Transit Factor */}
-          <div className="spatial-glass-subcard hover:border-[#0E9F6E]/40 rounded-2xl p-3 space-y-2 transition-colors">
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-[#0E9F6E]/10 text-[#0E9F6E]">
-                  <Train className="w-3.5 h-3.5" />
-                </div>
-                <div>
-                  <span className="font-semibold text-[#111111] dark:text-[#FDFDFD]">
-                    Tranzit va Piyodalar (T)
-                  </span>
-                  <span className="text-[10px] text-[#7A807C] ml-1.5 font-mono tabular-nums">30%</span>
-                </div>
-              </div>
-              <span className="font-mono tabular-nums font-bold text-[#111111] dark:text-[#FDFDFD]">
-                {tScore.toFixed(1)} / 100
-              </span>
-            </div>
-            <div className="w-full bg-black/[0.08] dark:bg-white/[0.09] h-1.5 rounded-full overflow-hidden">
-              <div
-                className="bg-[#0E9F6E] h-full rounded-full"
-                style={{
-                  width: `${tScore}%`,
-                  transition: 'width 500ms cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-              />
-            </div>
-            {context?.nearest_metro && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (context.nearest_metro?.lat && context.nearest_metro?.lon) {
-                    setHighlightedPoiCoords({
-                      latitude: context.nearest_metro.lat,
-                      longitude: context.nearest_metro.lon,
-                      name: context.nearest_metro.name,
-                    });
-                  }
-                }}
-                className="w-full text-[11px] text-[#525854] dark:text-[#9CA3AF] flex items-center justify-between pt-0.5 cursor-pointer hover:text-[#0E9F6E] transition-colors text-left"
-              >
-                <span className="flex items-center gap-1 truncate">
-                  <span>Yaqin bekat:</span>
-                  <strong className="text-[#111111] dark:text-[#E5E7EB] font-semibold">
-                    {context.nearest_metro.name}
-                  </strong>
-                  {typeof context.bus_stops_count === 'number' && context.bus_stops_count > 0 && (
-                    <span className="text-[10px] font-mono text-[#0E9F6E]">
-                      (+{context.bus_stops_count} avtobus bekati)
-                    </span>
-                  )}
-                </span>
-                <span className="font-mono tabular-nums font-bold text-[#0E9F6E] flex items-center gap-1 shrink-0">
-                  {context.nearest_metro.distance_meters.toFixed(0)}m
-                  <Eye className="w-3 h-3" />
-                </span>
-              </button>
-            )}
-          </div>
-
-          {/* 2. Anchor Magnets */}
-          <div className="spatial-glass-subcard hover:border-[#0E9F6E]/40 rounded-2xl p-3 space-y-2 transition-colors">
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-500">
-                  <Magnet className="w-3.5 h-3.5" />
-                </div>
-                <div>
-                  <span className="font-semibold text-[#111111] dark:text-[#FDFDFD]">
-                    Tortish Markazlari (A)
-                  </span>
-                  <span className="text-[10px] text-[#7A807C] ml-1.5 font-mono tabular-nums">25%</span>
-                </div>
-              </div>
-              <span className="font-mono tabular-nums font-bold text-[#111111] dark:text-[#FDFDFD]">
-                {aScore.toFixed(1)} / 100
-              </span>
-            </div>
-            <div className="w-full bg-black/[0.08] dark:bg-white/[0.09] h-1.5 rounded-full overflow-hidden">
-              <div
-                className="bg-indigo-500 h-full rounded-full"
-                style={{
-                  width: `${aScore}%`,
-                  transition: 'width 500ms cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-              />
-            </div>
-            {context?.major_anchors && context.major_anchors.length > 0 ? (
-              <div className="space-y-1 pt-0.5">
-                {context.major_anchors.slice(0, 2).map((a, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => {
-                      if (a.lat && a.lon) {
-                        setHighlightedPoiCoords({
-                          latitude: a.lat,
-                          longitude: a.lon,
-                          name: a.name,
-                        });
-                      }
-                    }}
-                    className="w-full text-[11px] text-[#525854] dark:text-[#9CA3AF] flex items-center justify-between cursor-pointer hover:text-indigo-500 transition-colors text-left"
-                  >
-                    <span className="truncate max-w-[230px] text-[#111111] dark:text-[#E5E7EB] font-medium">
-                      {a.name}
-                    </span>
-                    <span className="font-mono tabular-nums text-indigo-500 font-bold text-[10px] flex items-center gap-1">
-                      {a.distance_meters.toFixed(0)}m
-                      <Eye className="w-2.5 h-2.5" />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="text-[11px] text-[#7A807C]">
-                Yaqin radiusda yirik savdo/universitet magnitlari kam.
-              </p>
-            )}
-          </div>
-
-          {/* 3. Competition Density */}
-          <div className="spatial-glass-subcard hover:border-amber-500/40 rounded-2xl p-3 space-y-2 transition-colors">
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-500">
-                  <ShieldAlert className="w-3.5 h-3.5" />
-                </div>
-                <div>
-                  <span className="font-semibold text-[#111111] dark:text-[#FDFDFD]">
-                    Raqobat Bosimi (C)
-                  </span>
-                  <span className="text-[10px] text-amber-500 ml-1.5 font-mono tabular-nums font-semibold">
-                    -22%
-                  </span>
-                </div>
-              </div>
-              <span className="font-mono tabular-nums font-bold text-amber-500">{cScore.toFixed(1)} / 100</span>
-            </div>
-            <div className="w-full bg-black/[0.08] dark:bg-white/[0.09] h-1.5 rounded-full overflow-hidden">
-              <div
-                className="bg-amber-500 h-full rounded-full"
-                style={{
-                  width: `${cScore}%`,
-                  transition: 'width 500ms cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-              />
-            </div>
-            <div className="text-[11px] text-[#525854] dark:text-[#9CA3AF] flex items-center justify-between pt-0.5">
-              <span>
-                Toifadoshlar:{' '}
-                <strong className="text-[#111111] dark:text-[#E5E7EB] tabular-nums">
-                  {context?.direct_competitors_count ?? 0} ta
-                </strong>{' '}
-                ({radiusMeters}m)
-              </span>
-              {context?.nearest_competitor_meters && (
-                <span>
-                  Eng yaqini:{' '}
-                  <strong className="font-mono tabular-nums text-amber-500 font-bold">
-                    {context.nearest_competitor_meters.toFixed(0)}m
-                  </strong>
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* 4. Residential Density */}
-          <div className="spatial-glass-subcard hover:border-[#0E9F6E]/40 rounded-2xl p-3 space-y-2 transition-colors">
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-[#0E9F6E]/10 text-[#0E9F6E]">
-                  <Users className="w-3.5 h-3.5" />
-                </div>
-                <div>
-                  <span className="font-semibold text-[#111111] dark:text-[#FDFDFD]">
-                    Turar-joy va Aholi (R)
-                  </span>
-                  <span className="text-[10px] text-[#7A807C] ml-1.5 font-mono tabular-nums">23%</span>
-                </div>
-              </div>
-              <span className="font-mono tabular-nums font-bold text-[#111111] dark:text-[#FDFDFD]">
-                {rScore.toFixed(1)} / 100
-              </span>
-            </div>
-            <div className="w-full bg-black/[0.08] dark:bg-white/[0.09] h-1.5 rounded-full overflow-hidden">
-              <div
-                className="bg-[#111111] dark:bg-[#FDFDFD] h-full rounded-full"
-                style={{
-                  width: `${rScore}%`,
-                  transition: 'width 500ms cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-              />
-            </div>
-            <div className="text-[11px] text-[#525854] dark:text-[#9CA3AF] flex items-center justify-between pt-0.5">
-              <span>Doimiy rezidentlar:</span>
-              <span className="font-mono tabular-nums font-bold text-[#111111] dark:text-[#E5E7EB]">
-                ~{(context?.estimated_households ?? 0).toLocaleString()} xonadon
-              </span>
             </div>
           </div>
 

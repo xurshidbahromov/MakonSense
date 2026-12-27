@@ -30,11 +30,11 @@ export const WorkspaceView: React.FC = () => {
       {/* Top Floating Dynamic Island Navigation Bar */}
       <Header />
 
-      {/* Bottom-Right Floating Frosted-Glass Analytics Island (Collapsible Sheet on Mobile) */}
+      {/* Bottom-Right Floating Swiss Studio Inspector Panel (Collapsible Sheet on Mobile) */}
       <aside
         aria-label="Manzil tahlili va ko'rsatkichlar paneli"
-        className={`fixed z-20 bottom-2.5 left-2.5 right-2.5 md:top-[72px] md:bottom-3.5 md:right-3.5 md:left-auto md:w-[430px] lg:w-[465px] md:h-auto spatial-glass-island rounded-[24px] md:rounded-[28px] flex flex-col overflow-hidden transition-[height] duration-300 ${
-          mobileSheetExpanded ? 'h-[52vh]' : 'h-[66px]'
+        className={`fixed z-20 bottom-2.5 left-2.5 right-2.5 md:top-[70px] md:bottom-4 md:right-4 md:left-auto md:w-[412px] lg:w-[436px] md:h-auto spatial-glass-island rounded-[22px] flex flex-col overflow-hidden transition-[height] duration-300 ${
+          mobileSheetExpanded ? 'h-[52vh]' : 'h-[64px]'
         }`}
       >
         {/* Mobile Collapsible Drag Handle & Compact Summary Strip */}
