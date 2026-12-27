@@ -14,7 +14,9 @@ import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 interface ShowcaseHub {
   id: string;
   name: string;
+  shortLabel: string;
   district: string;
+  image: string;
   lat: number;
   lon: number;
   x: number; // % across satellite plate
@@ -34,16 +36,41 @@ interface ShowcaseHub {
   verdict: string;
 }
 
-// Coordinates aligned directly to real urban blocks on /images/tashkent-satellite.jpg
 const SHOWCASE_HUBS: ShowcaseHub[] = [
+  {
+    id: 'oybek',
+    name: 'Oybek & Mirabad Ave',
+    shortLabel: 'Mirobod',
+    district: 'Mirobod tumani',
+    image: '/images/sat-mirobod.jpg',
+    lat: 41.2975,
+    lon: 69.2765,
+    x: 42,
+    y: 48,
+    score: 91.2,
+    status: 'Yuqori salohiyat',
+    dailyTraffic: '16,900',
+    monthlyRev: '$23k – $31k',
+    payback: '10.1 oy',
+    huffShare: 58,
+    nearestMetro: 'Oybek · 140m',
+    rentRange: '$30–$44/m²',
+    transit: 93,
+    anchors: 90,
+    competition: 47,
+    residential: 92,
+    verdict: 'Yuqori xarid qobiliyati va ofis-turar joy balansi — specialty kafe, restoran va premium butiklar uchun kuchli nuqta.',
+  },
   {
     id: 'tashkent-city',
     name: 'Tashkent City IBC',
+    shortLabel: 'Shayxontohur',
     district: 'Shayxontohur tumani',
-    lat: 41.3145,
+    image: '/images/sat-shayxontohur.jpg',
+    lat: 41.3155,
     lon: 69.2485,
-    x: 21,
-    y: 33,
+    x: 52,
+    y: 58,
     score: 92.4,
     status: 'Yuqori salohiyat',
     dailyTraffic: '19,400',
@@ -56,107 +83,101 @@ const SHOWCASE_HUBS: ShowcaseHub[] = [
     anchors: 96,
     competition: 44,
     residential: 88,
-    verdict: 'Flagship kafe, premium retail va ofis xizmatlari uchun Toshkentdagi eng yuqori oqimli klaster.',
+    verdict: 'Flagship kafe, zamonaviy retail va biznes xizmatlari uchun poytaxtdagi eng yuqori oqimli klaster.',
   },
   {
-    id: 'amir-temur',
-    name: 'Amir Temur Xiyoboni',
-    district: 'Yunusobod / Mirobod',
-    lat: 41.3120,
-    lon: 69.2800,
-    x: 50,
-    y: 50,
-    score: 89.6,
-    status: 'Yuqori salohiyat',
-    dailyTraffic: '17,800',
-    monthlyRev: '$21k – $29k',
-    payback: '10.2 oy',
-    huffShare: 57,
-    nearestMetro: 'Amir Temur · 95m',
-    rentRange: '$28–$39/m²',
-    transit: 97,
-    anchors: 89,
-    competition: 52,
-    residential: 82,
-    verdict: 'Ikki metro liniyasi kesishmasi: ertalabki takeaway qahva va tezkor xizmatlar uchun maksimal konversiya.',
-  },
-  {
-    id: 'oybek',
-    name: 'Oybek & Mirabad Ave',
-    district: 'Mirobod tumani',
-    lat: 41.2981,
-    lon: 69.2783,
-    x: 68,
-    y: 74,
-    score: 87.8,
-    status: 'Yuqori salohiyat',
-    dailyTraffic: '15,200',
-    monthlyRev: '$22k – $30k',
-    payback: '10.8 oy',
-    huffShare: 54,
-    nearestMetro: 'Oybek · 140m',
-    rentRange: '$30–$46/m²',
-    transit: 91,
-    anchors: 85,
-    competition: 49,
-    residential: 91,
-    verdict: 'Eng yuqori xarid qobiliyati (94/100) — o‘rtacha chek yuqori bo‘lgan HoReCa va butiklar uchun ideal.',
-  },
-  {
-    id: 'chorsu',
-    name: 'Chorsu & Eski Shahar',
-    district: 'Olmazor / Shayxontohur',
-    lat: 41.3271,
-    lon: 69.2346,
-    x: 76,
-    y: 26,
-    score: 86.2,
-    status: 'Yuqori salohiyat',
-    dailyTraffic: '21,600',
-    monthlyRev: '$19k – $26k',
-    payback: '8.9 oy',
-    huffShare: 64,
-    nearestMetro: 'Chorsu · 110m',
-    rentRange: '$22–$32/m²',
-    transit: 98,
-    anchors: 93,
-    competition: 58,
-    residential: 84,
-    verdict: 'Maksimal ommaviy piyoda oqimi — dorixona, supermarket va tez aylanmali chakana savdo uchun kuchli.',
-  },
-  {
-    id: 'chilonzor',
-    name: 'Chilonzor 9-Mavze',
+    id: 'novza',
+    name: 'Novza & Bunyodkor',
+    shortLabel: 'Chilonzor',
     district: 'Chilonzor tumani',
-    lat: 41.2728,
-    lon: 69.2062,
-    x: 24,
-    y: 74,
-    score: 82.5,
+    image: '/images/sat-chilonzor.jpg',
+    lat: 41.2895,
+    lon: 69.2220,
+    x: 54,
+    y: 38,
+    score: 86.4,
     status: 'Yuqori salohiyat',
-    dailyTraffic: '16,100',
-    monthlyRev: '$17k – $23k',
-    payback: '9.1 oy',
-    huffShare: 66,
-    nearestMetro: 'Chilonzor · 180m',
-    rentRange: '$18–$27/m²',
-    transit: 92,
-    anchors: 80,
-    competition: 46,
-    residential: 95,
+    dailyTraffic: '17,200',
+    monthlyRev: '$18k – $25k',
+    payback: '8.8 oy',
+    huffShare: 65,
+    nearestMetro: 'Novza · 160m',
+    rentRange: '$19–$28/m²',
+    transit: 95,
+    anchors: 82,
+    competition: 45,
+    residential: 96,
     verdict: 'Zich turar-joy massivi va mo‘tadil ijara narxi hisobiga eng tez o‘zini oqlaydigan hududlardan biri.',
+  },
+  {
+    id: 'bodomzor',
+    name: 'Bodomzor & Minor',
+    shortLabel: 'Yunusobod',
+    district: 'Yunusobod tumani',
+    image: '/images/sat-yunusobod.jpg',
+    lat: 41.3315,
+    lon: 69.2855,
+    x: 34,
+    y: 52,
+    score: 87.9,
+    status: 'Yuqori salohiyat',
+    dailyTraffic: '15,800',
+    monthlyRev: '$20k – $27k',
+    payback: '9.9 oy',
+    huffShare: 59,
+    nearestMetro: 'Bodomzor · 190m',
+    rentRange: '$24–$34/m²',
+    transit: 91,
+    anchors: 88,
+    competition: 42,
+    residential: 89,
+    verdict: 'Park, biznes markazlar va zich mahalla kesishmasi — oilaviy kafe, dorixona va o‘quv markazlari uchun barqaror oqim.',
+  },
+  {
+    id: 'ulugbek',
+    name: 'Buyuk Ipak Yo‘li',
+    shortLabel: 'M. Ulug‘bek',
+    district: 'Mirzo Ulug‘bek tumani',
+    image: '/images/sat-ulugbek.jpg',
+    lat: 41.3248,
+    lon: 69.3280,
+    x: 47,
+    y: 62,
+    score: 85.1,
+    status: 'Yuqori salohiyat',
+    dailyTraffic: '18,100',
+    monthlyRev: '$19k – $26k',
+    payback: '9.2 oy',
+    huffShare: 63,
+    nearestMetro: 'Buyuk Ipak Yo‘li · 120m',
+    rentRange: '$21–$31/m²',
+    transit: 96,
+    anchors: 84,
+    competition: 51,
+    residential: 93,
+    verdict: 'Sharqiy transport tuguni: kun bo‘yi uzluksiz piyoda oqimi, minimarket va tezkor xizmatlar uchun qulay.',
   },
 ];
 
+// Natural pin layout spread organically across the viewport frame
+const PIN_POSITIONS: Record<string, { x: number; y: number }> = {
+  oybek: { x: 42, y: 48 },
+  'tashkent-city': { x: 24, y: 31 },
+  novza: { x: 23, y: 72 },
+  bodomzor: { x: 74, y: 28 },
+  ulugbek: { x: 73, y: 71 },
+};
+
 export const InteractiveProductShowcase: React.FC = () => {
-  const [activeId, setActiveId] = useState<string>('amir-temur');
+  // Start on a natural random Tashkent district each session
+  const [activeId, setActiveId] = useState<string>(() => {
+    const idx = Math.floor(Math.random() * SHOWCASE_HUBS.length);
+    return SHOWCASE_HUBS[idx].id;
+  });
   const { setSelectedCoords, setCurrentView } = useAnalyticsStore();
 
-  const active = SHOWCASE_HUBS.find((h) => h.id === activeId) || SHOWCASE_HUBS[1];
-
-  // Subtle camera pan towards selected satellite block (stays comfortably inside image bounds)
-  const panX = ((50 - active.x) * 0.08).toFixed(2);
-  const panY = ((50 - active.y) * 0.08).toFixed(2);
+  const active = SHOWCASE_HUBS.find((h) => h.id === activeId) || SHOWCASE_HUBS[0];
+  const activePin = PIN_POSITIONS[active.id] || { x: 50, y: 50 };
 
   const handleOpenHub = () => {
     setSelectedCoords({ latitude: active.lat, longitude: active.lon });
@@ -186,33 +207,37 @@ export const InteractiveProductShowcase: React.FC = () => {
           </div>
         </div>
 
-        {/* Split Spatial Studio Preview: High-Res Satellite Map (Left) + Monochrome Inspector (Right) */}
+        {/* Split Spatial Studio Preview: Real District Satellite Imagery (Left) + Monochrome Inspector (Right) */}
         <div className="grid grid-cols-1 lg:grid-cols-[1.42fr_1fr] min-h-[440px] sm:min-h-[480px]">
-          {/* LEFT: Authentic Nadir Satellite Aerial Map Canvas */}
+          {/* LEFT: Authentic Esri World Imagery Satellite Canvas (Crossfades per District) */}
           <div className="relative bg-[#141617] overflow-hidden min-h-[320px] sm:min-h-[380px] lg:min-h-full border-b lg:border-b-0 lg:border-r border-black/[0.08] dark:border-white/[0.08]">
-            {/* Real Top-Down Satellite Photo of Central Tashkent */}
-            <img
-              src="/images/tashkent-satellite.jpg"
-              alt="Toshkent markazi sputnik xaritasi — MakonSense fazoviy tahlil"
-              className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none transition-transform duration-700 ease-out brightness-[0.86] contrast-[1.06] saturate-[0.72] dark:brightness-[0.44] dark:contrast-[1.16] dark:saturate-[0.26]"
-              style={{
-                transform: `scale(1.1) translate(${panX}%, ${panY}%)`,
-              }}
-            />
+            {SHOWCASE_HUBS.map((hub) => {
+              const isActiveImg = hub.id === active.id;
+              return (
+                <img
+                  key={hub.id}
+                  src={hub.image}
+                  alt={`${hub.name} — real sputnik tasviri`}
+                  className={`absolute inset-0 w-full h-full object-cover select-none pointer-events-none transition-all duration-700 ease-out brightness-[0.84] contrast-[1.06] saturate-[0.68] dark:brightness-[0.42] dark:contrast-[1.16] dark:saturate-[0.24] ${
+                    isActiveImg ? 'opacity-100 scale-[1.03]' : 'opacity-0 scale-100'
+                  }`}
+                />
+              );
+            })}
 
             {/* Balanced Atmospheric Vignette so UI Overlays Stay Effortlessly Legible */}
             <div
               className="absolute inset-0 pointer-events-none dark:hidden"
               style={{
                 background:
-                  'radial-gradient(ellipse at 50% 48%, rgba(16,18,18,0.06) 35%, rgba(16,18,18,0.34) 100%)',
+                  'radial-gradient(ellipse at 50% 48%, rgba(16,18,18,0.06) 35%, rgba(16,18,18,0.36) 100%)',
               }}
             />
             <div
               className="absolute inset-0 pointer-events-none hidden dark:block"
               style={{
                 background:
-                  'radial-gradient(ellipse at 50% 48%, rgba(10,11,12,0.12) 25%, rgba(10,11,12,0.68) 100%)',
+                  'radial-gradient(ellipse at 50% 48%, rgba(10,11,12,0.14) 25%, rgba(10,11,12,0.68) 100%)',
               }}
             />
 
@@ -225,8 +250,8 @@ export const InteractiveProductShowcase: React.FC = () => {
             >
               {/* Outer 500m Catchment Ring */}
               <circle
-                cx={(active.x / 100) * 800}
-                cy={(active.y / 100) * 500}
+                cx={(activePin.x / 100) * 800}
+                cy={(activePin.y / 100) * 500}
                 r="82"
                 fill="none"
                 stroke="#FFFFFF"
@@ -240,8 +265,8 @@ export const InteractiveProductShowcase: React.FC = () => {
               {[-1, 0, 1].map((q) =>
                 [-1, 0, 1].map((r) => {
                   if (Math.abs(q + r) > 1) return null;
-                  const cx = (active.x / 100) * 800 + (q + r / 2) * 44;
-                  const cy = (active.y / 100) * 500 + r * 38;
+                  const cx = (activePin.x / 100) * 800 + (q + r / 2) * 44;
+                  const cy = (activePin.y / 100) * 500 + r * 38;
                   const pts = Array.from({ length: 6 }, (_, i) => {
                     const ang = ((60 * i + 30) * Math.PI) / 180;
                     return `${(cx + 22 * Math.cos(ang)).toFixed(1)},${(cy + 22 * Math.sin(ang)).toFixed(1)}`;
@@ -266,12 +291,13 @@ export const InteractiveProductShowcase: React.FC = () => {
             {/* Interactive Clickable Hotspot Pins (Monochrome + Single Surgical Dot) */}
             {SHOWCASE_HUBS.map((hub) => {
               const isSelected = hub.id === active.id;
+              const pos = PIN_POSITIONS[hub.id] || { x: hub.x, y: hub.y };
               return (
                 <button
                   key={hub.id}
                   type="button"
                   onClick={() => setActiveId(hub.id)}
-                  style={{ left: `${hub.x}%`, top: `${hub.y}%` }}
+                  style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
                   className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold transition-all duration-200 cursor-pointer ${
                     isSelected
                       ? 'z-20 bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-[0_10px_28px_rgba(0,0,0,0.45)] scale-105 ring-2 ring-white/40 dark:ring-black/30'
@@ -283,7 +309,7 @@ export const InteractiveProductShowcase: React.FC = () => {
                       isSelected ? 'bg-[#10B981]' : 'bg-white/55'
                     }`}
                   />
-                  <span className="whitespace-nowrap">{hub.name.split(' ')[0]}</span>
+                  <span className="whitespace-nowrap">{hub.shortLabel}</span>
                   <span
                     className={`font-mono tabular-nums text-[10px] font-bold ${
                       isSelected

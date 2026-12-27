@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,6 +12,29 @@ import {
 import { useAuthStore } from '../../store/useAuthStore';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { initThemeFromStorage, toggleThemeWithoutSmear } from '../../utils/themeUtils';
+
+const AUTH_SATELLITE_PLATES = [
+  {
+    src: '/images/sat-mirobod.jpg',
+    coords: '41.2975°N, 69.2765°E',
+    label: 'MIROBOD',
+  },
+  {
+    src: '/images/sat-yunusobod.jpg',
+    coords: '41.3315°N, 69.2855°E',
+    label: 'YUNUSOBOD',
+  },
+  {
+    src: '/images/sat-chilonzor.jpg',
+    coords: '41.2895°N, 69.2220°E',
+    label: 'CHILONZOR',
+  },
+  {
+    src: '/images/sat-ulugbek.jpg',
+    coords: '41.3248°N, 69.3280°E',
+    label: 'MIRZO ULUG‘BEK',
+  },
+] as const;
 
 interface FieldErrors {
   name?: string;
@@ -52,6 +75,12 @@ export const AuthPage: React.FC = () => {
   const [recoverySent, setRecoverySent] = useState(false);
 
   const [isDark, setIsDark] = useState(() => initThemeFromStorage());
+
+  // Pick a natural random Tashkent district satellite plate on mount
+  const plate = useMemo(() => {
+    const idx = Math.floor(Math.random() * AUTH_SATELLITE_PLATES.length);
+    return AUTH_SATELLITE_PLATES[idx];
+  }, []);
 
   const handleToggleTheme = () => {
     const next = toggleThemeWithoutSmear(!isDark);
@@ -168,11 +197,11 @@ export const AuthPage: React.FC = () => {
       {/* ========================================================= */}
       <aside className="hidden lg:flex lg:w-[46%] xl:w-[48%] lg:h-screen lg:sticky lg:top-0 p-4 select-none shrink-0">
         <div className="relative w-full h-full rounded-[24px] overflow-hidden bg-[#111315] border border-black/[0.08] dark:border-white/[0.08] flex flex-col justify-between p-8">
-          {/* Real Nadir Satellite Aerial View of Central Tashkent */}
+          {/* Real Nadir Satellite Aerial View of a Natural Tashkent District */}
           <img
-            src="/images/tashkent-satellite.jpg"
-            alt="Toshkent markazi sputnik ko‘rinishi"
-            className="absolute inset-0 w-full h-full object-cover pointer-events-none brightness-[0.82] contrast-[1.06] saturate-[0.68] dark:brightness-[0.42] dark:contrast-[1.15] dark:saturate-[0.25]"
+            src={plate.src}
+            alt={`${plate.label} hududi real sputnik ko‘rinishi`}
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none brightness-[0.82] contrast-[1.06] saturate-[0.68] dark:brightness-[0.42] dark:contrast-[1.15] dark:saturate-[0.24]"
           />
 
           {/* Clean Top & Bottom Readability Scrims */}
@@ -205,7 +234,7 @@ export const AuthPage: React.FC = () => {
           <div className="relative z-10 max-w-sm space-y-2.5">
             <div className="inline-flex items-center gap-2 text-[11px] font-mono text-white/75">
               <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
-              <span>41.3120°N, 69.2800°E · TOSHKENT</span>
+              <span>{plate.coords} · {plate.label}</span>
             </div>
             <h2 className="text-2xl xl:text-[28px] font-bold tracking-[-0.03em] leading-[1.15] text-white">
               Aniq raqamlar bilan joylashuv tanlang.
