@@ -232,12 +232,11 @@ export const MapView: React.FC = () => {
       el.style.height = '0px';
       el.innerHTML = `
         <div style="position:relative;width:0;height:0;">
-          <!-- 3 Staggered Solid Physical Wave Ripples + Breathing Core (Exact Center Anchor) -->
-          <div style="position:absolute;left:-64px;top:-64px;width:128px;height:128px;pointer-events:none;">
+          <!-- Wide, Subtle Solid Physical Wave Field (Exact Center Anchor) -->
+          <div style="position:absolute;left:-96px;top:-96px;width:192px;height:192px;pointer-events:none;">
             <span class="spatial-wave-solid"></span>
             <span class="spatial-wave-solid spatial-wave-solid--delay-1"></span>
-            <span class="spatial-wave-solid spatial-wave-solid--delay-2"></span>
-            <span class="spatial-wave-core" style="width:30px;height:30px;"></span>
+            <span class="spatial-wave-core" style="width:36px;height:36px;"></span>
           </div>
 
           <!-- Ground Anchor Shadow -->

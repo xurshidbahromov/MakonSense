@@ -254,15 +254,14 @@ export const InteractiveProductShowcase: React.FC = () => {
                     aria-label={`${hub.name} — ${hub.score.toFixed(1)} ball`}
                     className="absolute -translate-x-1/2 -translate-y-1/2 z-20 group cursor-pointer focus:outline-none active:scale-[0.97] transition-transform duration-150 ease-out"
                   >
-                    {/* Solid Physical Radiating Wave Discs + Ground Origin Core */}
+                    {/* Wide, Barely-Perceptible General Solid Wave Field */}
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[144px] h-[144px]"
+                      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[236px] h-[236px]"
                     >
                       <span className="spatial-wave-solid" />
                       <span className="spatial-wave-solid spatial-wave-solid--delay-1" />
-                      <span className="spatial-wave-solid spatial-wave-solid--delay-2" />
-                      <span className="spatial-wave-core w-8 h-8" />
+                      <span className="spatial-wave-core w-11 h-11" />
                     </span>
 
                     {/* Exact Ground Contact Shadow + Precision Sculpted Location Pin Anchored at (x, y) */}
@@ -323,19 +322,20 @@ export const InteractiveProductShowcase: React.FC = () => {
                   type="button"
                   onClick={() => setActiveId(hub.id)}
                   style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 z-10 inline-flex items-center gap-1 group cursor-pointer focus:outline-none active:scale-[0.96] transition-transform duration-150 ease-out"
+                  className="absolute -translate-x-1/2 -translate-y-1/2 z-10 group cursor-pointer focus:outline-none active:scale-[0.96] transition-transform duration-150 ease-out"
                 >
-                  {/* Crisp Miniature Location Pin */}
-                  <MapPin
-                    className="w-3.5 h-3.5 text-white/85 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] group-hover:text-[#34D399] group-hover:-translate-y-0.5 transition-[transform,color] duration-150 ease-out shrink-0"
-                    strokeWidth={2}
-                  />
-                  {/* Whisper-Clean Floating Micro-Label */}
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[7px] bg-[#0F1113]/78 text-white/90 backdrop-blur-md shadow-[0_4px_14px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.12)] group-hover:bg-[#121417] group-hover:text-white transition-[background-color,color] duration-150 ease-out text-[10.5px] font-medium whitespace-nowrap">
-                    <span>{hub.shortLabel}</span>
-                    <span className="font-mono tabular-nums text-[9.5px] text-white/55">
-                      {hub.score.toFixed(1)}
+                  {/* Vertical Lockup: Label on Top, Location Pin Directly Underneath Anchored to Coordinate */}
+                  <span className="pointer-events-none absolute left-1/2 bottom-1/2 -translate-x-1/2 flex flex-col items-center">
+                    <span className="pointer-events-auto inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[7px] bg-[#0F1113]/78 text-white/90 backdrop-blur-md shadow-[0_4px_14px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.12)] group-hover:bg-[#121417] group-hover:text-white transition-[background-color,color] duration-150 ease-out text-[10.5px] font-medium whitespace-nowrap">
+                      <span>{hub.shortLabel}</span>
+                      <span className="font-mono tabular-nums text-[9.5px] text-white/55">
+                        {hub.score.toFixed(1)}
+                      </span>
                     </span>
+                    <MapPin
+                      className="mt-1 w-3.5 h-3.5 text-white/80 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] group-hover:text-[#34D399] group-hover:-translate-y-0.5 transition-[transform,color] duration-150 ease-out shrink-0"
+                      strokeWidth={2}
+                    />
                   </span>
                 </button>
               );
