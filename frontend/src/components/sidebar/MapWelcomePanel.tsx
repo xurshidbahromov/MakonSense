@@ -99,7 +99,7 @@ export const MapWelcomePanel: React.FC<MapWelcomePanelProps> = ({ onCollapseDesk
           </div>
 
           <div
-            className="flex items-center gap-0.5 bg-black/[0.04] dark:bg-white/[0.05] p-0.5 rounded-lg"
+            className="flex items-center gap-0.5 bg-black/[0.045] dark:bg-[#141619] border border-black/[0.06] dark:border-white/[0.08] p-0.5 rounded-full"
             role="group"
             aria-label="Tahlil radiusi"
           >
@@ -111,9 +111,9 @@ export const MapWelcomePanel: React.FC<MapWelcomePanelProps> = ({ onCollapseDesk
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setRadiusMeters(r)}
-                  className={`press-scale px-2 py-1 rounded-md text-[10.5px] font-mono tabular-nums font-semibold cursor-pointer ${
+                  className={`press-scale px-2.5 py-1 rounded-full text-[10.5px] font-mono tabular-nums font-semibold transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[#F6F7F6] dark:bg-[#23272B] text-[#111312] dark:text-white shadow-xs'
+                      ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-xs'
                       : 'text-[#6B726E] dark:text-[#8E9399] hover:text-[#111312] dark:hover:text-white'
                   }`}
                 >

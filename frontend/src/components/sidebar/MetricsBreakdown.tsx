@@ -594,14 +594,14 @@ export const MetricsBreakdown: React.FC = () => {
           />
         ) : (
           <div className="space-y-3">
-            <div className="grid grid-cols-2 p-1 rounded-xl bg-black/[0.045] dark:bg-white/[0.05]">
+            <div className="grid grid-cols-2 p-1 rounded-full bg-black/[0.045] dark:bg-[#141619] border border-black/[0.06] dark:border-white/[0.08]">
               <button
                 type="button"
                 onClick={() => setActiveSidebarTab('competitors')}
-                className={`py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   activeSidebarTab !== 'traffic'
-                    ? 'bg-[#F6F7F6] dark:bg-[#22252A] text-[#111312] dark:text-white shadow-xs'
-                    : 'text-[#5C635F] dark:text-[#9CA3AF]'
+                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-xs'
+                    : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
                 }`}
               >
                 Raqobatchilar
@@ -609,10 +609,10 @@ export const MetricsBreakdown: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveSidebarTab('traffic')}
-                className={`py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   activeSidebarTab === 'traffic'
-                    ? 'bg-[#F6F7F6] dark:bg-[#22252A] text-[#111312] dark:text-white shadow-xs'
-                    : 'text-[#5C635F] dark:text-[#9CA3AF]'
+                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-xs'
+                    : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
                 }`}
               >
                 Soatlik trafik
@@ -640,14 +640,14 @@ export const MetricsBreakdown: React.FC = () => {
           />
         ) : (
           <div className="space-y-3">
-            <div className="grid grid-cols-2 p-1 rounded-xl bg-black/[0.045] dark:bg-white/[0.05]">
+            <div className="grid grid-cols-2 p-1 rounded-full bg-black/[0.045] dark:bg-[#141619] border border-black/[0.06] dark:border-white/[0.08]">
               <button
                 type="button"
                 onClick={() => setActiveSidebarTab('compare')}
-                className={`py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   activeSidebarTab !== 'hotspots'
-                    ? 'bg-[#F6F7F6] dark:bg-[#22252A] text-[#111312] dark:text-white shadow-xs'
-                    : 'text-[#5C635F] dark:text-[#9CA3AF]'
+                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-xs'
+                    : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
                 }`}
               >
                 A/B Solishtirish
@@ -655,10 +655,10 @@ export const MetricsBreakdown: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveSidebarTab('hotspots')}
-                className={`py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   activeSidebarTab === 'hotspots'
-                    ? 'bg-[#F6F7F6] dark:bg-[#22252A] text-[#111312] dark:text-white shadow-xs'
-                    : 'text-[#5C635F] dark:text-[#9CA3AF]'
+                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-xs'
+                    : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
                 }`}
               >
                 Top nuqtalar

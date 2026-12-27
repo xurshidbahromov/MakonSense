@@ -104,20 +104,20 @@ export const LayerControl: React.FC<LayerControlProps> = ({ placement = 'bottom-
             </div>
           </div>
 
-          {/* Basemap Switcher */}
-          <div className="grid grid-cols-3 gap-1 bg-black/[0.045] dark:bg-white/[0.05] p-1 rounded-xl">
+          {/* Basemap Switcher (Solid Monochrome Active Pill) */}
+          <div className="grid grid-cols-3 gap-1 bg-black/[0.045] dark:bg-[#141619] border border-black/[0.06] dark:border-white/[0.08] p-1 rounded-full">
             {[
-              { id: 'light' as const, label: 'Yorug‘', icon: <Sun className="w-3 h-3 opacity-75" /> },
-              { id: 'satellite' as const, label: 'Sputnik', icon: <Globe className="w-3 h-3 opacity-75" /> },
-              { id: 'dark' as const, label: 'Tungi', icon: <Moon className="w-3 h-3 opacity-75" /> },
+              { id: 'light' as const, label: 'Yorug‘', icon: <Sun className="w-3 h-3 opacity-85" /> },
+              { id: 'satellite' as const, label: 'Sputnik', icon: <Globe className="w-3 h-3 opacity-85" /> },
+              { id: 'dark' as const, label: 'Tungi', icon: <Moon className="w-3 h-3 opacity-85" /> },
             ].map((b) => (
               <button
                 key={b.id}
                 type="button"
                 onClick={() => setBasemapMode(b.id)}
-                className={`press-scale flex items-center justify-center gap-1 py-1.5 rounded-[8px] text-[10.5px] font-semibold cursor-pointer ${
+                className={`press-scale flex items-center justify-center gap-1 py-1.5 rounded-full text-[10.5px] font-semibold transition-colors cursor-pointer ${
                   basemapMode === b.id
-                    ? 'bg-[#F6F7F6] dark:bg-[#22252A] text-[#111312] dark:text-white shadow-xs'
+                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-xs'
                     : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
                 }`}
               >

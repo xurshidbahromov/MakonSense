@@ -183,7 +183,7 @@ export const LandingNavbar: React.FC = () => {
 
             return (
               <div key={tab.id} className="relative">
-                {/* Framer Motion Sliding Active Pill */}
+                {/* Framer Motion Sliding Active Pill (Solid Monochrome) */}
                 {isSelected && (
                   <motion.div
                     layoutId="dynamic-island-active-pill"
@@ -191,7 +191,7 @@ export const LandingNavbar: React.FC = () => {
                       duration: 0.18,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="absolute inset-0 z-0 rounded-full bg-white/90 dark:bg-white/[0.12] border border-white/90 dark:border-white/10 shadow-none dark:shadow-none"
+                    className="absolute inset-0 z-0 rounded-full bg-[#111312] dark:bg-[#F4F4F5] shadow-xs"
                   />
                 )}
 
@@ -203,7 +203,7 @@ export const LandingNavbar: React.FC = () => {
                       duration: 0.14,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="absolute inset-0 z-0 bg-black/[0.03] dark:bg-white/[0.06] rounded-full"
+                    className="absolute inset-0 z-0 bg-black/[0.04] dark:bg-white/[0.06] rounded-full"
                   />
                 )}
 
@@ -214,8 +214,8 @@ export const LandingNavbar: React.FC = () => {
                     onClick={handleClick}
                     className={`relative z-10 flex items-center gap-1.5 px-4 py-2 text-[14px] rounded-full transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                       isSelected
-                        ? isDarkMode ? 'text-white font-semibold' : 'text-[#111111] font-semibold'
-                        : isDarkMode ? 'text-neutral-300 hover:text-white font-medium' : 'text-neutral-600 hover:text-[#111111] font-medium'
+                        ? isDarkMode ? 'text-[#0A0B0C] font-semibold' : 'text-white font-semibold'
+                        : isDarkMode ? 'text-neutral-300 hover:text-white font-medium' : 'text-neutral-600 hover:text-[#111312] font-medium'
                     }`}
                   >
                     {labelContent}
@@ -226,8 +226,8 @@ export const LandingNavbar: React.FC = () => {
                     onClick={handleClick}
                     className={`relative z-10 flex items-center gap-1.5 px-4 py-2 text-[14px] rounded-full transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                       isSelected
-                        ? isDarkMode ? 'text-white font-semibold' : 'text-[#111111] font-semibold'
-                        : isDarkMode ? 'text-neutral-300 hover:text-white font-medium' : 'text-neutral-600 hover:text-[#111111] font-medium'
+                        ? isDarkMode ? 'text-[#0A0B0C] font-semibold' : 'text-white font-semibold'
+                        : isDarkMode ? 'text-neutral-300 hover:text-white font-medium' : 'text-neutral-600 hover:text-[#111312] font-medium'
                     }`}
                   >
                     {labelContent}

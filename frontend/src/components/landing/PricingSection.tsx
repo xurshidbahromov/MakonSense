@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Check,
   ArrowRight,
@@ -42,34 +43,57 @@ export const PricingSection: React.FC = () => {
             </p>
           </div>
 
-          {/* Monthly / Annual Toggle */}
-          <div className="inline-flex items-center gap-1.5 p-1.5 rounded-full bg-[#F5F6F5]/90 dark:bg-[#131517] border border-black/[0.08] dark:border-white/[0.09] self-start lg:self-auto">
+          {/* Monthly / Annual Toggle (Identical height, optical alignment, smooth solid pill) */}
+          <div
+            role="tablist"
+            aria-label="To‘lov davri"
+            className="relative inline-flex items-center p-1 rounded-full bg-[#F5F6F5]/90 dark:bg-[#131517] border border-black/[0.08] dark:border-white/[0.09] self-start lg:self-auto"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={!annualBilling}
               onClick={() => setAnnualBilling(false)}
-              className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`relative z-10 h-9 px-4 rounded-full text-xs font-semibold leading-none inline-flex items-center justify-center transition-colors duration-150 cursor-pointer ${
                 !annualBilling
-                  ? 'bg-[#111111] text-white dark:bg-[#FDFDFD] dark:text-[#111111] shadow-sm'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-[#111111] dark:hover:text-white'
+                  ? 'text-white dark:text-[#0A0B0C]'
+                  : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
               }`}
             >
-              Oylik to‘lov
+              {!annualBilling && (
+                <motion.div
+                  layoutId="pricing-billing-pill"
+                  transition={{ type: 'spring', stiffness: 460, damping: 34, mass: 0.8 }}
+                  className="absolute inset-0 rounded-full bg-[#111312] dark:bg-[#F4F4F5] shadow-xs"
+                />
+              )}
+              <span className="relative z-10 whitespace-nowrap">Oylik to‘lov</span>
             </button>
+
             <button
               type="button"
+              role="tab"
+              aria-selected={annualBilling}
               onClick={() => setAnnualBilling(true)}
-              className={`px-4 py-2 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`relative z-10 h-9 pl-4 pr-2.5 rounded-full text-xs font-semibold leading-none inline-flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer ${
                 annualBilling
-                  ? 'bg-[#111111] text-white dark:bg-[#FDFDFD] dark:text-[#111111] shadow-sm'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-[#111111] dark:hover:text-white'
+                  ? 'text-white dark:text-[#0A0B0C]'
+                  : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
               }`}
             >
-              <span>Yillik</span>
+              {annualBilling && (
+                <motion.div
+                  layoutId="pricing-billing-pill"
+                  transition={{ type: 'spring', stiffness: 460, damping: 34, mass: 0.8 }}
+                  className="absolute inset-0 rounded-full bg-[#111312] dark:bg-[#F4F4F5] shadow-xs"
+                />
+              )}
+              <span className="relative z-10 whitespace-nowrap">Yillik</span>
               <span
-                className={`px-1.5 py-0.5 rounded-full font-mono text-[10px] font-bold ${
+                className={`relative z-10 h-5 px-2 rounded-full inline-flex items-center justify-center font-mono text-[10px] leading-none font-bold transition-colors ${
                   annualBilling
                     ? 'bg-[#0E9F6E] text-white'
-                    : 'bg-[#0E9F6E]/15 text-[#057A55] dark:text-[#10B981]'
+                    : 'bg-[#0E9F6E]/15 text-[#057A55] dark:text-[#34D399]'
                 }`}
               >
                 -20%

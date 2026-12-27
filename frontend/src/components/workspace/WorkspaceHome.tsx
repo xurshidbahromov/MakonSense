@@ -130,11 +130,11 @@ export const WorkspaceHome: React.FC = () => {
 
             <nav
               aria-label="Ish maydoni rejimlari"
-              className="hidden sm:flex items-center p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/[0.07]"
+              className="hidden sm:flex items-center p-1 rounded-full bg-[#F5F6F5]/90 dark:bg-[#131517] border border-black/[0.08] dark:border-white/[0.09]"
             >
               <button
                 type="button"
-                className="px-3.5 py-1 rounded-full text-xs font-semibold bg-[#F6F7F6] dark:bg-[#1E2125] text-[#111312] dark:text-white shadow-xs cursor-default"
+                className="px-3.5 py-1 rounded-full text-xs font-semibold bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-xs cursor-default"
               >
                 Kabinet
               </button>
