@@ -4,6 +4,7 @@ import { MapboxOverlay } from '@deck.gl/mapbox';
 import { GeoJsonLayer, ScatterplotLayer, PolygonLayer } from '@deck.gl/layers';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { LayerControl } from './LayerControl';
+import { mountLiquidWaveCanvas } from '../ui/LiquidWaveAura';
 import { HexFeature } from '../../types';
 import {
   haversineDistance,
@@ -86,6 +87,7 @@ export const MapView: React.FC = () => {
   const mapRef = useRef<maplibregl.Map | null>(null);
   const deckOverlayRef = useRef<MapboxOverlay | null>(null);
   const selectedMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const waveCleanupRef = useRef<(() => void) | null>(null);
 
   const {
     selectedCoords,
@@ -207,6 +209,8 @@ export const MapView: React.FC = () => {
     mapRef.current = map;
 
     return () => {
+      waveCleanupRef.current?.();
+      waveCleanupRef.current = null;
       selectedMarkerRef.current?.remove();
       selectedMarkerRef.current = null;
       map.remove();
@@ -214,12 +218,14 @@ export const MapView: React.FC = () => {
     };
   }, []);
 
-  // Crisp precision Location Pin marker on the live satellite map when user selects a spot
+  // Crisp precision Location Pin marker + real undulating solid ocean-wave canvas on live satellite map
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
     if (!hasSelectedPoint) {
+      waveCleanupRef.current?.();
+      waveCleanupRef.current = null;
       selectedMarkerRef.current?.remove();
       selectedMarkerRef.current = null;
       return;
@@ -232,12 +238,7 @@ export const MapView: React.FC = () => {
       el.style.height = '0px';
       el.innerHTML = `
         <div style="position:relative;width:0;height:0;">
-          <!-- Wide, Subtle Solid Physical Wave Field (Exact Center Anchor) -->
-          <div style="position:absolute;left:-96px;top:-96px;width:192px;height:192px;pointer-events:none;">
-            <span class="spatial-wave-solid"></span>
-            <span class="spatial-wave-solid spatial-wave-solid--delay-1"></span>
-            <span class="spatial-wave-core" style="width:36px;height:36px;"></span>
-          </div>
+          <div data-wave-host style="position:absolute;left:-125px;top:-125px;width:250px;height:250px;pointer-events:none;"></div>
 
           <!-- Ground Anchor Shadow -->
           <span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:14px;height:5px;border-radius:9999px;background:rgba(0,0,0,0.7);filter:blur(2px);"></span>
@@ -254,6 +255,10 @@ export const MapView: React.FC = () => {
           </div>
         </div>
       `;
+      const waveHost = el.querySelector('[data-wave-host]') as HTMLElement | null;
+      if (waveHost) {
+        waveCleanupRef.current = mountLiquidWaveCanvas(waveHost, 250);
+      }
       selectedMarkerRef.current = new maplibregl.Marker({ element: el, anchor: 'center' })
         .setLngLat([selectedCoords.longitude, selectedCoords.latitude])
         .addTo(map);

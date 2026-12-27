@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
+import { LiquidWaveAura } from '../ui/LiquidWaveAura';
 
 interface ShowcaseHub {
   id: string;
@@ -254,15 +255,11 @@ export const InteractiveProductShowcase: React.FC = () => {
                     aria-label={`${hub.name} — ${hub.score.toFixed(1)} ball`}
                     className="absolute -translate-x-1/2 -translate-y-1/2 z-20 group cursor-pointer focus:outline-none active:scale-[0.97] transition-transform duration-150 ease-out"
                   >
-                    {/* Wide, Barely-Perceptible General Solid Wave Field */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[236px] h-[236px]"
-                    >
-                      <span className="spatial-wave-solid" />
-                      <span className="spatial-wave-solid spatial-wave-solid--delay-1" />
-                      <span className="spatial-wave-core w-11 h-11" />
-                    </span>
+                    {/* Real Solid Undulating Ocean-Wave Layers (3 Harmonic Concentric Bodies) */}
+                    <LiquidWaveAura
+                      size={300}
+                      className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                    />
 
                     {/* Exact Ground Contact Shadow + Precision Sculpted Location Pin Anchored at (x, y) */}
                     <span

@@ -237,33 +237,36 @@ p {
   animation: radar-pulse 3s infinite var(--ease-in-out);
 }
 
-/* Solid Physical Wave Ripples — Wide, Atmospheric, Barely-Perceptible Motion (GPU-only) */
-@keyframes spatial-solid-wave {
+/* Natural Water Pool & Crisp Concentric Water Ripples (GPU-only) */
+@keyframes water-ripple-expand {
   0% {
-    transform: scale(0.34);
+    transform: scale(0.08);
     opacity: 0;
   }
-  22% {
-    opacity: 0.44;
+  11% {
+    opacity: 0.78;
   }
-  68% {
+  42% {
+    opacity: 0.48;
+  }
+  74% {
     opacity: 0.18;
   }
   100% {
-    transform: scale(1.12);
+    transform: scale(1.15);
     opacity: 0;
   }
 }
 
-@keyframes spatial-core-breathe {
+@keyframes water-meniscus-swell {
   0%,
   100% {
-    transform: translate(-50%, -50%) scale(0.95);
-    opacity: 0.36;
+    transform: translate(-50%, -50%) scale(0.94);
+    opacity: 0.56;
   }
   50% {
-    transform: translate(-50%, -50%) scale(1.05);
-    opacity: 0.5;
+    transform: translate(-50%, -50%) scale(1.07);
+    opacity: 0.76;
   }
 }
 
@@ -278,27 +281,57 @@ p {
   }
 }
 
+.spatial-water-pool {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(16, 185, 129, 0.24) 0%,
+    rgba(14, 159, 110, 0.14) 44%,
+    rgba(14, 159, 110, 0.05) 72%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
 .spatial-wave-solid {
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  transform: scale(0.34);
+  transform: scale(0.08);
   opacity: 0;
+  /* True water-wave cross-section: clear interior -> dark shadow trough -> water body -> crystalline crest */
   background: radial-gradient(
     circle,
-    rgba(16, 185, 129, 0.04) 0%,
-    rgba(16, 185, 129, 0.08) 54%,
-    rgba(52, 211, 153, 0.19) 84%,
-    rgba(167, 243, 208, 0.24) 93%,
-    rgba(16, 185, 129, 0) 100%
+    transparent 0%,
+    transparent 68%,
+    rgba(0, 0, 0, 0.34) 78%,
+    rgba(16, 185, 129, 0.3) 85%,
+    rgba(226, 253, 243, 0.72) 90.5%,
+    rgba(52, 211, 153, 0.32) 95%,
+    transparent 100%
   );
+  box-shadow:
+    inset 0 1px 2px rgba(236, 253, 245, 0.26),
+    0 0 8px rgba(16, 185, 129, 0.14);
   pointer-events: none;
   will-change: transform, opacity;
-  animation: spatial-solid-wave 7.6s cubic-bezier(0.22, 0.72, 0.36, 1) infinite both;
+  animation: water-ripple-expand 6.0s cubic-bezier(0.16, 0.74, 0.3, 1) infinite both;
 }
 
 .spatial-wave-solid--delay-1 {
-  animation-delay: -3.8s;
+  animation-delay: -1.5s;
+}
+
+.spatial-wave-solid--delay-2 {
+  animation-delay: -3.0s;
+}
+
+.spatial-wave-solid--delay-3 {
+  animation-delay: -4.5s;
 }
 
 .spatial-wave-core {
@@ -308,13 +341,14 @@ p {
   border-radius: 9999px;
   background: radial-gradient(
     circle,
-    rgba(52, 211, 153, 0.42) 0%,
-    rgba(14, 159, 110, 0.22) 55%,
-    rgba(14, 159, 110, 0) 100%
+    rgba(220, 252, 240, 0.68) 0%,
+    rgba(16, 185, 129, 0.36) 46%,
+    rgba(0, 0, 0, 0.22) 76%,
+    transparent 100%
   );
   pointer-events: none;
   will-change: transform, opacity;
-  animation: spatial-core-breathe 5.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: water-meniscus-swell 4.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .spatial-pin-enter {
