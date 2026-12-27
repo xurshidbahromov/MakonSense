@@ -80,10 +80,11 @@ export const UpgradePaywallModal: React.FC = () => {
     closePaywall,
     grantProAccess,
     grantAuditCredit,
+    unlockLocation,
     openDemoModal,
   } = useBillingStore();
   const { user } = useAuthStore();
-  const { generateAuditReport, currentView } = useAnalyticsStore();
+  const { generateAuditReport, currentView, selectedCoords, hasSelectedPoint } = useAnalyticsStore();
 
   const [selectedPlan, setSelectedPlan] = useState<CheckoutPlanId>(paywallPlanId);
   const [provider, setProvider] = useState<'click' | 'payme' | 'uzum' | 'invoice'>('click');
@@ -180,6 +181,9 @@ export const UpgradePaywallModal: React.FC = () => {
     } finally {
       if (order.plan_id === 'audit_single') {
         grantAuditCredit(1);
+        if (hasSelectedPoint) {
+          unlockLocation(selectedCoords.latitude, selectedCoords.longitude);
+        }
       } else {
         grantProAccess();
       }
@@ -197,10 +201,10 @@ export const UpgradePaywallModal: React.FC = () => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="popover-origin-tc w-full max-w-xl rounded-3xl bg-white dark:bg-[#141417] border border-black/[0.08] dark:border-white/[0.12] shadow-2xl overflow-hidden text-[#111111] dark:text-[#FDFDFD]"
+        className="popover-origin-tc w-full max-w-xl rounded-3xl bg-[#F6F7F6] dark:bg-[#111315] border border-black/[0.09] dark:border-white/[0.1] shadow-2xl overflow-hidden text-[#111312] dark:text-[#F4F4F5]"
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between bg-[#F8F9F8] dark:bg-[#19191D]">
+        <div className="px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between bg-[#ECEEEB] dark:bg-[#15171A]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-[#0E9F6E]/15 border border-[#0E9F6E]/30 flex items-center justify-center text-[#0E9F6E]">
               <Zap className="w-4 h-4" />

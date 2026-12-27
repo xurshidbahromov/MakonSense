@@ -5,8 +5,10 @@ import {
   Check,
   PanelRightClose,
   ChevronDown,
+  Lock,
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
+import { useBillingStore } from '../../store/useBillingStore';
 import { AnimatedCounter } from '../ui/AnimatedCounter';
 import { BusinessCategory } from '../../types';
 
@@ -38,7 +40,10 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ onCollapseDesktop }) => {
     saveCurrentLocation,
   } = useAnalyticsStore();
 
+  const { isLocationUnlocked, openPaywall } = useBillingStore();
   const [justSaved, setJustSaved] = useState(false);
+
+  const hasFullAccess = isLocationUnlocked(selectedCoords.latitude, selectedCoords.longitude);
 
   const score = inspection?.makon_score ?? 0;
   const status = inspection?.status ?? 'Tahlil qilinmoqda';
@@ -171,17 +176,51 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ onCollapseDesktop }) => {
               {(fin?.daily_foot_traffic || 12400).toLocaleString()}
             </div>
           </div>
+
           <div className="px-2.5">
             <div className="text-[10px] text-[#6B726E] dark:text-[#8E9399] select-none">Oylik tushum</div>
-            <div className="text-[12.5px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#FAFAFA] whitespace-nowrap mt-0.5">
-              ${revMinK}k–${revMaxK}k
-            </div>
+            {hasFullAccess ? (
+              <div className="text-[12.5px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#FAFAFA] whitespace-nowrap mt-0.5">
+                ${revMinK}k–${revMaxK}k
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() =>
+                  openPaywall(
+                    'pro_monthly',
+                    'Oylik tushum prognozi va ROI qoplash muddatini ko‘rish uchun tarifni tanlang.'
+                  )
+                }
+                className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-[#6B726E] dark:text-[#8E9399] hover:text-[#111312] dark:hover:text-white cursor-pointer"
+              >
+                <span className="blur-[3px] select-none">$24k</span>
+                <Lock className="w-3 h-3 shrink-0" />
+              </button>
+            )}
           </div>
+
           <div className="pl-2.5">
             <div className="text-[10px] text-[#6B726E] dark:text-[#8E9399] select-none">Qoplash</div>
-            <div className="text-[12.5px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#FAFAFA] whitespace-nowrap mt-0.5">
-              ~{fin?.payback_months || 11.2} oy
-            </div>
+            {hasFullAccess ? (
+              <div className="text-[12.5px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#FAFAFA] whitespace-nowrap mt-0.5">
+                ~{fin?.payback_months || 11.2} oy
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() =>
+                  openPaywall(
+                    'pro_monthly',
+                    'Oylik tushum prognozi va ROI qoplash muddatini ko‘rish uchun tarifni tanlang.'
+                  )
+                }
+                className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-[#6B726E] dark:text-[#8E9399] hover:text-[#111312] dark:hover:text-white cursor-pointer"
+              >
+                <span className="blur-[3px] select-none">9.4 oy</span>
+                <Lock className="w-3 h-3 shrink-0" />
+              </button>
+            )}
           </div>
         </div>
       </div>

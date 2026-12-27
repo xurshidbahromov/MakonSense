@@ -12,6 +12,11 @@ interface StoredUsage {
   auditsUsed: number;
   paidAuditCredits: number;
   localProUnlocked: boolean;
+  unlockedLocationKeys?: string[];
+}
+
+function coordsToUnlockKey(lat: number, lon: number): string {
+  return `${lat.toFixed(3)},${lon.toFixed(3)}`;
 }
 
 function getTodayStr(): string {
@@ -26,6 +31,7 @@ function loadUsage(): StoredUsage {
     auditsUsed: 0,
     paidAuditCredits: 0,
     localProUnlocked: false,
+    unlockedLocationKeys: [],
   };
   if (typeof window === 'undefined') return defaults;
   try {
@@ -39,6 +45,9 @@ function loadUsage(): StoredUsage {
       auditsUsed: Number(parsed.auditsUsed || 0),
       paidAuditCredits: Number(parsed.paidAuditCredits || 0),
       localProUnlocked: Boolean(parsed.localProUnlocked),
+      unlockedLocationKeys: Array.isArray(parsed.unlockedLocationKeys)
+        ? parsed.unlockedLocationKeys
+        : [],
     };
   } catch {
     return defaults;
@@ -68,6 +77,7 @@ interface BillingState {
   auditsUsed: number;
   paidAuditCredits: number;
   localProUnlocked: boolean;
+  unlockedLocationKeys: string[];
 
   // Actions
   openDemoModal: (planInterest?: string) => void;
@@ -76,6 +86,8 @@ interface BillingState {
   closePaywall: () => void;
 
   isProUser: () => boolean;
+  isLocationUnlocked: (lat: number, lon: number) => boolean;
+  unlockLocation: (lat: number, lon: number) => void;
   getRemainingScans: () => number;
   getRemainingAudits: () => number;
   recordScan: () => boolean; // returns true if allowed, false if quota hit
@@ -98,6 +110,7 @@ export const useBillingStore = create<BillingState>((set, get) => ({
   auditsUsed: initialUsage.auditsUsed,
   paidAuditCredits: initialUsage.paidAuditCredits,
   localProUnlocked: initialUsage.localProUnlocked,
+  unlockedLocationKeys: initialUsage.unlockedLocationKeys || [],
 
   openDemoModal: (planInterest = 'pro_monthly') =>
     set({ demoModalOpen: true, demoPlanInterest: planInterest }),
@@ -215,7 +228,30 @@ export const useBillingStore = create<BillingState>((set, get) => ({
       auditsUsed: get().auditsUsed,
       paidAuditCredits: nextCredits,
       localProUnlocked: get().localProUnlocked,
+      unlockedLocationKeys: get().unlockedLocationKeys,
     });
     set({ paidAuditCredits: nextCredits });
+  },
+
+  isLocationUnlocked: (lat, lon) => {
+    if (get().isProUser()) return true;
+    const key = coordsToUnlockKey(lat, lon);
+    return get().unlockedLocationKeys.includes(key);
+  },
+
+  unlockLocation: (lat, lon) => {
+    const key = coordsToUnlockKey(lat, lon);
+    const current = get().unlockedLocationKeys;
+    if (current.includes(key)) return;
+    const nextKeys = [...current, key].slice(-50);
+    saveUsage({
+      date: getTodayStr(),
+      scansToday: get().scansToday,
+      auditsUsed: get().auditsUsed,
+      paidAuditCredits: get().paidAuditCredits,
+      localProUnlocked: get().localProUnlocked,
+      unlockedLocationKeys: nextKeys,
+    });
+    set({ unlockedLocationKeys: nextKeys });
   },
 }));

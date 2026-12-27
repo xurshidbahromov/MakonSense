@@ -88,6 +88,7 @@ export const MapView: React.FC = () => {
 
   const {
     selectedCoords,
+    hasSelectedPoint,
     setSelectedCoords,
     inspection,
     recentHistory,
@@ -257,7 +258,7 @@ export const MapView: React.FC = () => {
 
     const layers: any[] = [];
 
-    if (activeLayers.hexagons && hexagons.length > 0) {
+    if (hasSelectedPoint && activeLayers.hexagons && hexagons.length > 0) {
       layers.push(
         new PolygonLayer({
           id: 'hexagons-layer',
@@ -306,7 +307,7 @@ export const MapView: React.FC = () => {
       );
     }
 
-    if (activeLayers.scanRadius) {
+    if (hasSelectedPoint && activeLayers.scanRadius) {
       const circleData = createCircleGeoJSON(
         selectedCoords.latitude,
         selectedCoords.longitude,
@@ -529,39 +530,41 @@ export const MapView: React.FC = () => {
       );
     }
 
-    layers.push(
-      new ScatterplotLayer({
-        id: 'selected-point-outer-pulse',
-        data: [{ position: [selectedCoords.longitude, selectedCoords.latitude] }],
-        getPosition: (d: any) => d.position,
-        radiusUnits: 'pixels',
-        getRadius: 16,
-        radiusMinPixels: 12,
-        radiusMaxPixels: 22,
-        getFillColor: [14, 159, 110, 50],
-        stroked: true,
-        getLineColor: [14, 159, 110, 220],
-        getLineWidth: 1.75,
-        lineWidthUnits: 'pixels',
-      })
-    );
+    if (hasSelectedPoint) {
+      layers.push(
+        new ScatterplotLayer({
+          id: 'selected-point-outer-pulse',
+          data: [{ position: [selectedCoords.longitude, selectedCoords.latitude] }],
+          getPosition: (d: any) => d.position,
+          radiusUnits: 'pixels',
+          getRadius: 16,
+          radiusMinPixels: 12,
+          radiusMaxPixels: 22,
+          getFillColor: [14, 159, 110, 50],
+          stroked: true,
+          getLineColor: [14, 159, 110, 220],
+          getLineWidth: 1.75,
+          lineWidthUnits: 'pixels',
+        })
+      );
 
-    layers.push(
-      new ScatterplotLayer({
-        id: 'selected-point-core',
-        data: [{ position: [selectedCoords.longitude, selectedCoords.latitude] }],
-        getPosition: (d: any) => d.position,
-        radiusUnits: 'pixels',
-        getRadius: 6.5,
-        radiusMinPixels: 5,
-        radiusMaxPixels: 9,
-        getFillColor: [17, 17, 17, 255],
-        stroked: true,
-        getLineColor: [14, 159, 110, 255],
-        getLineWidth: 2.5,
-        lineWidthUnits: 'pixels',
-      })
-    );
+      layers.push(
+        new ScatterplotLayer({
+          id: 'selected-point-core',
+          data: [{ position: [selectedCoords.longitude, selectedCoords.latitude] }],
+          getPosition: (d: any) => d.position,
+          radiusUnits: 'pixels',
+          getRadius: 6.5,
+          radiusMinPixels: 5,
+          radiusMaxPixels: 9,
+          getFillColor: [17, 17, 17, 255],
+          stroked: true,
+          getLineColor: [14, 159, 110, 255],
+          getLineWidth: 2.5,
+          lineWidthUnits: 'pixels',
+        })
+      );
+    }
 
     deckOverlayRef.current.setProps({ layers });
   }, [
@@ -569,6 +572,7 @@ export const MapView: React.FC = () => {
     combinedPois,
     transit,
     selectedCoords,
+    hasSelectedPoint,
     compareCoords,
     showComparePinOnMap,
     highlightedPoiCoords,

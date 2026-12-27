@@ -48,6 +48,7 @@ export const WorkspaceHome: React.FC = () => {
     savedLocations,
     removeSavedLocation,
     setSelectedCoords,
+    clearSelectedPoint,
     setWorkspaceMode,
     setCurrentView,
     generateAuditReport,
@@ -139,7 +140,10 @@ export const WorkspaceHome: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setWorkspaceMode('map')}
+                onClick={() => {
+                  clearSelectedPoint();
+                  setWorkspaceMode('map');
+                }}
                 className="px-3.5 py-1 rounded-full text-xs font-medium text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white transition-colors cursor-pointer"
               >
                 Xarita
@@ -215,7 +219,10 @@ export const WorkspaceHome: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => setWorkspaceMode('map')}
+            onClick={() => {
+              clearSelectedPoint();
+              setWorkspaceMode('map');
+            }}
             className="h-11 px-6 rounded-full bg-[#111312] dark:bg-[#F4F4F5] text-white dark:text-[#0A0B0C] text-sm font-semibold inline-flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer shrink-0 self-start md:self-auto"
           >
             <Map className="w-4 h-4" />

@@ -125,6 +125,7 @@ function loadInitialSavedLocations(): SavedLocation[] {
 
 interface AnalyticsState {
   selectedCoords: Coordinates;
+  hasSelectedPoint: boolean;
   category: BusinessCategory;
   radiusMeters: number;
   inspection: InspectResult;
@@ -156,6 +157,7 @@ interface AnalyticsState {
 
   // Actions
   setSelectedCoords: (coords: Coordinates) => void;
+  clearSelectedPoint: () => void;
   goBackLocation: () => void;
   setCategory: (cat: BusinessCategory) => void;
   setRadiusMeters: (r: number) => void;
@@ -185,6 +187,7 @@ interface AnalyticsState {
 
 export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
   selectedCoords: DEFAULT_COORDS,
+  hasSelectedPoint: false,
   category: 'cafe',
   radiusMeters: 500,
   inspection: calculateLocalSpatialScore(DEFAULT_COORDS, 'cafe', 500),
@@ -192,9 +195,9 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
   osmScanning: false,
   error: null,
   activeLayers: {
-    hexagons: true,
-    pois: true,
-    transit: true,
+    hexagons: false,
+    pois: false,
+    transit: false,
     scanRadius: true,
   },
   reportModalOpen: false,
@@ -268,17 +271,29 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
 
   setSelectedCoords: (coords: Coordinates) => {
     const prev = get().selectedCoords;
+    const hadPoint = get().hasSelectedPoint;
     const isSame =
+      hadPoint &&
       Math.abs(prev.latitude - coords.latitude) < 0.0001 &&
       Math.abs(prev.longitude - coords.longitude) < 0.0001;
     if (!isSame && !useBillingStore.getState().recordScan()) {
       return;
     }
-    const nextHistory = isSame
-      ? get().recentHistory
-      : [prev, ...get().recentHistory].slice(0, 10);
-    set({ selectedCoords: coords, highlightedPoiCoords: null, recentHistory: nextHistory });
+    const nextHistory =
+      !hadPoint || isSame
+        ? get().recentHistory
+        : [prev, ...get().recentHistory].slice(0, 10);
+    set({
+      selectedCoords: coords,
+      hasSelectedPoint: true,
+      highlightedPoiCoords: null,
+      recentHistory: nextHistory,
+    });
     get().inspectPoint(coords);
+  },
+
+  clearSelectedPoint: () => {
+    set({ hasSelectedPoint: false, highlightedPoiCoords: null });
   },
 
   goBackLocation: () => {

@@ -5,8 +5,6 @@ import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useBillingStore } from '../../store/useBillingStore';
 import { InteractiveProductShowcase } from './InteractiveProductShowcase';
 
-const DEFAULT_COORDS = { lat: 41.3120, lng: 69.2800 };
-
 const STATS = [
   { value: '524,000+', label: 'Indekslangan bino' },
   { value: '14 hudud', label: 'O‘zbekiston qamrovi' },
@@ -15,14 +13,12 @@ const STATS = [
 ];
 
 export const LandingHero: React.FC = () => {
-  const { setCurrentView, setSelectedCoords } = useAnalyticsStore();
+  const { setCurrentView, clearSelectedPoint, setWorkspaceMode } = useAnalyticsStore();
   const { openDemoModal } = useBillingStore();
 
   const handleLaunch = () => {
-    setSelectedCoords({
-      latitude: DEFAULT_COORDS.lat,
-      longitude: DEFAULT_COORDS.lng,
-    });
+    clearSelectedPoint();
+    setWorkspaceMode('map');
     setCurrentView('app');
   };
 
