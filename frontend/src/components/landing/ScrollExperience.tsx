@@ -73,7 +73,7 @@ export const ScrollExperience: React.FC = () => {
             <MorphAnchor shape="layers" className="w-[520px] h-[520px] lg:w-[580px] lg:h-[580px] xl:w-[640px] xl:h-[640px]" />
           </div>
 
-          <div className="relative z-10 rounded-3xl bg-white/35 dark:bg-[#161616]/35 backdrop-blur-[2px] backdrop-saturate-[150%] border-2 border-white/80 dark:border-white/[0.05] p-6 sm:p-10 divide-y divide-black/[0.05] dark:divide-white/[0.07] shadow-none dark:shadow-none">
+          <div className="relative z-10 rounded-3xl bg-[#F5F6F5]/95 dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08] p-6 sm:p-10 divide-y divide-black/[0.06] dark:divide-white/[0.07]">
           {STAGES.map((stage, idx) => (
             <motion.div
               key={idx}

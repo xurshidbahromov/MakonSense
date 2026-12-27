@@ -17,8 +17,8 @@ interface ShowcaseHub {
   district: string;
   lat: number;
   lon: number;
-  x: number; // SVG %
-  y: number; // SVG %
+  x: number; // % across satellite plate
+  y: number; // % across satellite plate
   score: number;
   status: string;
   dailyTraffic: string;
@@ -34,6 +34,7 @@ interface ShowcaseHub {
   verdict: string;
 }
 
+// Coordinates aligned directly to real urban blocks on /images/tashkent-satellite.jpg
 const SHOWCASE_HUBS: ShowcaseHub[] = [
   {
     id: 'tashkent-city',
@@ -41,8 +42,8 @@ const SHOWCASE_HUBS: ShowcaseHub[] = [
     district: 'Shayxontohur tumani',
     lat: 41.3145,
     lon: 69.2485,
-    x: 37,
-    y: 44,
+    x: 21,
+    y: 33,
     score: 92.4,
     status: 'Yuqori salohiyat',
     dailyTraffic: '19,400',
@@ -63,8 +64,8 @@ const SHOWCASE_HUBS: ShowcaseHub[] = [
     district: 'Yunusobod / Mirobod',
     lat: 41.3120,
     lon: 69.2800,
-    x: 59,
-    y: 47,
+    x: 50,
+    y: 50,
     score: 89.6,
     status: 'Yuqori salohiyat',
     dailyTraffic: '17,800',
@@ -85,8 +86,8 @@ const SHOWCASE_HUBS: ShowcaseHub[] = [
     district: 'Mirobod tumani',
     lat: 41.2981,
     lon: 69.2783,
-    x: 62,
-    y: 66,
+    x: 68,
+    y: 74,
     score: 87.8,
     status: 'Yuqori salohiyat',
     dailyTraffic: '15,200',
@@ -107,8 +108,8 @@ const SHOWCASE_HUBS: ShowcaseHub[] = [
     district: 'Olmazor / Shayxontohur',
     lat: 41.3271,
     lon: 69.2346,
-    x: 26,
-    y: 30,
+    x: 76,
+    y: 26,
     score: 86.2,
     status: 'Yuqori salohiyat',
     dailyTraffic: '21,600',
@@ -129,7 +130,7 @@ const SHOWCASE_HUBS: ShowcaseHub[] = [
     district: 'Chilonzor tumani',
     lat: 41.2728,
     lon: 69.2062,
-    x: 22,
+    x: 24,
     y: 74,
     score: 82.5,
     status: 'Yuqori salohiyat',
@@ -153,6 +154,10 @@ export const InteractiveProductShowcase: React.FC = () => {
 
   const active = SHOWCASE_HUBS.find((h) => h.id === activeId) || SHOWCASE_HUBS[1];
 
+  // Subtle camera pan towards selected satellite block (stays comfortably inside image bounds)
+  const panX = ((50 - active.x) * 0.08).toFixed(2);
+  const panY = ((50 - active.y) * 0.08).toFixed(2);
+
   const handleOpenHub = () => {
     setSelectedCoords({ latitude: active.lat, longitude: active.lon });
     setCurrentView('app');
@@ -161,97 +166,77 @@ export const InteractiveProductShowcase: React.FC = () => {
   return (
     <div className="w-full max-w-6xl mx-auto mt-12 sm:mt-14">
       {/* Studio Browser / App Window Frame */}
-      <div className="rounded-[24px] sm:rounded-[28px] bg-white dark:bg-[#111315] border border-black/[0.09] dark:border-white/[0.1] shadow-[0_32px_90px_-24px_rgba(17,19,18,0.16)] dark:shadow-[0_36px_100px_-20px_rgba(0,0,0,0.7)] overflow-hidden">
+      <div className="rounded-[24px] sm:rounded-[28px] bg-[#F5F6F5] dark:bg-[#101214] border border-black/[0.1] dark:border-white/[0.09] shadow-[0_28px_80px_-24px_rgba(17,19,18,0.16)] dark:shadow-[0_36px_100px_-20px_rgba(0,0,0,0.75)] overflow-hidden">
         {/* Minimal Studio Top Chrome */}
-        <div className="h-11 px-4 sm:px-5 border-b border-black/[0.06] dark:border-white/[0.07] bg-[#FAFAFA] dark:bg-[#15181B] flex items-center justify-between gap-3">
+        <div className="h-11 px-4 sm:px-5 border-b border-black/[0.07] dark:border-white/[0.07] bg-[#EAECE9] dark:bg-[#141619] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-black/15 dark:bg-white/15" />
             <span className="w-2.5 h-2.5 rounded-full bg-black/15 dark:bg-white/15" />
             <span className="w-2.5 h-2.5 rounded-full bg-black/15 dark:bg-white/15" />
-            <span className="ml-2 text-[11px] font-mono text-[#6B726E] dark:text-[#8E9692] hidden sm:inline">
+            <span className="ml-2 text-[11px] font-mono text-[#5E6561] dark:text-[#8E9399] hidden sm:inline">
               makonsense.uz/app · Toshkent H3 Spatial Engine
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-[#0E9F6E] font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E] animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono text-[#525855] dark:text-[#A1A1AA] font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E]" />
               <span>Jonli interaktiv namuna</span>
             </span>
           </div>
         </div>
 
-        {/* Split Spatial Studio Preview: Interactive Vector Map (Left) + Crisp Inspector (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1.38fr_1fr] min-h-[430px] sm:min-h-[470px]">
-          {/* LEFT: Clean Architectural Spatial Map Canvas */}
-          <div className="relative bg-[#F4F6F5] dark:bg-[#0C0E10] overflow-hidden min-h-[300px] sm:min-h-[360px] lg:min-h-full border-b lg:border-b-0 lg:border-r border-black/[0.06] dark:border-white/[0.07]">
-            {/* Subtle Architectural Coordinate Grid + Stylized Urban Road Corridors */}
+        {/* Split Spatial Studio Preview: High-Res Satellite Map (Left) + Monochrome Inspector (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1.42fr_1fr] min-h-[440px] sm:min-h-[480px]">
+          {/* LEFT: Authentic Nadir Satellite Aerial Map Canvas */}
+          <div className="relative bg-[#141617] overflow-hidden min-h-[320px] sm:min-h-[380px] lg:min-h-full border-b lg:border-b-0 lg:border-r border-black/[0.08] dark:border-white/[0.08]">
+            {/* Real Top-Down Satellite Photo of Central Tashkent */}
+            <img
+              src="/images/tashkent-satellite.jpg"
+              alt="Toshkent markazi sputnik xaritasi — MakonSense fazoviy tahlil"
+              className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none transition-transform duration-700 ease-out brightness-[0.86] contrast-[1.06] saturate-[0.72] dark:brightness-[0.44] dark:contrast-[1.16] dark:saturate-[0.26]"
+              style={{
+                transform: `scale(1.1) translate(${panX}%, ${panY}%)`,
+              }}
+            />
+
+            {/* Balanced Atmospheric Vignette so UI Overlays Stay Effortlessly Legible */}
+            <div
+              className="absolute inset-0 pointer-events-none dark:hidden"
+              style={{
+                background:
+                  'radial-gradient(ellipse at 50% 48%, rgba(16,18,18,0.06) 35%, rgba(16,18,18,0.34) 100%)',
+              }}
+            />
+            <div
+              className="absolute inset-0 pointer-events-none hidden dark:block"
+              style={{
+                background:
+                  'radial-gradient(ellipse at 50% 48%, rgba(10,11,12,0.12) 25%, rgba(10,11,12,0.68) 100%)',
+              }}
+            />
+
+            {/* Crisp Architectural H3 Hex Catchment & Reticle Overlay */}
             <svg
               viewBox="0 0 800 500"
-              className="absolute inset-0 w-full h-full object-cover select-none"
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full pointer-events-none select-none"
               aria-hidden="true"
             >
-              <defs>
-                <pattern id="spatial-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                  <path
-                    d="M 40 0 L 0 0 0 40"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="0.6"
-                    className="text-black/[0.05] dark:text-white/[0.05]"
-                  />
-                </pattern>
-                <radialGradient id="active-glow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#0E9F6E" stopOpacity="0.28" />
-                  <stop offset="65%" stopColor="#0E9F6E" stopOpacity="0.06" />
-                  <stop offset="100%" stopColor="#0E9F6E" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-
-              <rect width="800" height="500" fill="url(#spatial-grid)" />
-
-              {/* Major Tashkent Arterials & Metro Lines (Subtle Architectural Strokes) */}
-              <g
-                fill="none"
-                stroke="currentColor"
-                className="text-black/[0.09] dark:text-white/[0.09]"
-                strokeLinecap="round"
-              >
-                {/* Ring road curve */}
-                <path d="M 80 390 Q 210 80 510 95 T 740 360 Q 520 470 150 420 Z" strokeWidth="1.4" strokeDasharray="4 6" />
-                {/* Chilonzor Metro Line */}
-                <path d="M 140 410 L 296 220 L 472 235 L 690 150" strokeWidth="2.2" className="text-[#0E9F6E]/30" />
-                {/* Uzbekistan Metro Line */}
-                <path d="M 170 110 L 296 220 L 496 330 L 660 390" strokeWidth="2" className="text-indigo-500/25" />
-                {/* Yunusobod Line */}
-                <path d="M 465 55 L 472 235 L 496 330" strokeWidth="2" className="text-emerald-600/25" />
-                {/* Secondary street vectors */}
-                <path d="M 90 250 L 720 250" strokeWidth="0.9" />
-                <path d="M 380 40 L 380 465" strokeWidth="0.9" />
-                <path d="M 210 150 L 620 340" strokeWidth="0.9" />
-              </g>
-
-              {/* Soft Emerald Catchment Isochrone around active hub */}
+              {/* Outer 500m Catchment Ring */}
               <circle
                 cx={(active.x / 100) * 800}
                 cy={(active.y / 100) * 500}
-                r="118"
-                fill="url(#active-glow)"
-                style={{ transition: 'cx 380ms cubic-bezier(0.22,1,0.36,1), cy 380ms cubic-bezier(0.22,1,0.36,1)' }}
-              />
-              <circle
-                cx={(active.x / 100) * 800}
-                cy={(active.y / 100) * 500}
-                r="66"
+                r="82"
                 fill="none"
-                stroke="#0E9F6E"
-                strokeOpacity="0.45"
-                strokeWidth="1.2"
+                stroke="#FFFFFF"
+                strokeOpacity="0.42"
+                strokeWidth="1"
                 strokeDasharray="4 4"
-                style={{ transition: 'cx 380ms cubic-bezier(0.22,1,0.36,1), cy 380ms cubic-bezier(0.22,1,0.36,1)' }}
+                style={{ transition: 'cx 420ms cubic-bezier(0.22,1,0.36,1), cy 420ms cubic-bezier(0.22,1,0.36,1)' }}
               />
 
-              {/* Subtle H3 Hex Cluster Polygons around active point */}
+              {/* Subtle Architectural H3 Hex Cluster around Active Hub */}
               {[-1, 0, 1].map((q) =>
                 [-1, 0, 1].map((r) => {
                   if (Math.abs(q + r) > 1) return null;
@@ -266,19 +251,19 @@ export const InteractiveProductShowcase: React.FC = () => {
                     <polygon
                       key={`${q}-${r}`}
                       points={pts}
-                      fill="#0E9F6E"
-                      fillOpacity={isCenter ? 0.24 : 0.08}
-                      stroke="#0E9F6E"
-                      strokeOpacity={isCenter ? 0.65 : 0.25}
-                      strokeWidth={isCenter ? 1.4 : 0.8}
-                      style={{ transition: 'all 350ms cubic-bezier(0.22,1,0.36,1)' }}
+                      fill={isCenter ? '#10B981' : '#FFFFFF'}
+                      fillOpacity={isCenter ? 0.2 : 0.05}
+                      stroke={isCenter ? '#34D399' : '#FFFFFF'}
+                      strokeOpacity={isCenter ? 0.85 : 0.28}
+                      strokeWidth={isCenter ? 1.4 : 0.75}
+                      style={{ transition: 'all 380ms cubic-bezier(0.22,1,0.36,1)' }}
                     />
                   );
                 })
               )}
             </svg>
 
-            {/* Interactive Clickable Hotspot Pins */}
+            {/* Interactive Clickable Hotspot Pins (Monochrome + Single Surgical Dot) */}
             {SHOWCASE_HUBS.map((hub) => {
               const isSelected = hub.id === active.id;
               return (
@@ -289,21 +274,21 @@ export const InteractiveProductShowcase: React.FC = () => {
                   style={{ left: `${hub.x}%`, top: `${hub.y}%` }}
                   className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold transition-all duration-200 cursor-pointer ${
                     isSelected
-                      ? 'z-20 bg-[#111312] text-white dark:bg-[#F5F7F6] dark:text-[#111312] shadow-lg scale-105 ring-4 ring-[#0E9F6E]/25'
-                      : 'z-10 bg-white/90 dark:bg-[#181B1E]/90 text-[#111312] dark:text-[#E5E7EB] border border-black/[0.1] dark:border-white/[0.12] hover:border-[#0E9F6E] hover:scale-105 shadow-sm'
+                      ? 'z-20 bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-[0_10px_28px_rgba(0,0,0,0.45)] scale-105 ring-2 ring-white/40 dark:ring-black/30'
+                      : 'z-10 bg-[#121416]/78 text-white/95 border border-white/20 backdrop-blur-md hover:bg-[#121416]/95 hover:border-white/40 hover:scale-105 shadow-md'
                   }`}
                 >
                   <span
-                    className={`w-2 h-2 rounded-full shrink-0 ${
-                      isSelected ? 'bg-[#0E9F6E]' : 'bg-[#0E9F6E]/70'
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                      isSelected ? 'bg-[#10B981]' : 'bg-white/55'
                     }`}
                   />
                   <span className="whitespace-nowrap">{hub.name.split(' ')[0]}</span>
                   <span
                     className={`font-mono tabular-nums text-[10px] font-bold ${
                       isSelected
-                        ? 'text-[#10B981] dark:text-[#057A55]'
-                        : 'text-[#0E9F6E]'
+                        ? 'text-white/75 dark:text-[#0A0B0C]/70'
+                        : 'text-white/65'
                     }`}
                   >
                     {hub.score.toFixed(1)}
@@ -312,106 +297,106 @@ export const InteractiveProductShowcase: React.FC = () => {
               );
             })}
 
-            {/* Bottom-Left Quiet Legend Tag */}
+            {/* Bottom Legend & Satellite Telemetry Chips */}
             <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 pointer-events-none">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 dark:bg-[#14171A]/85 backdrop-blur-md border border-black/[0.07] dark:border-white/[0.08] text-[11px] text-[#5C635F] dark:text-[#9CA3AF]">
-                <Layers className="w-3.5 h-3.5 text-[#0E9F6E]" />
-                <span>H3 Geksagonal tahlil · Hududni tanlab ko‘ring</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#111312]/78 backdrop-blur-md border border-white/15 text-[11px] text-white/90">
+                <Layers className="w-3.5 h-3.5 text-white/70" />
+                <span>Sputnik · H3 Res 9 · Hududni tanlang</span>
               </div>
-              <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/85 dark:bg-[#14171A]/85 backdrop-blur-md border border-black/[0.07] dark:border-white/[0.08] font-mono text-[10px] tabular-nums text-[#5C635F] dark:text-[#9CA3AF]">
+              <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111312]/78 backdrop-blur-md border border-white/15 font-mono text-[10px] tabular-nums text-white/80">
                 {active.lat.toFixed(4)}°N, {active.lon.toFixed(4)}°E
               </div>
             </div>
           </div>
 
-          {/* RIGHT: Crisp Swiss / Linear Telemetry Inspector Preview */}
-          <div className="p-5 sm:p-6 flex flex-col justify-between bg-white dark:bg-[#111315] text-left">
+          {/* RIGHT: Crisp Monochrome Telemetry Inspector Preview */}
+          <div className="p-5 sm:p-6 flex flex-col justify-between bg-[#F6F7F6] dark:bg-[#101214] text-left">
             <div className="space-y-5">
               {/* Location Header */}
-              <div className="flex items-start justify-between gap-3 pb-4 border-b border-black/[0.06] dark:border-white/[0.07]">
+              <div className="flex items-start justify-between gap-3 pb-4 border-b border-black/[0.07] dark:border-white/[0.07]">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-[11px] text-[#6B726E] dark:text-[#8E9692]">
-                    <MapPin className="w-3.5 h-3.5 text-[#0E9F6E] shrink-0" />
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#666D69] dark:text-[#8E9399]">
+                    <MapPin className="w-3.5 h-3.5 text-[#737A76] dark:text-[#71717A] shrink-0" />
                     <span className="truncate">{active.district}</span>
                   </div>
-                  <h3 className="text-lg font-bold tracking-tight text-[#111312] dark:text-[#F5F7F6] mt-0.5 truncate">
+                  <h3 className="text-lg font-bold tracking-tight text-[#111312] dark:text-[#FAFAFA] mt-0.5 truncate">
                     {active.name}
                   </h3>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-[#0E9F6E]/10 text-[#0E9F6E] text-[11px] font-semibold whitespace-nowrap shrink-0">
+                <span className="px-2.5 py-1 rounded-full bg-[#0E9F6E]/10 text-[#057A55] dark:text-[#34D399] border border-[#0E9F6E]/20 text-[11px] font-semibold whitespace-nowrap shrink-0">
                   {active.status}
                 </span>
               </div>
 
-              {/* Hero MakonScore + 3 Flat Hairline KPIs */}
+              {/* Hero MakonScore + Monthly Revenue */}
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <div className="text-[11px] text-[#6B726E] dark:text-[#8E9692]">MakonScore™</div>
+                  <div className="text-[11px] text-[#666D69] dark:text-[#8E9399]">MakonScore™</div>
                   <div className="flex items-baseline gap-1 mt-0.5">
-                    <span className="text-4xl font-extrabold font-mono tabular-nums tracking-tight text-[#111312] dark:text-[#F5F7F6]">
+                    <span className="text-4xl font-extrabold font-mono tabular-nums tracking-tight text-[#111312] dark:text-[#FAFAFA]">
                       {active.score.toFixed(1)}
                     </span>
-                    <span className="text-xs font-mono text-[#6B726E]">/ 100</span>
+                    <span className="text-xs font-mono text-[#737A76] dark:text-[#71717A]">/ 100</span>
                   </div>
                 </div>
 
                 <div className="text-right">
-                  <div className="text-[11px] text-[#6B726E] dark:text-[#8E9692]">Oylik tushum prognozi</div>
-                  <div className="text-lg font-bold font-mono tabular-nums text-[#0E9F6E] mt-0.5">
+                  <div className="text-[11px] text-[#666D69] dark:text-[#8E9399]">Oylik tushum prognozi</div>
+                  <div className="text-lg font-bold font-mono tabular-nums text-[#111312] dark:text-[#FAFAFA] mt-0.5">
                     {active.monthlyRev}
                   </div>
                 </div>
               </div>
 
-              {/* 3-Column Clean Divider Strip (No Nested Boxes) */}
-              <div className="grid grid-cols-3 divide-x divide-black/[0.07] dark:divide-white/[0.08] py-3 border-y border-black/[0.06] dark:border-white/[0.07]">
+              {/* 3-Column Flat Divider Strip (Monochrome Icons) */}
+              <div className="grid grid-cols-3 divide-x divide-black/[0.08] dark:divide-white/[0.08] py-3 border-y border-black/[0.07] dark:border-white/[0.07]">
                 <div className="pr-3">
-                  <div className="text-[10px] text-[#6B726E] dark:text-[#8E9692] flex items-center gap-1">
-                    <Users className="w-3 h-3 text-[#0E9F6E]" />
+                  <div className="text-[10px] text-[#666D69] dark:text-[#8E9399] flex items-center gap-1">
+                    <Users className="w-3 h-3 text-[#737A76] dark:text-[#71717A]" />
                     <span>Kunlik oqim</span>
                   </div>
-                  <div className="text-sm font-bold font-mono tabular-nums text-[#111312] dark:text-[#F5F7F6] mt-0.5">
+                  <div className="text-sm font-bold font-mono tabular-nums text-[#111312] dark:text-[#FAFAFA] mt-0.5">
                     {active.dailyTraffic}
                   </div>
                 </div>
                 <div className="px-3">
-                  <div className="text-[10px] text-[#6B726E] dark:text-[#8E9692] flex items-center gap-1">
-                    <TrendingUp className="w-3 h-3 text-[#0E9F6E]" />
+                  <div className="text-[10px] text-[#666D69] dark:text-[#8E9399] flex items-center gap-1">
+                    <TrendingUp className="w-3 h-3 text-[#737A76] dark:text-[#71717A]" />
                     <span>Bozor ulushi</span>
                   </div>
-                  <div className="text-sm font-bold font-mono tabular-nums text-[#111312] dark:text-[#F5F7F6] mt-0.5">
+                  <div className="text-sm font-bold font-mono tabular-nums text-[#111312] dark:text-[#FAFAFA] mt-0.5">
                     ~{active.huffShare}%
                   </div>
                 </div>
                 <div className="pl-3">
-                  <div className="text-[10px] text-[#6B726E] dark:text-[#8E9692] flex items-center gap-1">
-                    <ShieldCheck className="w-3 h-3 text-[#0E9F6E]" />
+                  <div className="text-[10px] text-[#666D69] dark:text-[#8E9399] flex items-center gap-1">
+                    <ShieldCheck className="w-3 h-3 text-[#737A76] dark:text-[#71717A]" />
                     <span>Qoplash</span>
                   </div>
-                  <div className="text-sm font-bold font-mono tabular-nums text-[#111312] dark:text-[#F5F7F6] mt-0.5">
+                  <div className="text-sm font-bold font-mono tabular-nums text-[#111312] dark:text-[#FAFAFA] mt-0.5">
                     {active.payback}
                   </div>
                 </div>
               </div>
 
-              {/* 4 Compact Factor Bars */}
+              {/* 4 Compact Factor Bars (Restrained Monochrome + Surgical Emerald Lead) */}
               <div className="space-y-2.5">
                 {[
-                  { label: 'Tranzit (Metro & Avtobus)', value: active.transit, color: 'bg-[#0E9F6E]' },
-                  { label: 'Tortish markazlari (Anchors)', value: active.anchors, color: 'bg-indigo-500' },
-                  { label: 'Turar-joy va aholi zichligi', value: active.residential, color: 'bg-[#111312] dark:bg-white' },
-                  { label: 'Raqobat bosimi', value: active.competition, color: 'bg-amber-500' },
+                  { label: 'Tranzit (Metro & Avtobus)', value: active.transit, barClass: 'bg-[#0E9F6E]' },
+                  { label: 'Tortish markazlari (Anchors)', value: active.anchors, barClass: 'bg-[#18181B] dark:bg-[#F4F4F5]' },
+                  { label: 'Turar-joy va aholi zichligi', value: active.residential, barClass: 'bg-[#18181B]/65 dark:bg-[#F4F4F5]/65' },
+                  { label: 'Raqobat bosimi', value: active.competition, barClass: 'bg-[#18181B]/35 dark:bg-[#F4F4F5]/35' },
                 ].map((f) => (
                   <div key={f.label} className="space-y-1">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-[#5C635F] dark:text-[#9CA3AF]">{f.label}</span>
-                      <span className="font-mono tabular-nums font-semibold text-[#111312] dark:text-[#F5F7F6]">
+                      <span className="text-[#5C635F] dark:text-[#A1A1AA]">{f.label}</span>
+                      <span className="font-mono tabular-nums font-semibold text-[#111312] dark:text-[#FAFAFA]">
                         {f.value}
                       </span>
                     </div>
-                    <div className="w-full h-1 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+                    <div className="w-full h-1 rounded-full bg-black/[0.07] dark:bg-white/[0.08] overflow-hidden">
                       <div
-                        className={`h-full rounded-full ${f.color} transition-all duration-400`}
+                        className={`h-full rounded-full ${f.barClass} transition-all duration-400`}
                         style={{ width: `${f.value}%` }}
                       />
                     </div>
@@ -420,22 +405,22 @@ export const InteractiveProductShowcase: React.FC = () => {
               </div>
 
               {/* Quiet Strategist Note */}
-              <div className="flex items-start gap-2 text-xs text-[#5C635F] dark:text-[#9CA3AF] leading-relaxed">
-                <Sparkles className="w-3.5 h-3.5 text-[#0E9F6E] shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 text-xs text-[#555C58] dark:text-[#A1A1AA] leading-relaxed">
+                <Sparkles className="w-3.5 h-3.5 text-[#737A76] dark:text-[#71717A] shrink-0 mt-0.5" />
                 <span>{active.verdict}</span>
               </div>
             </div>
 
             {/* Bottom Context & CTA */}
-            <div className="mt-5 pt-4 border-t border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between gap-3">
-              <div className="text-[11px] text-[#6B726E] dark:text-[#8E9692] flex items-center gap-1.5 truncate">
-                <Train className="w-3.5 h-3.5 text-[#0E9F6E] shrink-0" />
+            <div className="mt-5 pt-4 border-t border-black/[0.07] dark:border-white/[0.07] flex items-center justify-between gap-3">
+              <div className="text-[11px] text-[#666D69] dark:text-[#8E9399] flex items-center gap-1.5 truncate">
+                <Train className="w-3.5 h-3.5 text-[#737A76] dark:text-[#71717A] shrink-0" />
                 <span className="truncate">{active.nearestMetro} · {active.rentRange}</span>
               </div>
               <button
                 type="button"
                 onClick={handleOpenHub}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111312] dark:bg-[#F5F7F6] text-white dark:text-[#111312] text-xs font-semibold hover:opacity-90 transition-opacity shrink-0 cursor-pointer press-scale"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111312] dark:bg-[#F4F4F5] text-white dark:text-[#0A0B0C] text-xs font-semibold hover:opacity-90 transition-opacity shrink-0 cursor-pointer press-scale"
               >
                 <span>Xaritada ochish</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />

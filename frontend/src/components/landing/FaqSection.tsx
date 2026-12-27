@@ -76,7 +76,7 @@ export const FaqSection: React.FC = () => {
             <MorphAnchor shape="ring" className="w-[520px] h-[520px] lg:w-[580px] lg:h-[580px] xl:w-[640px] xl:h-[640px]" />
           </div>
 
-          <div className="relative z-10 p-6 sm:p-10 rounded-3xl bg-white/35 dark:bg-[#161616]/35 backdrop-blur-[2px] backdrop-saturate-[150%] border-2 border-white/80 dark:border-white/[0.05] shadow-none dark:shadow-none divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+          <div className="relative z-10 p-6 sm:p-10 rounded-3xl bg-[#F5F6F5]/95 dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08] divide-y divide-black/[0.06] dark:divide-white/[0.07]">
           {FAQS.map((faq) => {
             const isOpen = openId === faq.id;
             return (
@@ -90,7 +90,7 @@ export const FaqSection: React.FC = () => {
                   aria-expanded={isOpen}
                 >
                   <div className="flex items-start gap-4">
-                    <span className="flex-shrink-0 mt-0.5 font-mono text-[10px] tracking-[0.12em] uppercase text-[#0E9F6E] bg-[#0E9F6E]/[0.08] px-2 py-0.5 rounded-sm">
+                    <span className="flex-shrink-0 mt-0.5 font-mono text-[10px] tracking-[0.12em] uppercase text-[#525855] dark:text-[#A1A1AA] bg-black/[0.045] dark:bg-white/[0.06] px-2 py-0.5 rounded-sm">
                       {faq.tag}
                     </span>
                     <span className="text-[16px] font-semibold text-[#111111] dark:text-[#FDFDFD] group-hover:text-[#0E9F6E] transition-colors duration-150 leading-snug">

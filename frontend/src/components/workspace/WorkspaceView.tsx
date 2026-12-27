@@ -21,7 +21,7 @@ export const WorkspaceView: React.FC = () => {
   const score = inspection?.makon_score ?? 0;
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#FDFDFD] dark:bg-[#0D0D0F] text-[#111111] dark:text-[#FDFDFD] font-sans select-none">
+    <div className="relative h-screen w-screen overflow-hidden bg-[#ECEEEB] dark:bg-[#0A0B0C] text-[#111312] dark:text-[#F4F4F5] font-sans select-none">
       {/* Full-Screen Interactive Map Canvas (100% Viewport Background) */}
       <div className="absolute inset-0 w-full h-full z-0">
         <MapView />

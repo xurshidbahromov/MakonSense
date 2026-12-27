@@ -62,11 +62,11 @@ export const LayerControl: React.FC<LayerControlProps> = ({ placement = 'bottom-
         aria-expanded={open}
         className={`press-scale h-[36px] sm:h-[38px] px-3 rounded-full spatial-glass-island flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer transition-colors ${
           open
-            ? 'text-[#0E9F6E] border-[#0E9F6E]/45'
-            : 'text-[#111312] dark:text-[#F5F7F6] hover:border-[#0E9F6E]/40'
+            ? 'text-[#111312] dark:text-white border-black/25 dark:border-white/25'
+            : 'text-[#111312] dark:text-[#F4F4F5] hover:border-black/20 dark:hover:border-white/20'
         }`}
       >
-        <Layers className="w-3.5 h-3.5 text-[#0E9F6E]" aria-hidden="true" />
+        <Layers className="w-3.5 h-3.5 text-[#525855] dark:text-[#A1A1AA]" aria-hidden="true" />
         <span>Qatlamlar</span>
       </button>
 
@@ -90,7 +90,7 @@ export const LayerControl: React.FC<LayerControlProps> = ({ placement = 'bottom-
                     : 'bg-black/[0.05] dark:bg-white/[0.07] text-[#5C635F] dark:text-[#9CA3AF]'
                 }`}
               >
-                <Boxes className="w-3 h-3 text-[#0E9F6E]" aria-hidden="true" />
+                <Boxes className="w-3 h-3 opacity-80" aria-hidden="true" />
                 <span>{pitchMode.toUpperCase()}</span>
               </button>
               <button
@@ -107,9 +107,9 @@ export const LayerControl: React.FC<LayerControlProps> = ({ placement = 'bottom-
           {/* Basemap Switcher */}
           <div className="grid grid-cols-3 gap-1 bg-black/[0.045] dark:bg-white/[0.05] p-1 rounded-xl">
             {[
-              { id: 'light' as const, label: 'Yorug‘', icon: <Sun className="w-3 h-3 text-[#0E9F6E]" /> },
-              { id: 'satellite' as const, label: 'Sputnik', icon: <Globe className="w-3 h-3 text-[#0E9F6E]" /> },
-              { id: 'dark' as const, label: 'Tungi', icon: <Moon className="w-3 h-3 text-[#0E9F6E]" /> },
+              { id: 'light' as const, label: 'Yorug‘', icon: <Sun className="w-3 h-3 opacity-75" /> },
+              { id: 'satellite' as const, label: 'Sputnik', icon: <Globe className="w-3 h-3 opacity-75" /> },
+              { id: 'dark' as const, label: 'Tungi', icon: <Moon className="w-3 h-3 opacity-75" /> },
             ].map((b) => (
               <button
                 key={b.id}
@@ -117,7 +117,7 @@ export const LayerControl: React.FC<LayerControlProps> = ({ placement = 'bottom-
                 onClick={() => setBasemapMode(b.id)}
                 className={`press-scale flex items-center justify-center gap-1 py-1.5 rounded-[8px] text-[10.5px] font-semibold cursor-pointer ${
                   basemapMode === b.id
-                    ? 'bg-white dark:bg-[#22262A] text-[#111312] dark:text-white shadow-xs'
+                    ? 'bg-[#F6F7F6] dark:bg-[#22252A] text-[#111312] dark:text-white shadow-xs'
                     : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
                 }`}
               >

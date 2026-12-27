@@ -198,7 +198,7 @@ export const IndustrySolutions: React.FC = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28 }}
-            className="relative z-10 rounded-3xl bg-white/35 dark:bg-[#161616]/35 backdrop-blur-[2px] backdrop-saturate-[150%] border-2 border-white/80 dark:border-white/[0.05] p-6 sm:p-10 shadow-none dark:shadow-none"
+            className="relative z-10 rounded-3xl bg-[#F5F6F5]/95 dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08] p-6 sm:p-10"
           >
           {/* Card Top Bar: Location metadata & MakonScore showcase */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 pb-8 border-b border-black/[0.05] dark:border-white/[0.06]">
@@ -246,7 +246,7 @@ export const IndustrySolutions: React.FC = () => {
               <div className="p-5 rounded-2xl bg-black/[0.015] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.06] flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Kunlik oqim</span>
-                  <div className="w-7 h-7 rounded-lg bg-[#0E9F6E]/10 flex items-center justify-center text-[#0E9F6E]">
+                  <div className="w-7 h-7 rounded-lg bg-black/[0.045] dark:bg-white/[0.06] flex items-center justify-center text-[#525855] dark:text-[#A1A1AA]">
                     <Users className="w-3.5 h-3.5" />
                   </div>
                 </div>
@@ -262,7 +262,7 @@ export const IndustrySolutions: React.FC = () => {
               <div className="p-5 rounded-2xl bg-black/[0.015] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.06] flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Raqobat muhiti</span>
-                  <div className="w-7 h-7 rounded-lg bg-[#0E9F6E]/10 flex items-center justify-center text-[#0E9F6E]">
+                  <div className="w-7 h-7 rounded-lg bg-black/[0.045] dark:bg-white/[0.06] flex items-center justify-center text-[#525855] dark:text-[#A1A1AA]">
                     <Compass className="w-3.5 h-3.5" />
                   </div>
                 </div>
@@ -278,12 +278,12 @@ export const IndustrySolutions: React.FC = () => {
               <div className="p-5 rounded-2xl bg-black/[0.015] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.06] flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Prognoz aylanma</span>
-                  <div className="w-7 h-7 rounded-lg bg-[#0E9F6E]/10 flex items-center justify-center text-[#0E9F6E]">
+                  <div className="w-7 h-7 rounded-lg bg-black/[0.045] dark:bg-white/[0.06] flex items-center justify-center text-[#525855] dark:text-[#A1A1AA]">
                     <TrendingUp className="w-3.5 h-3.5" />
                   </div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-[#0E9F6E] tracking-tight tabular-nums">
+                  <div className="text-2xl font-bold text-[#111111] dark:text-[#FDFDFD] tracking-tight tabular-nums">
                     {active.revenue}
                   </div>
                   <p className="text-[11.5px] text-neutral-500 dark:text-neutral-400 mt-1">{active.revenueSub}</p>
@@ -294,7 +294,7 @@ export const IndustrySolutions: React.FC = () => {
               <div className="p-5 rounded-2xl bg-black/[0.015] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.06] flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Optimal format</span>
-                  <div className="w-7 h-7 rounded-lg bg-[#0E9F6E]/10 flex items-center justify-center text-[#0E9F6E]">
+                  <div className="w-7 h-7 rounded-lg bg-black/[0.045] dark:bg-white/[0.06] flex items-center justify-center text-[#525855] dark:text-[#A1A1AA]">
                     <Store className="w-3.5 h-3.5" />
                   </div>
                 </div>
@@ -367,7 +367,7 @@ export const IndustrySolutions: React.FC = () => {
           {/* Card Footer: Action Bar */}
           <div className="pt-6 border-t border-black/[0.05] dark:border-white/[0.06] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-              <Sparkles className="w-4 h-4 text-[#0E9F6E] flex-shrink-0" />
+              <Sparkles className="w-4 h-4 text-[#737A76] dark:text-[#71717A] flex-shrink-0" />
               <span>150,000+ real fazoviy tahlil nuqtasi va sun’iy intellekt modeli asosida hisoblangan.</span>
             </div>
 

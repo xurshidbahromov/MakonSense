@@ -39,7 +39,7 @@ export const LandingHero: React.FC = () => {
           transition={{ duration: 0.35 }}
           className="mb-6"
         >
-          <span className="inline-flex items-center gap-2 text-xs font-medium text-[#5C635F] dark:text-[#9CA3AF] bg-white/80 dark:bg-white/[0.05] border border-black/[0.08] dark:border-white/[0.1] rounded-full px-3.5 py-1.5">
+          <span className="inline-flex items-center gap-2 text-xs font-medium text-[#525855] dark:text-[#A1A1AA] bg-[#F5F6F5]/90 dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.09] rounded-full px-3.5 py-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E]" />
             <span>O‘zbekiston tijoriy joylashuv tahlili platformasi</span>
           </span>
@@ -88,7 +88,7 @@ export const LandingHero: React.FC = () => {
           <button
             type="button"
             onClick={() => openDemoModal('pro_monthly')}
-            className="inline-flex items-center gap-1.5 px-6 py-3.5 rounded-full text-sm font-medium bg-white/80 dark:bg-white/[0.04] border border-black/[0.09] dark:border-white/[0.12] text-[#111312] dark:text-[#E5E7EB] hover:bg-white dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-6 py-3.5 rounded-full text-sm font-medium bg-[#F5F6F5]/90 dark:bg-white/[0.04] border border-black/[0.09] dark:border-white/[0.11] text-[#111312] dark:text-[#E4E4E7] hover:bg-[#FAFAFA] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
           >
             B2B Demo so‘rash
           </button>

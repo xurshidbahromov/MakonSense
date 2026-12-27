@@ -46,7 +46,7 @@ export const RoiCalculator: React.FC = () => {
             <MorphAnchor shape="bars" className="w-[520px] h-[520px] lg:w-[580px] lg:h-[580px] xl:w-[640px] xl:h-[640px]" />
           </div>
 
-          <div className="relative z-10 p-8 sm:p-12 rounded-3xl bg-white/35 dark:bg-[#161616]/35 backdrop-blur-[2px] backdrop-saturate-[150%] border-2 border-white/80 dark:border-white/[0.05] shadow-none dark:shadow-none grid grid-cols-1 lg:grid-cols-2 gap-0">
+          <div className="relative z-10 p-8 sm:p-12 rounded-3xl bg-[#F5F6F5]/95 dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08] grid grid-cols-1 lg:grid-cols-2 gap-0">
 
           {/* Left: Slider */}
           <div className="lg:pr-20 pb-12 lg:pb-0">
@@ -101,7 +101,7 @@ export const RoiCalculator: React.FC = () => {
           </div>
 
           {/* Right: Results */}
-          <div className="lg:pl-20 lg:border-l border-white/70 dark:border-white/10">
+          <div className="lg:pl-20 lg:border-l border-black/[0.08] dark:border-white/[0.08]">
             <p className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#0E9F6E] mb-6 font-semibold">
               MakonSense himoyasi
             </p>

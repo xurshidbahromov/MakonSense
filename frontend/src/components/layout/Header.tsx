@@ -96,7 +96,7 @@ export const Header: React.FC = () => {
             aria-label="Bosh sahifaga qaytish"
             className="press-scale flex items-center gap-1.5 h-[34px] sm:h-[36px] px-2 sm:px-3 rounded-full bg-black/[0.04] dark:bg-white/[0.07] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] border border-black/[0.06] dark:border-white/[0.09] text-[#111111] dark:text-[#FDFDFD] text-xs font-medium group cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#0E9F6E] group-hover:-translate-x-0.5 transition-transform duration-150" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#5C635F] dark:text-[#A1A1AA] group-hover:-translate-x-0.5 transition-transform duration-150" />
             <span className="hidden lg:inline">Bosh sahifa</span>
           </button>
 
@@ -162,7 +162,7 @@ export const Header: React.FC = () => {
                 : 'bg-black/[0.035] dark:bg-white/[0.06] hover:bg-black/[0.07] dark:hover:bg-white/[0.11] text-[#111111] dark:text-[#FDFDFD] border-black/[0.06] dark:border-white/[0.09]'
             }`}
           >
-            <Compass className="w-3.5 h-3.5 text-[#0E9F6E]" />
+            <Compass className="w-3.5 h-3.5 text-[#5C635F] dark:text-[#A1A1AA]" />
             <span className="hidden 2xl:inline">Top Nuqtalar</span>
           </button>
 
@@ -176,8 +176,8 @@ export const Header: React.FC = () => {
               aria-expanded={savedMenuOpen}
               className="press-scale flex items-center gap-1.5 h-[36px] px-2.5 rounded-full bg-black/[0.035] dark:bg-white/[0.06] hover:bg-black/[0.07] dark:hover:bg-white/[0.11] border border-black/[0.06] dark:border-white/[0.09] text-[#111111] dark:text-[#FDFDFD] text-xs font-medium cursor-pointer"
             >
-              <Bookmark className="w-3.5 h-3.5 text-[#0E9F6E]" />
-              <span className="font-mono tabular-nums text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-[#0E9F6E]/15 text-[#0E9F6E]">
+              <Bookmark className="w-3.5 h-3.5 text-[#5C635F] dark:text-[#A1A1AA]" />
+              <span className="font-mono tabular-nums text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-black/[0.06] dark:bg-white/[0.1] text-[#111312] dark:text-[#F4F4F5]">
                 {savedLocations.length}
               </span>
             </button>
@@ -288,7 +288,7 @@ export const Header: React.FC = () => {
             aria-label={isDark ? "Yorug' rejimga o'tish" : "Qorong'u rejimga o'tish"}
             className="press-scale w-[36px] h-[36px] rounded-full bg-black/[0.035] dark:bg-white/[0.06] hover:bg-black/[0.07] dark:hover:bg-white/[0.12] border border-black/[0.06] dark:border-white/[0.09] flex items-center justify-center text-[#111111] dark:text-[#FDFDFD] cursor-pointer select-none"
           >
-            {isDark ? <Moon className="w-3.5 h-3.5 text-[#0E9F6E]" /> : <Sun className="w-3.5 h-3.5 text-amber-500" />}
+            {isDark ? <Moon className="w-3.5 h-3.5 text-[#D4D4D8]" /> : <Sun className="w-3.5 h-3.5 text-[#52525B]" />}
           </button>
 
           {/* Freemium Quota / PRO Plan Badge */}
@@ -314,9 +314,9 @@ export const Header: React.FC = () => {
             onClick={() => generateAuditReport()}
             className="press-scale flex items-center justify-center gap-1.5 h-[34px] sm:h-[36px] w-[34px] sm:w-auto sm:px-3.5 rounded-full bg-[#111111] dark:bg-[#FDFDFD] hover:bg-[#27272A] dark:hover:bg-neutral-200 text-white dark:text-[#111111] font-semibold text-xs shadow-sm cursor-pointer select-none"
           >
-            <FileText className="w-3.5 h-3.5 text-[#0E9F6E]" />
+            <FileText className="w-3.5 h-3.5 text-current opacity-85" />
             <span className="hidden md:inline">PDF Audit</span>
-            <Sparkles className="w-3 h-3 text-[#0E9F6E] hidden xl:inline" />
+            <Sparkles className="w-3 h-3 text-[#10B981] hidden xl:inline" />
           </button>
 
           {/* User Profile / Auth State Pill */}

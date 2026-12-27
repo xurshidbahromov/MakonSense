@@ -68,7 +68,7 @@ export const LandingNavbar: React.FC = () => {
       {/* Subtle top edge fade scrim when scrolled so sections don't peek harshly above the floating island */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 top-0 h-20 transition-opacity duration-300 bg-gradient-to-b from-[#FDFDFD]/80 via-[#FDFDFD]/30 to-transparent dark:from-[#0D0D0F]/85 dark:via-[#0D0D0F]/35 dark:to-transparent ${
+        className={`pointer-events-none absolute inset-x-0 top-0 h-20 transition-opacity duration-300 bg-gradient-to-b from-[#ECEEEB]/90 via-[#ECEEEB]/45 to-transparent dark:from-[#0A0B0C]/90 dark:via-[#0A0B0C]/45 dark:to-transparent ${
           scrolled ? 'opacity-100' : 'opacity-0'
         }`}
       />

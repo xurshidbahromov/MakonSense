@@ -111,7 +111,7 @@ export const LandingFooter: React.FC = () => {
 
       {/* Final CTA Card */}
       <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-20 pb-16">
-        <div className="p-8 sm:p-14 rounded-3xl bg-white/45 dark:bg-[#161616]/45 backdrop-blur-[2px] backdrop-saturate-[180%] border-2 border-white/80 dark:border-white/[0.05] shadow-none dark:shadow-none grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div className="p-8 sm:p-14 rounded-3xl bg-[#F5F6F5]/95 dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08] grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
             <span className="font-mono text-xs tracking-[0.18em] uppercase text-neutral-500 dark:text-neutral-400 font-semibold">
               Bepul boshlang
@@ -130,7 +130,7 @@ export const LandingFooter: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openDemoModal('pro_monthly')}
-                className="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-white/70 dark:bg-white/[0.08] hover:bg-white dark:hover:bg-white/[0.14] border border-black/[0.08] dark:border-white/[0.12] text-[#111111] dark:text-[#FDFDFD] text-sm sm:text-base font-semibold cursor-pointer transition-all duration-200 active:scale-[0.98]"
+                className="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-black/[0.045] dark:bg-white/[0.07] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] border border-black/[0.08] dark:border-white/[0.11] text-[#111111] dark:text-[#FDFDFD] text-sm sm:text-base font-semibold cursor-pointer transition-all duration-200 active:scale-[0.98]"
               >
                 <span>B2B Demo so‘rash</span>
               </button>

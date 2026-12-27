@@ -137,10 +137,10 @@ export const MetricsBreakdown: React.FC = () => {
                   : 'text-[#6B726E] dark:text-[#8E9692] hover:text-[#111312] dark:hover:text-white'
               }`}
             >
-              <span className={isActive ? 'text-[#0E9F6E]' : ''}>{tab.icon}</span>
+              <span className={isActive ? 'text-[#111312] dark:text-[#F4F4F5]' : ''}>{tab.icon}</span>
               <span className="whitespace-nowrap">{tab.label}</span>
               {isActive && (
-                <span className="absolute bottom-0 inset-x-1.5 h-[2px] rounded-full bg-[#0E9F6E]" />
+                <span className="absolute bottom-0 inset-x-1.5 h-[2px] rounded-full bg-[#111312] dark:bg-[#F4F4F5]" />
               )}
             </button>
           );
@@ -155,16 +155,16 @@ export const MetricsBreakdown: React.FC = () => {
             {/* Factor 1: Transit */}
             <div className="py-2.5 first:pt-0 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#111312] dark:text-[#F5F7F6] flex items-center gap-1.5">
-                  <Train className="w-3.5 h-3.5 text-[#0E9F6E]" />
+                <span className="font-semibold text-[#111312] dark:text-[#F4F4F5] flex items-center gap-1.5">
+                  <Train className="w-3.5 h-3.5 text-[#6B726E] dark:text-[#8E9692]" />
                   <span>Tranzit va Piyodalar</span>
                   <span className="text-[10px] font-mono text-[#6B726E]">30%</span>
                 </span>
-                <span className="font-mono tabular-nums font-bold text-[#111312] dark:text-[#F5F7F6]">
+                <span className="font-mono tabular-nums font-bold text-[#111312] dark:text-[#F4F4F5]">
                   {tScore.toFixed(1)}
                 </span>
               </div>
-              <div className="w-full bg-black/[0.06] dark:bg-white/[0.08] h-1 rounded-full overflow-hidden">
+              <div className="w-full bg-black/[0.07] dark:bg-white/[0.08] h-1 rounded-full overflow-hidden">
                 <div
                   className="bg-[#0E9F6E] h-full rounded-full"
                   style={{ width: `${tScore}%`, transition: 'width 480ms cubic-bezier(0.22, 1, 0.36, 1)' }}
@@ -203,18 +203,18 @@ export const MetricsBreakdown: React.FC = () => {
             {/* Factor 2: Anchors */}
             <div className="py-2.5 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#111312] dark:text-[#F5F7F6] flex items-center gap-1.5">
-                  <Magnet className="w-3.5 h-3.5 text-indigo-500" />
+                <span className="font-semibold text-[#111312] dark:text-[#F4F4F5] flex items-center gap-1.5">
+                  <Magnet className="w-3.5 h-3.5 text-[#6B726E] dark:text-[#8E9692]" />
                   <span>Tortish Markazlari</span>
                   <span className="text-[10px] font-mono text-[#6B726E]">25%</span>
                 </span>
-                <span className="font-mono tabular-nums font-bold text-[#111312] dark:text-[#F5F7F6]">
+                <span className="font-mono tabular-nums font-bold text-[#111312] dark:text-[#F4F4F5]">
                   {aScore.toFixed(1)}
                 </span>
               </div>
-              <div className="w-full bg-black/[0.06] dark:bg-white/[0.08] h-1 rounded-full overflow-hidden">
+              <div className="w-full bg-black/[0.07] dark:bg-white/[0.08] h-1 rounded-full overflow-hidden">
                 <div
-                  className="bg-indigo-500 h-full rounded-full"
+                  className="bg-[#111312]/75 dark:bg-white/80 h-full rounded-full"
                   style={{ width: `${aScore}%`, transition: 'width 480ms cubic-bezier(0.22, 1, 0.36, 1)' }}
                 />
               </div>
@@ -279,18 +279,18 @@ export const MetricsBreakdown: React.FC = () => {
             {/* Factor 4: Residential */}
             <div className="py-2.5 last:pb-0 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#111312] dark:text-[#F5F7F6] flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-[#0E9F6E]" />
+                <span className="font-semibold text-[#111312] dark:text-[#F4F4F5] flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-[#6B726E] dark:text-[#8E9692]" />
                   <span>Turar-joy va Aholi</span>
                   <span className="text-[10px] font-mono text-[#6B726E]">23%</span>
                 </span>
-                <span className="font-mono tabular-nums font-bold text-[#111312] dark:text-[#F5F7F6]">
+                <span className="font-mono tabular-nums font-bold text-[#111312] dark:text-[#F4F4F5]">
                   {rScore.toFixed(1)}
                 </span>
               </div>
-              <div className="w-full bg-black/[0.06] dark:bg-white/[0.08] h-1 rounded-full overflow-hidden">
+              <div className="w-full bg-black/[0.07] dark:bg-white/[0.08] h-1 rounded-full overflow-hidden">
                 <div
-                  className="bg-[#111312] dark:bg-[#F5F7F6] h-full rounded-full"
+                  className="bg-[#111312]/55 dark:bg-white/55 h-full rounded-full"
                   style={{ width: `${rScore}%`, transition: 'width 480ms cubic-bezier(0.22, 1, 0.36, 1)' }}
                 />
               </div>

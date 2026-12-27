@@ -91,7 +91,7 @@ export const ProblemSolution: React.FC = () => {
             initial={{ opacity: 0, x: -16 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.55, delay: 0.1 }}
-            className="p-8 sm:p-10 rounded-3xl bg-white/35 dark:bg-[#161616]/35 backdrop-blur-[2px] backdrop-saturate-[150%] border-2 border-white/80 dark:border-white/[0.05] shadow-none dark:shadow-none"
+            className="p-8 sm:p-10 rounded-3xl bg-[#F5F6F5]/95 dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08]"
           >
             <p className="font-mono text-[11px] tracking-[0.16em] uppercase text-neutral-500 dark:text-neutral-400 mb-8 font-semibold">
               Avvalgi usul
@@ -113,7 +113,7 @@ export const ProblemSolution: React.FC = () => {
             initial={{ opacity: 0, x: 16 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.55, delay: 0.18 }}
-            className="p-8 sm:p-10 rounded-3xl bg-white/35 dark:bg-[#161616]/35 backdrop-blur-[2px] backdrop-saturate-[150%] border-2 border-white/80 dark:border-white/[0.05] shadow-none dark:shadow-none"
+            className="p-8 sm:p-10 rounded-3xl bg-[#F5F6F5]/95 dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08]"
           >
             <p className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#0E9F6E] mb-8 font-semibold">
               MakonSense bilan
@@ -137,7 +137,7 @@ export const ProblemSolution: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.55, delay: 0.35 }}
-          className="mt-12 rounded-3xl bg-white/35 dark:bg-[#161616]/35 backdrop-blur-[2px] backdrop-saturate-[150%] border-2 border-white/80 dark:border-white/[0.05] overflow-hidden shadow-none dark:shadow-none"
+          className="mt-12 rounded-3xl bg-[#F5F6F5]/95 dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08] overflow-hidden"
         >
           <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/[0.07] dark:divide-white/10">
             {STATS.map((s, i) => {
@@ -147,7 +147,7 @@ export const ProblemSolution: React.FC = () => {
                   key={i}
                   className="p-8 sm:p-10 flex flex-col items-center text-center justify-center transition-colors duration-200 hover:bg-black/[0.015] dark:hover:bg-white/[0.02]"
                 >
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0E9F6E]/[0.08] text-[#0E9F6E] mb-4">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.045] dark:bg-white/[0.06] text-[#525855] dark:text-[#A1A1AA] mb-4">
                     <Icon size={13} strokeWidth={2.2} />
                     <span className="font-mono text-[10.5px] uppercase tracking-wider font-semibold">
                       {s.tag}

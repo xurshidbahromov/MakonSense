@@ -80,7 +80,7 @@ export const ScoreCard: React.FC = () => {
       <div className="flex items-start justify-between gap-2.5">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-[11px] text-[#6B726E] dark:text-[#8E9692]">
-            <MapPin className="w-3 h-3 text-[#0E9F6E] shrink-0" />
+            <MapPin className="w-3 h-3 text-[#6B726E] dark:text-[#8E9692] shrink-0" />
             <span className="truncate">
               {inspection?.context?.district_name || 'Toshkent sh.'}
             </span>
@@ -170,7 +170,7 @@ export const ScoreCard: React.FC = () => {
           </div>
           <div className="px-2.5">
             <div className="text-[10px] text-[#6B726E] dark:text-[#8E9692] select-none">Oylik tushum</div>
-            <div className="text-[13px] font-mono tabular-nums font-bold text-[#0E9F6E] whitespace-nowrap mt-0.5">
+            <div className="text-[13px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#F4F4F5] whitespace-nowrap mt-0.5">
               ${revMinK}k–${revMaxK}k
             </div>
           </div>
@@ -200,7 +200,7 @@ export const ScoreCard: React.FC = () => {
                     : 'bg-transparent text-[#5C635F] dark:text-[#9CA3AF] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] hover:text-[#111312] dark:hover:text-white'
                 }`}
               >
-                <span className={isSelected ? 'text-[#0E9F6E]' : 'text-[#7A807C]'}>{cat.icon}</span>
+                <span className={isSelected ? 'text-current opacity-85' : 'text-[#7A807C]'}>{cat.icon}</span>
                 <span>{cat.label}</span>
               </button>
             );

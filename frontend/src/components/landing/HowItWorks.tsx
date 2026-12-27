@@ -74,14 +74,14 @@ export const HowItWorks: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: 0.12 + idx * 0.1 }}
-              className="p-8 rounded-3xl bg-white/35 dark:bg-[#161616]/35 backdrop-blur-[2px] backdrop-saturate-[150%] border-2 border-white/80 dark:border-white/[0.05] shadow-none dark:shadow-none flex flex-col justify-between"
+              className="p-8 rounded-3xl bg-[#F5F6F5]/95 dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08] flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-6">
                   <span className="text-4xl lg:text-5xl font-bold text-[#111111]/[0.12] dark:text-white/[0.12] leading-none tracking-tight select-none font-mono">
                     {item.step}
                   </span>
-                  <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#0E9F6E] bg-[#0E9F6E]/[0.1] border border-white/60 dark:border-white/10 px-2 py-0.5 rounded-sm">
+                  <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#525855] dark:text-[#A1A1AA] bg-black/[0.045] dark:bg-white/[0.06] border border-black/[0.06] dark:border-white/[0.08] px-2 py-0.5 rounded-sm">
                     {item.tag}
                   </span>
                 </div>

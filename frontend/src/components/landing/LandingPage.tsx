@@ -30,7 +30,7 @@ export const LandingPage: React.FC = () => {
   });
 
   return (
-    <div className="relative min-h-screen bg-[#FAFAFA] dark:bg-[#0B0C0D] text-[#111312] dark:text-[#F5F7F6] font-sans overflow-x-clip">
+    <div className="relative min-h-screen bg-[#ECEEEB] dark:bg-[#0A0B0C] text-[#111312] dark:text-[#F4F4F5] font-sans overflow-x-clip">
       {/* Subtle Swiss Architectural Background (fixed at z-0) */}
       <AmbientBackground />
 

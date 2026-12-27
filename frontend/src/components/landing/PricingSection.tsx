@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Check,
-  Sparkles,
   ArrowRight,
   FileText,
   Building2,
@@ -44,7 +43,7 @@ export const PricingSection: React.FC = () => {
           </div>
 
           {/* Monthly / Annual Toggle */}
-          <div className="inline-flex items-center gap-1.5 p-1.5 rounded-full bg-white/60 dark:bg-[#161616]/70 border border-black/[0.08] dark:border-white/[0.1] self-start lg:self-auto">
+          <div className="inline-flex items-center gap-1.5 p-1.5 rounded-full bg-[#F5F6F5]/90 dark:bg-[#131517] border border-black/[0.08] dark:border-white/[0.09] self-start lg:self-auto">
             <button
               type="button"
               onClick={() => setAnnualBilling(false)}
@@ -82,11 +81,11 @@ export const PricingSection: React.FC = () => {
         {/* 3-Card Classic High-Conversion Pricing Grid */}
         <div className="mt-14 grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
           {/* TIER 1: Pay-per-Report (Single Audit) */}
-          <div className="p-7 sm:p-8 rounded-3xl bg-white/45 dark:bg-[#161616]/45 backdrop-blur-[2px] backdrop-saturate-[160%] border-2 border-white/80 dark:border-white/[0.06] flex flex-col justify-between">
+          <div className="p-7 sm:p-8 rounded-3xl bg-[#F5F6F5]/95 dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08] flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">
-                  <FileText className="w-3 h-3 text-[#0E9F6E]" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.06] text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">
+                  <FileText className="w-3 h-3 text-neutral-500 dark:text-neutral-400" />
                   Pay-per-Report
                 </span>
                 <span className="text-[11px] font-mono text-neutral-500">Bir martalik</span>
@@ -138,16 +137,16 @@ export const PricingSection: React.FC = () => {
           </div>
 
           {/* TIER 2: Pro B2B SaaS (Recommended) */}
-          <div className="relative p-7 sm:p-8 rounded-3xl bg-[#111111] dark:bg-[#161A18] text-white border-2 border-[#0E9F6E] shadow-2xl shadow-[#0E9F6E]/15 flex flex-col justify-between">
-            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-[#0E9F6E] text-white text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-lg">
-              <Sparkles className="w-3 h-3" />
+          <div className="relative p-7 sm:p-8 rounded-3xl bg-[#111315] dark:bg-[#14171A] text-white border border-black/20 dark:border-white/15 shadow-2xl shadow-black/15 dark:shadow-black/50 flex flex-col justify-between">
+            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-[#111312] dark:bg-[#F4F4F5] text-white dark:text-[#0A0B0C] border border-white/15 dark:border-black/10 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-lg">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E]" />
               <span>Eng Ommabop · Tavsiya</span>
             </div>
 
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0E9F6E]/20 text-[10px] font-mono font-bold uppercase tracking-wider text-[#10B981]">
-                  <Zap className="w-3 h-3" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.08] text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-200">
+                  <Zap className="w-3 h-3 text-[#10B981]" />
                   B2B SaaS
                 </span>
                 <span className="text-[11px] font-mono text-neutral-400">
@@ -210,7 +209,7 @@ export const PricingSection: React.FC = () => {
           </div>
 
           {/* TIER 3: Enterprise & B2G */}
-          <div className="p-7 sm:p-8 rounded-3xl bg-white/45 dark:bg-[#161616]/45 backdrop-blur-[2px] backdrop-saturate-[160%] border-2 border-white/80 dark:border-white/[0.06] flex flex-col justify-between">
+          <div className="p-7 sm:p-8 rounded-3xl bg-[#F5F6F5]/95 dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08] flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/10 text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
@@ -266,9 +265,9 @@ export const PricingSection: React.FC = () => {
         </div>
 
         {/* Risk-Reversal & Trust Strip */}
-        <div className="mt-10 p-5 sm:p-6 rounded-2xl bg-white/40 dark:bg-[#161616]/40 border border-black/[0.06] dark:border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-10 p-5 sm:p-6 rounded-2xl bg-[#F5F6F5]/90 dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#0E9F6E]/12 border border-[#0E9F6E]/25 flex items-center justify-center text-[#0E9F6E] shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-black/[0.05] dark:bg-white/[0.06] border border-black/[0.07] dark:border-white/[0.08] flex items-center justify-center text-[#111312] dark:text-[#F4F4F5] shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
