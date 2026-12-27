@@ -11,7 +11,6 @@ import {
   Pill,
   ArrowRight,
   MapPin,
-  Sparkles,
   Building,
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
@@ -35,7 +34,7 @@ const NAV_TABS: TabItem[] = [
 ];
 
 export const LandingNavbar: React.FC = () => {
-  const { setCurrentView, basemapMode, setBasemapMode } = useAnalyticsStore();
+  const { setCurrentView, setSelectedCoords, setWorkspaceMode, basemapMode, setBasemapMode } = useAnalyticsStore();
   const { setAuthMode } = useAuthStore();
   const [scrolled, setScrolled] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('home');
@@ -239,248 +238,144 @@ export const LandingNavbar: React.FC = () => {
           })}
 
           {/* ========================================================= */}
-          {/* UNIFIED FULL-WIDTH LIQUID DROPDOWN (Island 2 Extension)    */}
-          {/* Matches navbar width, drips downward as one continuous body */}
+          {/* CLEAN CONCENTRIC SOLID DROPDOWN PANELS (Yechimlar / Hududlar) */}
           {/* ========================================================= */}
           <AnimatePresence mode="wait">
             {solutionsOpen && (
               <motion.div
                 key="solutions-dropdown"
-                initial={{ opacity: 0, y: -16, scaleY: 0.65, scaleX: 0.98 }}
-                animate={{ opacity: 1, y: 0, scaleY: 1, scaleX: 1 }}
-                exit={{ opacity: 0, y: -12, scaleY: 0.7, scaleX: 0.98, transition: { duration: 0.14 } }}
-                transition={{ type: 'spring', stiffness: 360, damping: 25, mass: 0.75 }}
+                initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.12 } }}
+                transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
                 onMouseEnter={() => setSolutionsOpen(true)}
                 onMouseLeave={() => setSolutionsOpen(false)}
-                style={{
-                  transformOrigin: 'top center',
-                  backdropFilter: 'blur(40px) saturate(200%)',
-                  WebkitBackdropFilter: 'blur(40px) saturate(200%)',
-                }}
-                className="apple-glass-dropdown absolute top-full left-0 right-0 mt-2 w-full rounded-[26px] p-3.5 space-y-2 z-50 shadow-none dark:shadow-none before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3"
+                style={{ transformOrigin: 'top center' }}
+                className="absolute top-full left-0 right-0 mt-2.5 w-full rounded-[22px] p-2.5 space-y-2 z-50 bg-[#F6F7F6] dark:bg-[#111315] border border-black/[0.09] dark:border-white/[0.1] shadow-[0_24px_60px_-16px_rgba(0,0,0,0.2)] dark:shadow-[0_28px_70px_-12px_rgba(0,0,0,0.85)] before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3"
               >
-                <div className="px-2 pt-0.5 pb-1.5 flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-neutral-400 dark:text-neutral-400 font-semibold border-b border-black/[0.04] dark:border-white/[0.06]">
-                  <span>Sohaviy Geomarketing Tahlili</span>
-                  <span className="text-[#0E9F6E] font-bold">Sun’iy Intellekt</span>
+                <div className="px-2.5 pt-1 pb-2 flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.12em] text-[#6B726E] dark:text-[#8E9399] font-semibold border-b border-black/[0.06] dark:border-white/[0.07]">
+                  <span>Sohaviy tahlil</span>
+                  <span>4 yo‘nalish</span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-1.5">
-                  <a
-                    href="#solutions"
-                    onClick={() => setSolutionsOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-[14px] hover:bg-black/[0.035] dark:hover:bg-white/[0.06] transition-all duration-200 ease-out group cursor-pointer"
-                  >
-                    <div className="w-7 h-7 flex items-center justify-center flex-shrink-0">
-                      <Coffee className="w-5 h-5 text-[#111111] dark:text-[#FDFDFD] transition-transform duration-200 ease-out group-hover:scale-105" />
-                    </div>
-                    <div className="flex-1 min-w-0 pr-1">
-                      <div className="text-[13px] font-bold text-[#111111] dark:text-[#FDFDFD] tracking-tight group-hover:translate-x-0.5 transition-transform duration-200 ease-out">
-                        HoReCa & Restoranlar
-                      </div>
-                      <div className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-snug mt-0.5">
-                        Piyoda tranzit va raqobat tahlili
-                      </div>
-                    </div>
-                  </a>
-
-                  <a
-                    href="#solutions"
-                    onClick={() => setSolutionsOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-[14px] hover:bg-black/[0.035] dark:hover:bg-white/[0.06] transition-all duration-200 ease-out group cursor-pointer"
-                  >
-                    <div className="w-7 h-7 flex items-center justify-center flex-shrink-0">
-                      <ShoppingBag className="w-5 h-5 text-[#111111] dark:text-[#FDFDFD] transition-transform duration-200 ease-out group-hover:scale-105" />
-                    </div>
-                    <div className="flex-1 min-w-0 pr-1">
-                      <div className="text-[13px] font-bold text-[#111111] dark:text-[#FDFDFD] tracking-tight group-hover:translate-x-0.5 transition-transform duration-200 ease-out">
-                        Supermarket & Retail
-                      </div>
-                      <div className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-snug mt-0.5">
-                        Aholi zichligi va xarid quvvati
-                      </div>
-                    </div>
-                  </a>
-
-                  <a
-                    href="#solutions"
-                    onClick={() => setSolutionsOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-[14px] hover:bg-black/[0.035] dark:hover:bg-white/[0.06] transition-all duration-200 ease-out group cursor-pointer"
-                  >
-                    <div className="w-7 h-7 flex items-center justify-center flex-shrink-0">
-                      <Pill className="w-5 h-5 text-[#111111] dark:text-[#FDFDFD] transition-transform duration-200 ease-out group-hover:scale-105" />
-                    </div>
-                    <div className="flex-1 min-w-0 pr-1">
-                      <div className="text-[13px] font-bold text-[#111111] dark:text-[#FDFDFD] tracking-tight group-hover:translate-x-0.5 transition-transform duration-200 ease-out">
-                        Dorixona & Tibbiyot
-                      </div>
-                      <div className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-snug mt-0.5">
-                        Monopol radius va bemorlar oqimi
-                      </div>
-                    </div>
-                  </a>
-
-                  <a
-                    href="#solutions"
-                    onClick={() => setSolutionsOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-[14px] hover:bg-black/[0.035] dark:hover:bg-white/[0.06] transition-all duration-200 ease-out group cursor-pointer"
-                  >
-                    <div className="w-7 h-7 flex items-center justify-center flex-shrink-0">
-                      <Building className="w-5 h-5 text-[#111111] dark:text-[#FDFDFD] transition-transform duration-200 ease-out group-hover:scale-105" />
-                    </div>
-                    <div className="flex-1 min-w-0 pr-1">
-                      <div className="text-[13px] font-bold text-[#111111] dark:text-[#FDFDFD] tracking-tight group-hover:translate-x-0.5 transition-transform duration-200 ease-out">
-                        Tijoriy Ko‘chmas Mulk
-                      </div>
-                      <div className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-snug mt-0.5">
-                        ROI prognozi va ijara stavkalari
-                      </div>
-                    </div>
-                  </a>
+                <div className="grid grid-cols-2 gap-1">
+                  {[
+                    {
+                      icon: Coffee,
+                      title: 'HoReCa & Restoranlar',
+                      desc: 'Piyoda tranzit va raqobat tahlili',
+                    },
+                    {
+                      icon: ShoppingBag,
+                      title: 'Supermarket & Retail',
+                      desc: 'Aholi zichligi va xarid quvvati',
+                    },
+                    {
+                      icon: Pill,
+                      title: 'Dorixona & Tibbiyot',
+                      desc: 'Monopol radius va bemorlar oqimi',
+                    },
+                    {
+                      icon: Building,
+                      title: 'Tijoriy Ko‘chmas Mulk',
+                      desc: 'ROI prognozi va ijara stavkalari',
+                    },
+                  ].map((item) => {
+                    const ItemIcon = item.icon;
+                    return (
+                      <a
+                        key={item.title}
+                        href="#solutions"
+                        onClick={() => setSolutionsOpen(false)}
+                        className="flex items-center gap-3 p-2.5 rounded-[12px] hover:bg-black/[0.045] dark:hover:bg-white/[0.05] transition-colors duration-150 group cursor-pointer"
+                      >
+                        <div className="w-9 h-9 rounded-[9px] bg-black/[0.045] dark:bg-white/[0.06] border border-black/[0.05] dark:border-white/[0.07] flex items-center justify-center shrink-0 text-[#111312] dark:text-[#F4F4F5]">
+                          <ItemIcon className="w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-[13px] font-semibold text-[#111312] dark:text-[#FAFAFA] tracking-tight truncate">
+                            {item.title}
+                          </div>
+                          <div className="text-[11px] text-[#5C635F] dark:text-[#8E9399] leading-snug mt-0.5 truncate">
+                            {item.desc}
+                          </div>
+                        </div>
+                      </a>
+                    );
+                  })}
                 </div>
 
-                {/* Interactive Bottom CTA Footer */}
-                <div
+                {/* Solid Concentric Bottom CTA */}
+                <button
+                  type="button"
                   onClick={() => {
                     setSolutionsOpen(false);
+                    setWorkspaceMode('map');
                     setCurrentView('app');
                   }}
-                  className="mt-1 px-3.5 py-2 rounded-[14px] bg-white/40 hover:bg-white/70 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] backdrop-blur-md border border-white/60 dark:border-white/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.8)] dark:shadow-none flex items-center justify-between group cursor-pointer transition-all duration-200"
+                  className="w-full h-10 px-3.5 rounded-[12px] bg-[#111312] dark:bg-[#F4F4F5] hover:opacity-92 text-white dark:text-[#0A0B0C] flex items-center justify-between text-xs font-semibold transition-opacity duration-150 cursor-pointer group"
                 >
-                  <div className="flex items-center gap-2 group-hover:translate-x-0.5 transition-transform duration-200 ease-out">
-                    <Sparkles className="w-3.5 h-3.5 text-[#0E9F6E]" />
-                    <span className="text-xs font-semibold text-[#111111] dark:text-[#FDFDFD]">
-                      O‘z biznesingiz bo‘yicha bepul geomarketing tahlilini sinab ko‘ring
-                    </span>
-                  </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#111111]/70 dark:text-neutral-300 group-hover:text-[#111111] dark:group-hover:text-white group-hover:translate-x-0.5 transition-all duration-200 ease-out" />
-                </div>
+                  <span>O‘z biznesingiz bo‘yicha bepul tahlilni sinab ko‘ring</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5 shrink-0" />
+                </button>
               </motion.div>
             )}
 
             {regionsOpen && (
               <motion.div
                 key="regions-dropdown"
-                initial={{ opacity: 0, y: -16, scaleY: 0.65, scaleX: 0.98 }}
-                animate={{ opacity: 1, y: 0, scaleY: 1, scaleX: 1 }}
-                exit={{ opacity: 0, y: -12, scaleY: 0.7, scaleX: 0.98, transition: { duration: 0.14 } }}
-                transition={{ type: 'spring', stiffness: 360, damping: 25, mass: 0.75 }}
+                initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.12 } }}
+                transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
                 onMouseEnter={() => setRegionsOpen(true)}
                 onMouseLeave={() => setRegionsOpen(false)}
-                style={{
-                  transformOrigin: 'top center',
-                  backdropFilter: 'blur(40px) saturate(200%)',
-                  WebkitBackdropFilter: 'blur(40px) saturate(200%)',
-                }}
-                className="apple-glass-dropdown absolute top-full left-0 right-0 mt-2 w-full rounded-[26px] p-3.5 space-y-2 z-50 shadow-none dark:shadow-none before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3"
+                style={{ transformOrigin: 'top center' }}
+                className="absolute top-full left-0 right-0 mt-2.5 w-full rounded-[22px] p-2.5 space-y-2 z-50 bg-[#F6F7F6] dark:bg-[#111315] border border-black/[0.09] dark:border-white/[0.1] shadow-[0_24px_60px_-16px_rgba(0,0,0,0.2)] dark:shadow-[0_28px_70px_-12px_rgba(0,0,0,0.85)] before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3"
               >
-                <div className="px-2 pt-0.5 pb-1.5 flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-neutral-400 dark:text-neutral-400 font-semibold border-b border-black/[0.04] dark:border-white/[0.06]">
-                  <span>Butun O‘zbekiston Qamrovi</span>
-                  <span className="text-[#111111] dark:text-[#FDFDFD] font-bold">14 Ta Hudud</span>
+                <div className="px-2.5 pt-1 pb-2 flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.12em] text-[#6B726E] dark:text-[#8E9399] font-semibold border-b border-black/[0.06] dark:border-white/[0.07]">
+                  <span>O‘zbekiston qamrovi</span>
+                  <span className="text-[#111312] dark:text-[#FAFAFA]">14 ta hudud</span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-1.5">
-                  <div
-                    onClick={() => {
-                      setRegionsOpen(false);
-                      setCurrentView('app');
-                    }}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-[14px] hover:bg-black/[0.035] dark:hover:bg-white/[0.06] transition-all duration-200 cursor-pointer group"
-                  >
-                    <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                      <MapPin className="w-3.5 h-3.5 text-[#111111]/70 dark:text-neutral-300 transition-transform duration-200 ease-out group-hover:scale-110 group-hover:text-[#0E9F6E] dark:group-hover:text-[#0E9F6E]" />
-                    </div>
-                    <div className="flex-1 min-w-0 group-hover:translate-x-0.5 transition-transform duration-200 ease-out">
-                      <div className="text-xs font-bold text-[#111111] dark:text-[#FDFDFD]">Toshkent shahri</div>
-                      <div className="text-[10px] text-neutral-400 dark:text-neutral-400">Markaziy hab • 52k+ bino</div>
-                    </div>
-                  </div>
-
-                  <div
-                    onClick={() => {
-                      setRegionsOpen(false);
-                      setCurrentView('app');
-                    }}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-[14px] hover:bg-black/[0.035] dark:hover:bg-white/[0.06] transition-all duration-200 cursor-pointer group"
-                  >
-                    <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                      <MapPin className="w-3.5 h-3.5 text-[#111111]/70 dark:text-neutral-300 transition-transform duration-200 ease-out group-hover:scale-110 group-hover:text-[#0E9F6E] dark:group-hover:text-[#0E9F6E]" />
-                    </div>
-                    <div className="flex-1 min-w-0 group-hover:translate-x-0.5 transition-transform duration-200 ease-out">
-                      <div className="text-xs font-bold text-[#111111] dark:text-[#FDFDFD]">Samarqand</div>
-                      <div className="text-[10px] text-neutral-400 dark:text-neutral-400">Sayyohlik & Retail • 38k+</div>
-                    </div>
-                  </div>
-
-                  <div
-                    onClick={() => {
-                      setRegionsOpen(false);
-                      setCurrentView('app');
-                    }}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-[14px] hover:bg-black/[0.035] dark:hover:bg-white/[0.06] transition-all duration-200 cursor-pointer group"
-                  >
-                    <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                      <MapPin className="w-3.5 h-3.5 text-[#111111]/70 dark:text-neutral-300 transition-transform duration-200 ease-out group-hover:scale-110 group-hover:text-[#0E9F6E] dark:group-hover:text-[#0E9F6E]" />
-                    </div>
-                    <div className="flex-1 min-w-0 group-hover:translate-x-0.5 transition-transform duration-200 ease-out">
-                      <div className="text-xs font-bold text-[#111111] dark:text-[#FDFDFD]">Farg‘ona vodiysi</div>
-                      <div className="text-[10px] text-neutral-400 dark:text-neutral-400">Aholi zichligi • 72k+</div>
-                    </div>
-                  </div>
-
-                  <div
-                    onClick={() => {
-                      setRegionsOpen(false);
-                      setCurrentView('app');
-                    }}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-[14px] hover:bg-black/[0.035] dark:hover:bg-white/[0.06] transition-all duration-200 cursor-pointer group"
-                  >
-                    <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                      <MapPin className="w-3.5 h-3.5 text-[#111111]/70 dark:text-neutral-300 transition-transform duration-200 ease-out group-hover:scale-110 group-hover:text-[#0E9F6E] dark:group-hover:text-[#0E9F6E]" />
-                    </div>
-                    <div className="flex-1 min-w-0 group-hover:translate-x-0.5 transition-transform duration-200 ease-out">
-                      <div className="text-xs font-bold text-[#111111] dark:text-[#FDFDFD]">Buxoro & Navoiy</div>
-                      <div className="text-[10px] text-neutral-400 dark:text-neutral-400">Sanoat & Biznes • 31k+</div>
-                    </div>
-                  </div>
-
-                  <div
-                    onClick={() => {
-                      setRegionsOpen(false);
-                      setCurrentView('app');
-                    }}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-[14px] hover:bg-black/[0.035] dark:hover:bg-white/[0.06] transition-all duration-200 cursor-pointer group"
-                  >
-                    <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                      <MapPin className="w-3.5 h-3.5 text-[#111111]/70 dark:text-neutral-300 transition-transform duration-200 ease-out group-hover:scale-110 group-hover:text-[#0E9F6E] dark:group-hover:text-[#0E9F6E]" />
-                    </div>
-                    <div className="flex-1 min-w-0 group-hover:translate-x-0.5 transition-transform duration-200 ease-out">
-                      <div className="text-xs font-bold text-[#111111] dark:text-[#FDFDFD]">Qashqadaryo & Surxondaryo</div>
-                      <div className="text-[10px] text-neutral-400 dark:text-neutral-400">Janubiy tranzit • 44k+</div>
-                    </div>
-                  </div>
-
-                  <div
-                    onClick={() => {
-                      setRegionsOpen(false);
-                      setCurrentView('app');
-                    }}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-[14px] hover:bg-black/[0.035] dark:hover:bg-white/[0.06] transition-all duration-200 cursor-pointer group"
-                  >
-                    <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                      <MapPin className="w-3.5 h-3.5 text-[#111111]/70 dark:text-neutral-300 transition-transform duration-200 ease-out group-hover:scale-110 group-hover:text-[#0E9F6E] dark:group-hover:text-[#0E9F6E]" />
-                    </div>
-                    <div className="flex-1 min-w-0 group-hover:translate-x-0.5 transition-transform duration-200 ease-out">
-                      <div className="text-xs font-bold text-[#111111] dark:text-[#FDFDFD]">Qoraqalpog‘iston & Xorazm</div>
-                      <div className="text-[10px] text-neutral-400 dark:text-neutral-400">G‘arbiy zonalar • 29k+</div>
-                    </div>
-                  </div>
+                <div className="grid grid-cols-2 gap-1">
+                  {[
+                    { name: 'Toshkent shahri', sub: 'Markaziy hab · 52k+ bino', coords: { latitude: 41.2975, longitude: 69.2765 } },
+                    { name: 'Samarqand', sub: 'Sayyohlik & Retail · 38k+', coords: { latitude: 39.6542, longitude: 66.9597 } },
+                    { name: 'Farg‘ona vodiysi', sub: 'Aholi zichligi · 72k+', coords: { latitude: 40.3842, longitude: 71.7843 } },
+                    { name: 'Buxoro & Navoiy', sub: 'Sanoat & Biznes · 31k+', coords: { latitude: 39.7747, longitude: 64.4286 } },
+                    { name: 'Qashqadaryo & Surxondaryo', sub: 'Janubiy tranzit · 44k+', coords: { latitude: 38.861, longitude: 65.7847 } },
+                    { name: 'Qoraqalpog‘iston & Xorazm', sub: 'G‘arbiy zonalar · 29k+', coords: { latitude: 41.55, longitude: 60.6333 } },
+                  ].map((reg) => (
+                    <button
+                      key={reg.name}
+                      type="button"
+                      onClick={() => {
+                        setRegionsOpen(false);
+                        setSelectedCoords(reg.coords);
+                        setWorkspaceMode('map');
+                        setCurrentView('app');
+                      }}
+                      className="flex items-center gap-2.5 p-2 rounded-[12px] hover:bg-black/[0.045] dark:hover:bg-white/[0.05] transition-colors duration-150 text-left cursor-pointer group"
+                    >
+                      <div className="w-8 h-8 rounded-[8px] bg-black/[0.045] dark:bg-white/[0.06] border border-black/[0.05] dark:border-white/[0.07] flex items-center justify-center shrink-0 text-[#5C635F] dark:text-[#A1A1AA] group-hover:text-[#111312] dark:group-hover:text-white transition-colors">
+                        <MapPin className="w-3.5 h-3.5" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-xs font-semibold text-[#111312] dark:text-[#FAFAFA] truncate">
+                          {reg.name}
+                        </div>
+                        <div className="text-[10.5px] text-[#5C635F] dark:text-[#8E9399] truncate">
+                          {reg.sub}
+                        </div>
+                      </div>
+                    </button>
+                  ))}
                 </div>
 
-                <div className="pt-1.5 border-t border-black/[0.04] dark:border-white/[0.06] text-[11px] text-neutral-500 dark:text-neutral-400 px-2 flex items-center justify-between">
-                  <span className="font-medium text-neutral-500 dark:text-neutral-400">
-                    208 ta tuman fazoviy monitoringda
-                  </span>
-                  <span className="font-mono text-[10px] text-[#111111] dark:text-[#FDFDFD] font-bold bg-white/60 dark:bg-white/[0.08] backdrop-blur-sm border border-white/70 dark:border-white/[0.1] px-2 py-0.5 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-none">
+                <div className="pt-2 pb-0.5 px-2.5 border-t border-black/[0.06] dark:border-white/[0.07] text-[11px] text-[#6B726E] dark:text-[#8E9399] flex items-center justify-between">
+                  <span>208 ta tuman monitoringda</span>
+                  <span className="font-mono text-[10.5px] font-semibold text-[#111312] dark:text-[#FAFAFA]">
                     524,476 ta bino
                   </span>
                 </div>
