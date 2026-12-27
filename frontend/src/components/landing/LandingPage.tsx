@@ -49,7 +49,7 @@ export const LandingPage: React.FC = () => {
 
         <LandingNavbar />
 
-        <main>
+        <main className="relative z-0">
           <LandingHero />
           <ScrollExperience />
           <ProblemSolution />

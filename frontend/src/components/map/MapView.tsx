@@ -85,6 +85,7 @@ export const MapView: React.FC = () => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const deckOverlayRef = useRef<MapboxOverlay | null>(null);
+  const selectedMarkerRef = useRef<maplibregl.Marker | null>(null);
 
   const {
     selectedCoords,
@@ -206,10 +207,61 @@ export const MapView: React.FC = () => {
     mapRef.current = map;
 
     return () => {
+      selectedMarkerRef.current?.remove();
+      selectedMarkerRef.current = null;
       map.remove();
       mapRef.current = null;
     };
   }, []);
+
+  // Crisp precision Location Pin marker on the live satellite map when user selects a spot
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (!hasSelectedPoint) {
+      selectedMarkerRef.current?.remove();
+      selectedMarkerRef.current = null;
+      return;
+    }
+
+    if (!selectedMarkerRef.current) {
+      const el = document.createElement('div');
+      el.className = 'pointer-events-none relative';
+      el.style.width = '0px';
+      el.style.height = '0px';
+      el.innerHTML = `
+        <div style="position:relative;width:0;height:0;">
+          <!-- 3 Staggered Solid Physical Wave Ripples + Breathing Core (Exact Center Anchor) -->
+          <div style="position:absolute;left:-64px;top:-64px;width:128px;height:128px;pointer-events:none;">
+            <span class="spatial-wave-solid"></span>
+            <span class="spatial-wave-solid spatial-wave-solid--delay-1"></span>
+            <span class="spatial-wave-solid spatial-wave-solid--delay-2"></span>
+            <span class="spatial-wave-core" style="width:30px;height:30px;"></span>
+          </div>
+
+          <!-- Ground Anchor Shadow -->
+          <span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:14px;height:5px;border-radius:9999px;background:rgba(0,0,0,0.7);filter:blur(2px);"></span>
+
+          <!-- Precision Sculpted Location Pin Anchored by Tip at (0,0) -->
+          <div style="position:absolute;left:0;bottom:0;transform:translateX(-50%);">
+            <div class="spatial-pin-enter">
+              <svg width="30" height="38" viewBox="0 0 30 38" fill="none" style="filter:drop-shadow(0 8px 14px rgba(0,0,0,0.68));display:block;">
+                <path d="M15 1.2C7.38 1.2 1.2 7.38 1.2 15C1.2 24.4 12.45 34.45 14.36 36.1C14.73 36.42 15.27 36.42 15.64 36.1C17.55 34.45 28.8 24.4 28.8 15C28.8 7.38 22.62 1.2 15 1.2Z" fill="#F5F6F5" stroke="rgba(10,11,12,0.35)" stroke-width="1.4"/>
+                <circle cx="15" cy="14.6" r="5" fill="#0E9F6E"/>
+                <circle cx="15" cy="14.6" r="2" fill="#F5F6F5"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      `;
+      selectedMarkerRef.current = new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat([selectedCoords.longitude, selectedCoords.latitude])
+        .addTo(map);
+    } else {
+      selectedMarkerRef.current.setLngLat([selectedCoords.longitude, selectedCoords.latitude]);
+    }
+  }, [hasSelectedPoint, selectedCoords.latitude, selectedCoords.longitude]);
 
   useEffect(() => {
     if (!mapRef.current) return;
@@ -537,30 +589,13 @@ export const MapView: React.FC = () => {
           data: [{ position: [selectedCoords.longitude, selectedCoords.latitude] }],
           getPosition: (d: any) => d.position,
           radiusUnits: 'pixels',
-          getRadius: 16,
-          radiusMinPixels: 12,
-          radiusMaxPixels: 22,
-          getFillColor: [14, 159, 110, 50],
+          getRadius: 14,
+          radiusMinPixels: 10,
+          radiusMaxPixels: 18,
+          getFillColor: [14, 159, 110, 38],
           stroked: true,
-          getLineColor: [14, 159, 110, 220],
-          getLineWidth: 1.75,
-          lineWidthUnits: 'pixels',
-        })
-      );
-
-      layers.push(
-        new ScatterplotLayer({
-          id: 'selected-point-core',
-          data: [{ position: [selectedCoords.longitude, selectedCoords.latitude] }],
-          getPosition: (d: any) => d.position,
-          radiusUnits: 'pixels',
-          getRadius: 6.5,
-          radiusMinPixels: 5,
-          radiusMaxPixels: 9,
-          getFillColor: [17, 17, 17, 255],
-          stroked: true,
-          getLineColor: [14, 159, 110, 255],
-          getLineWidth: 2.5,
+          getLineColor: [255, 255, 255, 180],
+          getLineWidth: 1.25,
           lineWidthUnits: 'pixels',
         })
       );

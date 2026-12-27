@@ -177,7 +177,6 @@ export const InteractiveProductShowcase: React.FC = () => {
   const { setSelectedCoords, setCurrentView } = useAnalyticsStore();
 
   const active = SHOWCASE_HUBS.find((h) => h.id === activeId) || SHOWCASE_HUBS[0];
-  const activePin = PIN_POSITIONS[active.id] || { x: 50, y: 50 };
 
   const handleOpenHub = () => {
     setSelectedCoords({ latitude: active.lat, longitude: active.lon });
@@ -240,78 +239,103 @@ export const InteractiveProductShowcase: React.FC = () => {
               }}
             />
 
-            {/* Crisp Architectural H3 Hex Catchment & Reticle Overlay */}
-            <svg
-              viewBox="0 0 800 500"
-              preserveAspectRatio="none"
-              className="absolute inset-0 w-full h-full pointer-events-none select-none"
-              aria-hidden="true"
-            >
-              {/* Outer 500m Catchment Ring */}
-              <circle
-                cx={(activePin.x / 100) * 800}
-                cy={(activePin.y / 100) * 500}
-                r="82"
-                fill="none"
-                stroke="#FFFFFF"
-                strokeOpacity="0.42"
-                strokeWidth="1"
-                strokeDasharray="4 4"
-                style={{ transition: 'cx 420ms cubic-bezier(0.22,1,0.36,1), cy 420ms cubic-bezier(0.22,1,0.36,1)' }}
-              />
-
-              {/* Subtle Architectural H3 Hex Cluster around Active Hub */}
-              {[-1, 0, 1].map((q) =>
-                [-1, 0, 1].map((r) => {
-                  if (Math.abs(q + r) > 1) return null;
-                  const cx = (activePin.x / 100) * 800 + (q + r / 2) * 44;
-                  const cy = (activePin.y / 100) * 500 + r * 38;
-                  const pts = Array.from({ length: 6 }, (_, i) => {
-                    const ang = ((60 * i + 30) * Math.PI) / 180;
-                    return `${(cx + 22 * Math.cos(ang)).toFixed(1)},${(cy + 22 * Math.sin(ang)).toFixed(1)}`;
-                  }).join(' ');
-                  const isCenter = q === 0 && r === 0;
-                  return (
-                    <polygon
-                      key={`${q}-${r}`}
-                      points={pts}
-                      fill={isCenter ? '#10B981' : '#FFFFFF'}
-                      fillOpacity={isCenter ? 0.2 : 0.05}
-                      stroke={isCenter ? '#34D399' : '#FFFFFF'}
-                      strokeOpacity={isCenter ? 0.85 : 0.28}
-                      strokeWidth={isCenter ? 1.4 : 0.75}
-                      style={{ transition: 'all 380ms cubic-bezier(0.22,1,0.36,1)' }}
-                    />
-                  );
-                })
-              )}
-            </svg>
-
-            {/* Interactive Clickable Hotspot Pins (Monochrome + Single Surgical Dot) */}
+            {/* Interactive Architectural Spatial Markers (Unified Floating Callout + Precision Ground Scope) */}
             {SHOWCASE_HUBS.map((hub) => {
               const isSelected = hub.id === active.id;
               const pos = PIN_POSITIONS[hub.id] || { x: hub.x, y: hub.y };
+
+              if (isSelected) {
+                return (
+                  <button
+                    key={hub.id}
+                    type="button"
+                    onClick={() => setActiveId(hub.id)}
+                    style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
+                    aria-label={`${hub.name} — ${hub.score.toFixed(1)} ball`}
+                    className="absolute -translate-x-1/2 -translate-y-1/2 z-20 group cursor-pointer focus:outline-none active:scale-[0.97] transition-transform duration-150 ease-out"
+                  >
+                    {/* Solid Physical Radiating Wave Discs + Ground Origin Core */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[144px] h-[144px]"
+                    >
+                      <span className="spatial-wave-solid" />
+                      <span className="spatial-wave-solid spatial-wave-solid--delay-1" />
+                      <span className="spatial-wave-solid spatial-wave-solid--delay-2" />
+                      <span className="spatial-wave-core w-8 h-8" />
+                    </span>
+
+                    {/* Exact Ground Contact Shadow + Precision Sculpted Location Pin Anchored at (x, y) */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-1.5 rounded-full bg-black/75 blur-[1.5px]"
+                    />
+
+                    {/* Unified Floating Callout + Precision Ground Location Pin */}
+                    <span className="pointer-events-none absolute left-1/2 bottom-1/2 -translate-x-1/2 flex flex-col items-center">
+                      <span key={active.id} className="spatial-pin-enter flex flex-col items-center">
+                      {/* Concentric Callout Card: outer 13px = inner 8px + 5px padding */}
+                      <span className="pointer-events-auto flex items-center gap-2.5 p-[5px] pr-3 rounded-[13px] bg-[#121417]/95 dark:bg-[#F5F6F5] text-white dark:text-[#0A0B0C] backdrop-blur-xl shadow-[0_2px_6px_rgba(0,0,0,0.45),0_16px_36px_-6px_rgba(0,0,0,0.75),0_0_0_1px_rgba(255,255,255,0.16)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.35),0_16px_36px_-6px_rgba(0,0,0,0.65),0_0_0_1px_rgba(0,0,0,0.08)] transition-transform duration-200 ease-out group-hover:-translate-y-0.5">
+                        {/* Concentric Inner Tabular Score Tile */}
+                        <span className="h-7 px-2 rounded-[8px] bg-[#0E9F6E] text-white font-mono tabular-nums text-[11.5px] font-bold flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
+                          {hub.score.toFixed(1)}
+                        </span>
+
+                        {/* Optical 2-Line Spatial Label */}
+                        <span className="flex flex-col text-left leading-none">
+                          <span className="text-[11.5px] font-semibold tracking-[-0.015em] whitespace-nowrap">
+                            {hub.shortLabel}
+                          </span>
+                          <span className="mt-1 text-[9.5px] text-white/60 dark:text-[#525855] font-mono whitespace-nowrap">
+                            {hub.nearestMetro}
+                          </span>
+                        </span>
+                      </span>
+
+                      {/* Subtle 6px Hairline Bridge to Ground Pin */}
+                      <span className="w-px h-2 bg-gradient-to-b from-white/75 to-white/25 dark:from-[#F5F6F5] dark:to-white/30" />
+
+                      {/* Sleek Miniature Precision Location Pin (Tip Lands Dead-Center on Ground Coordinate) */}
+                      <svg
+                        width="22"
+                        height="27"
+                        viewBox="0 0 22 27"
+                        fill="none"
+                        className="drop-shadow-[0_6px_12px_rgba(0,0,0,0.7)]"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M11 1C5.477 1 1 5.477 1 11C1 17.6 9.15 24.45 10.52 25.56C10.8 25.79 11.2 25.79 11.48 25.56C12.85 24.45 21 17.6 21 11C21 5.477 16.523 1 11 1Z"
+                          className="fill-[#121417] dark:fill-[#F5F6F5] stroke-white/40 dark:stroke-black/20"
+                          strokeWidth="1.2"
+                        />
+                        <circle cx="11" cy="10.8" r="3.4" fill="#0E9F6E" />
+                      </svg>
+                      </span>
+                    </span>
+                  </button>
+                );
+              }
+
               return (
                 <button
                   key={hub.id}
                   type="button"
                   onClick={() => setActiveId(hub.id)}
                   style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold transition-all duration-200 cursor-pointer ${
-                    isSelected
-                      ? 'z-20 bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-[0_10px_28px_rgba(0,0,0,0.45)] scale-105 ring-2 ring-white/40 dark:ring-black/30'
-                      : 'z-10 bg-[#121416]/78 text-white/95 border border-white/20 backdrop-blur-md hover:bg-[#121416]/95 hover:border-white/40 hover:scale-105 shadow-md'
-                  }`}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 z-10 inline-flex items-center gap-1 group cursor-pointer focus:outline-none active:scale-[0.96] transition-transform duration-150 ease-out"
                 >
-                  <span className="whitespace-nowrap">{hub.shortLabel}</span>
-                  <span
-                    className={`font-mono tabular-nums text-[10px] font-bold ${
-                      isSelected
-                        ? 'text-white/75 dark:text-[#0A0B0C]/70'
-                        : 'text-white/65'
-                    }`}
-                  >
-                    {hub.score.toFixed(1)}
+                  {/* Crisp Miniature Location Pin */}
+                  <MapPin
+                    className="w-3.5 h-3.5 text-white/85 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] group-hover:text-[#34D399] group-hover:-translate-y-0.5 transition-[transform,color] duration-150 ease-out shrink-0"
+                    strokeWidth={2}
+                  />
+                  {/* Whisper-Clean Floating Micro-Label */}
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[7px] bg-[#0F1113]/78 text-white/90 backdrop-blur-md shadow-[0_4px_14px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.12)] group-hover:bg-[#121417] group-hover:text-white transition-[background-color,color] duration-150 ease-out text-[10.5px] font-medium whitespace-nowrap">
+                    <span>{hub.shortLabel}</span>
+                    <span className="font-mono tabular-nums text-[9.5px] text-white/55">
+                      {hub.score.toFixed(1)}
+                    </span>
                   </span>
                 </button>
               );
