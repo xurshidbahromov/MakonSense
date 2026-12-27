@@ -42,7 +42,7 @@ export const AnimatedTabs = <T extends string>({
   return (
     <div
       role="tablist"
-      className={`relative p-1 rounded-full bg-black/[0.04] dark:bg-[#18181C] border border-black/[0.07] dark:border-white/[0.12] backdrop-blur-xl flex select-none shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] ${
+      className={`relative p-1.5 rounded-full bg-[#F5F6F5]/90 dark:bg-[#131517] border border-black/[0.08] dark:border-white/[0.09] flex items-center gap-1 select-none ${
         fullWidth ? 'w-full' : 'inline-flex'
       } ${className}`}
     >
@@ -57,12 +57,12 @@ export const AnimatedTabs = <T extends string>({
             aria-selected={isActive}
             type="button"
             onClick={() => onChange(tab.id)}
-            className={`relative z-10 flex items-center justify-center gap-2 font-semibold rounded-full transition-colors duration-200 cursor-pointer ${
+            className={`relative z-10 flex items-center justify-center gap-2 font-semibold rounded-full transition-colors duration-150 cursor-pointer ${
               fullWidth ? 'flex-1' : ''
             } ${sizeClasses[size]} ${
               isActive
-                ? 'text-[#111111] dark:text-white'
-                : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100'
+                ? 'text-white dark:text-[#0A0B0C]'
+                : 'text-[#5C635F] hover:text-[#111312] dark:text-[#9CA3AF] dark:hover:text-white'
             }`}
           >
             {isActive && (
@@ -70,20 +70,20 @@ export const AnimatedTabs = <T extends string>({
                 layoutId={layoutId}
                 transition={{
                   type: 'spring',
-                  stiffness: 450,
-                  damping: 32,
+                  stiffness: 460,
+                  damping: 34,
                   mass: 0.8,
                 }}
-                className="absolute inset-0 rounded-full bg-white dark:bg-[#25252A] border border-black/[0.06] dark:border-white/[0.16] shadow-[0_2px_8px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.6),0_0_14px_rgba(14,159,110,0.12),inset_0_1px_0_rgba(255,255,255,0.08)]"
+                className="absolute inset-0 rounded-full bg-[#111312] dark:bg-[#F4F4F5] shadow-sm"
               />
             )}
 
             {Icon && (
               <Icon
-                className={`relative z-10 transition-colors duration-200 ${iconSizes[size]} ${
+                className={`relative z-10 transition-colors duration-150 ${iconSizes[size]} ${
                   isActive
-                    ? 'text-[#0E9F6E]'
-                    : 'text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-600 dark:group-hover:text-neutral-300'
+                    ? 'text-white dark:text-[#0A0B0C]'
+                    : 'text-[#737A76] dark:text-[#71717A]'
                 }`}
               />
             )}
@@ -92,10 +92,10 @@ export const AnimatedTabs = <T extends string>({
 
             {tab.badge && (
               <span
-                className={`relative z-10 text-[10px] font-mono px-1.5 py-0.5 rounded-full font-medium transition-colors ${
+                className={`relative z-10 text-[10px] font-mono px-1.5 py-0.5 rounded-full font-semibold transition-colors ${
                   isActive
-                    ? 'bg-[#0E9F6E]/15 text-[#0E9F6E]'
-                    : 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-500 dark:text-neutral-400'
+                    ? 'bg-white/15 text-white dark:bg-black/10 dark:text-[#0A0B0C]'
+                    : 'bg-black/[0.05] dark:bg-white/[0.08] text-[#5C635F] dark:text-[#9CA3AF]'
                 }`}
               >
                 {tab.badge}
