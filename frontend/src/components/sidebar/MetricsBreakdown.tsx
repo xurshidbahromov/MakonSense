@@ -5,19 +5,17 @@ import {
   Magnet,
   Users,
   ShieldAlert,
-  Activity,
   GitCompare,
-  Compass,
   Calculator,
   Sparkles,
   ArrowUpRight,
   Eye,
-  Clock,
-  Target,
   Bot,
   ShieldCheck,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
-import { useAnalyticsStore, SidebarTabKey } from '../../store/useAnalyticsStore';
+import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { CompetitorsRadar } from './CompetitorsRadar';
 import { FootTrafficDynamics } from './FootTrafficDynamics';
 import { CompareLocations } from './CompareLocations';
@@ -29,6 +27,8 @@ import {
 } from '../../utils/spatialIntelligenceModels';
 import { computeDataConfidenceAndBenchmark } from '../../utils/uzbekistanMarketData';
 import { getCategoryLabelUz } from '../../utils/categoryLabels';
+
+type PrimaryGroupTab = 'tahlil' | 'bozor' | 'tanlash' | 'ai';
 
 export const MetricsBreakdown: React.FC = () => {
   const {
@@ -51,15 +51,33 @@ export const MetricsBreakdown: React.FC = () => {
     [inspection, category]
   );
 
+  // Progressive disclosure: financial simulator stays collapsed by default until user opens it
+  const [financeOpen, setFinanceOpen] = useState(false);
   const [customAreaSqm, setCustomAreaSqm] = useState<number>(85);
   const [customAvgCheck, setCustomAvgCheck] = useState<number>(fin?.avg_check_usd || 5.0);
   const [regionFilter, setRegionFilter] = useState<'all' | 'tashkent' | 'regions'>('all');
 
-  // Sync default area and avgCheck when category changes
   useEffect(() => {
     setCustomAreaSqm(formatAdvisor.defaultAreaSqm);
     setCustomAvgCheck(fin?.avg_check_usd || 5.0);
-  }, [category]);
+  }, [category, formatAdvisor.defaultAreaSqm, fin?.avg_check_usd]);
+
+  // Map underlying 6 store tab keys cleanly onto 4 crisp top-level tabs (Miller's Law ≤4)
+  const activeGroup: PrimaryGroupTab =
+    activeSidebarTab === 'competitors' || activeSidebarTab === 'traffic'
+      ? 'bozor'
+      : activeSidebarTab === 'compare' || activeSidebarTab === 'hotspots'
+      ? 'tanlash'
+      : activeSidebarTab === 'ai'
+      ? 'ai'
+      : 'tahlil';
+
+  const handleGroupClick = (group: PrimaryGroupTab) => {
+    if (group === 'tahlil') setActiveSidebarTab('factors');
+    else if (group === 'bozor') setActiveSidebarTab(activeSidebarTab === 'traffic' ? 'traffic' : 'competitors');
+    else if (group === 'tanlash') setActiveSidebarTab(activeSidebarTab === 'hotspots' ? 'hotspots' : 'compare');
+    else setActiveSidebarTab('ai');
+  };
 
   const tScore = factors?.transit_score ?? 0;
   const aScore = factors?.anchor_score ?? 0;
@@ -73,12 +91,12 @@ export const MetricsBreakdown: React.FC = () => {
 
   const filteredHotspots = useMemo(() => {
     if (regionFilter === 'tashkent') {
-      return hotspots.filter((h) => h.region.includes('Toshkent')).slice(0, 7);
+      return hotspots.filter((h) => h.region.includes('Toshkent')).slice(0, 6);
     }
     if (regionFilter === 'regions') {
-      return hotspots.filter((h) => !h.region.includes('Toshkent')).slice(0, 7);
+      return hotspots.filter((h) => !h.region.includes('Toshkent')).slice(0, 6);
     }
-    return hotspots.slice(0, 8);
+    return hotspots.slice(0, 7);
   }, [hotspots, regionFilter]);
 
   const rentPerSqm = fin?.estimated_rent_sqm_usd || 22;
@@ -105,60 +123,57 @@ export const MetricsBreakdown: React.FC = () => {
     [inspection, category, customAreaSqm, customAvgCheck, rentPerSqm]
   );
 
-  const tabs: { id: SidebarTabKey; label: string; icon: React.ReactNode }[] = [
-    { id: 'factors', label: 'Omillar', icon: <Layers className="w-3.5 h-3.5" /> },
-    { id: 'competitors', label: 'Raqobat', icon: <ShieldAlert className="w-3.5 h-3.5" /> },
-    { id: 'traffic', label: 'Trafik', icon: <Activity className="w-3.5 h-3.5" /> },
-    { id: 'compare', label: 'A/B', icon: <GitCompare className="w-3.5 h-3.5" /> },
-    { id: 'hotspots', label: 'Top', icon: <Compass className="w-3.5 h-3.5" /> },
-    { id: 'ai', label: 'AI', icon: <Bot className="w-3.5 h-3.5" /> },
+  const primaryTabs: { id: PrimaryGroupTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'tahlil', label: 'Tahlil', icon: <Layers className="w-3.5 h-3.5" /> },
+    { id: 'bozor', label: 'Bozor', icon: <ShieldAlert className="w-3.5 h-3.5" /> },
+    { id: 'tanlash', label: 'Tanlash', icon: <GitCompare className="w-3.5 h-3.5" /> },
+    { id: 'ai', label: 'MakonAI', icon: <Bot className="w-3.5 h-3.5" /> },
   ];
 
   return (
     <div className="space-y-4">
-      {/* Crisp Linear-Style Underline Navigation Tabs */}
+      {/* Crisp 4-Tab Underline Bar (Zero visual crowding) */}
       <div
         role="tablist"
         aria-label="Fazoviy tahlil bo'limlari"
-        className="grid grid-cols-6 border-b border-black/[0.07] dark:border-white/[0.08] -mx-1 select-none"
+        className="grid grid-cols-4 border-b border-black/[0.07] dark:border-white/[0.08] -mx-1 select-none"
       >
-        {tabs.map((tab) => {
-          const isActive = activeSidebarTab === tab.id;
+        {primaryTabs.map((tab) => {
+          const isActive = activeGroup === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
               role="tab"
               aria-selected={isActive}
-              onClick={() => setActiveSidebarTab(tab.id)}
-              className={`relative flex flex-col items-center justify-center gap-1 pb-2 pt-1 text-[10.5px] leading-tight font-semibold transition-colors cursor-pointer ${
+              onClick={() => handleGroupClick(tab.id)}
+              className={`relative flex items-center justify-center gap-1.5 pb-2.5 pt-1 text-[11.5px] font-semibold transition-colors cursor-pointer ${
                 isActive
-                  ? 'text-[#111312] dark:text-[#F5F7F6]'
-                  : 'text-[#6B726E] dark:text-[#8E9692] hover:text-[#111312] dark:hover:text-white'
+                  ? 'text-[#111312] dark:text-[#FAFAFA]'
+                  : 'text-[#6B726E] dark:text-[#8E9399] hover:text-[#111312] dark:hover:text-white'
               }`}
             >
-              <span className={isActive ? 'text-[#111312] dark:text-[#F4F4F5]' : ''}>{tab.icon}</span>
-              <span className="whitespace-nowrap">{tab.label}</span>
+              <span className="opacity-80">{tab.icon}</span>
+              <span>{tab.label}</span>
               {isActive && (
-                <span className="absolute bottom-0 inset-x-1.5 h-[2px] rounded-full bg-[#111312] dark:bg-[#F4F4F5]" />
+                <span className="absolute bottom-0 inset-x-2 h-[2px] rounded-full bg-[#111312] dark:bg-[#F4F4F5]" />
               )}
             </button>
           );
         })}
       </div>
 
-      {/* TAB 1: Flat Hairline Spatial Factors + AI Format + Unit-Economics */}
-      {activeSidebarTab === 'factors' && (
+      {/* GROUP 1: TAHLIL (4 Core Factors + Concise Format Verdict + Collapsible Finance Simulator) */}
+      {activeGroup === 'tahlil' && (
         <div className="space-y-4">
-          {/* 1. Unified Flat 4-Factor Breakdown (Clean Hairlines, zero card-in-card clutter) */}
+          {/* Clean 4-Factor Breakdown */}
           <div className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
             {/* Factor 1: Transit */}
             <div className="py-2.5 first:pt-0 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-[#111312] dark:text-[#F4F4F5] flex items-center gap-1.5">
-                  <Train className="w-3.5 h-3.5 text-[#6B726E] dark:text-[#8E9692]" />
-                  <span>Tranzit va Piyodalar</span>
-                  <span className="text-[10px] font-mono text-[#6B726E]">30%</span>
+                  <Train className="w-3.5 h-3.5 text-[#6B726E] dark:text-[#8E9399]" />
+                  <span>Tranzit va piyodalar</span>
                 </span>
                 <span className="font-mono tabular-nums font-bold text-[#111312] dark:text-[#F4F4F5]">
                   {tScore.toFixed(1)}
@@ -182,19 +197,14 @@ export const MetricsBreakdown: React.FC = () => {
                       });
                     }
                   }}
-                  className="w-full text-[11px] text-[#5C635F] dark:text-[#9CA3AF] flex items-center justify-between cursor-pointer hover:text-[#0E9F6E] transition-colors text-left"
+                  className="w-full text-[11px] text-[#5C635F] dark:text-[#9CA3AF] flex items-center justify-between cursor-pointer hover:text-[#111312] dark:hover:text-white transition-colors text-left"
                 >
                   <span className="truncate">
-                    Yaqin bekat: <strong className="text-[#111312] dark:text-[#E5E7EB] font-medium">{context.nearest_metro.name}</strong>
-                    {typeof context.bus_stops_count === 'number' && context.bus_stops_count > 0 && (
-                      <span className="text-[10px] font-mono text-[#0E9F6E] ml-1">
-                        (+{context.bus_stops_count} avtobus)
-                      </span>
-                    )}
+                    Yaqin bekat: <strong className="text-[#111312] dark:text-[#E4E4E7] font-medium">{context.nearest_metro.name}</strong>
                   </span>
-                  <span className="font-mono tabular-nums font-semibold text-[#0E9F6E] flex items-center gap-1 shrink-0 ml-2">
+                  <span className="font-mono tabular-nums font-semibold flex items-center gap-1 shrink-0 ml-2">
                     {context.nearest_metro.distance_meters.toFixed(0)}m
-                    <Eye className="w-3 h-3" />
+                    <Eye className="w-3 h-3 opacity-70" />
                   </span>
                 </button>
               )}
@@ -204,9 +214,8 @@ export const MetricsBreakdown: React.FC = () => {
             <div className="py-2.5 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-[#111312] dark:text-[#F4F4F5] flex items-center gap-1.5">
-                  <Magnet className="w-3.5 h-3.5 text-[#6B726E] dark:text-[#8E9692]" />
-                  <span>Tortish Markazlari</span>
-                  <span className="text-[10px] font-mono text-[#6B726E]">25%</span>
+                  <Magnet className="w-3.5 h-3.5 text-[#6B726E] dark:text-[#8E9399]" />
+                  <span>Tortish markazlari</span>
                 </span>
                 <span className="font-mono tabular-nums font-bold text-[#111312] dark:text-[#F4F4F5]">
                   {aScore.toFixed(1)}
@@ -214,75 +223,39 @@ export const MetricsBreakdown: React.FC = () => {
               </div>
               <div className="w-full bg-black/[0.07] dark:bg-white/[0.08] h-1 rounded-full overflow-hidden">
                 <div
-                  className="bg-[#111312]/75 dark:bg-white/80 h-full rounded-full"
+                  className="bg-[#18181B]/80 dark:bg-[#F4F4F5]/85 h-full rounded-full"
                   style={{ width: `${aScore}%`, transition: 'width 480ms cubic-bezier(0.22, 1, 0.36, 1)' }}
                 />
               </div>
-              {context?.major_anchors && context.major_anchors.length > 0 ? (
-                <div className="space-y-0.5">
-                  {context.major_anchors.slice(0, 2).map((a, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => {
-                        if (a.lat && a.lon) {
-                          setHighlightedPoiCoords({ latitude: a.lat, longitude: a.lon, name: a.name });
-                        }
-                      }}
-                      className="w-full text-[11px] text-[#5C635F] dark:text-[#9CA3AF] flex items-center justify-between cursor-pointer hover:text-indigo-500 transition-colors text-left"
-                    >
-                      <span className="truncate max-w-[250px] text-[#111312] dark:text-[#E5E7EB] font-medium">
-                        {a.name}
-                      </span>
-                      <span className="font-mono tabular-nums text-indigo-500 font-semibold text-[10.5px] flex items-center gap-1 shrink-0">
-                        {a.distance_meters.toFixed(0)}m
-                        <Eye className="w-2.5 h-2.5" />
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-[11px] text-[#6B726E]">Yaqin radiusda yirik savdo/universitet magnitlari kam.</p>
+              {context?.major_anchors && context.major_anchors.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const topAnchor = context.major_anchors![0];
+                    if (topAnchor?.lat && topAnchor?.lon) {
+                      setHighlightedPoiCoords({
+                        latitude: topAnchor.lat,
+                        longitude: topAnchor.lon,
+                        name: topAnchor.name,
+                      });
+                    }
+                  }}
+                  className="w-full text-[11px] text-[#5C635F] dark:text-[#9CA3AF] flex items-center justify-between cursor-pointer hover:text-[#111312] dark:hover:text-white transition-colors text-left"
+                >
+                  <span className="truncate max-w-[230px]">{context.major_anchors[0].name}</span>
+                  <span className="font-mono tabular-nums font-semibold shrink-0 ml-2">
+                    {context.major_anchors[0].distance_meters.toFixed(0)}m
+                  </span>
+                </button>
               )}
             </div>
 
-            {/* Factor 3: Competition */}
+            {/* Factor 3: Residential */}
             <div className="py-2.5 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#111312] dark:text-[#F5F7F6] flex items-center gap-1.5">
-                  <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Raqobat Bosimi</span>
-                  <span className="text-[10px] font-mono text-amber-600 dark:text-amber-400">-22%</span>
-                </span>
-                <span className="font-mono tabular-nums font-bold text-amber-600 dark:text-amber-400">
-                  {cScore.toFixed(1)}
-                </span>
-              </div>
-              <div className="w-full bg-black/[0.06] dark:bg-white/[0.08] h-1 rounded-full overflow-hidden">
-                <div
-                  className="bg-amber-500 h-full rounded-full"
-                  style={{ width: `${cScore}%`, transition: 'width 480ms cubic-bezier(0.22, 1, 0.36, 1)' }}
-                />
-              </div>
-              <div className="text-[11px] text-[#5C635F] dark:text-[#9CA3AF] flex items-center justify-between">
-                <span>
-                  Toifadoshlar: <strong className="text-[#111312] dark:text-[#E5E7EB] tabular-nums">{context?.direct_competitors_count ?? 0} ta</strong> ({radiusMeters}m)
-                </span>
-                {context?.nearest_competitor_meters && (
-                  <span>
-                    Eng yaqini: <strong className="font-mono tabular-nums text-amber-600 dark:text-amber-400">{context.nearest_competitor_meters.toFixed(0)}m</strong>
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Factor 4: Residential */}
-            <div className="py-2.5 last:pb-0 space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-[#111312] dark:text-[#F4F4F5] flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-[#6B726E] dark:text-[#8E9692]" />
-                  <span>Turar-joy va Aholi</span>
-                  <span className="text-[10px] font-mono text-[#6B726E]">23%</span>
+                  <Users className="w-3.5 h-3.5 text-[#6B726E] dark:text-[#8E9399]" />
+                  <span>Turar-joy va aholi</span>
                 </span>
                 <span className="font-mono tabular-nums font-bold text-[#111312] dark:text-[#F4F4F5]">
                   {rScore.toFixed(1)}
@@ -290,45 +263,61 @@ export const MetricsBreakdown: React.FC = () => {
               </div>
               <div className="w-full bg-black/[0.07] dark:bg-white/[0.08] h-1 rounded-full overflow-hidden">
                 <div
-                  className="bg-[#111312]/55 dark:bg-white/55 h-full rounded-full"
+                  className="bg-[#18181B]/55 dark:bg-[#F4F4F5]/55 h-full rounded-full"
                   style={{ width: `${rScore}%`, transition: 'width 480ms cubic-bezier(0.22, 1, 0.36, 1)' }}
                 />
               </div>
               <div className="text-[11px] text-[#5C635F] dark:text-[#9CA3AF] flex items-center justify-between">
-                <span>Doimiy rezidentlar:</span>
-                <span className="font-mono tabular-nums font-semibold text-[#111312] dark:text-[#E5E7EB]">
+                <span>Doimiy rezidentlar</span>
+                <span className="font-mono tabular-nums font-semibold text-[#111312] dark:text-[#E4E4E7]">
                   ~{(context?.estimated_households ?? 0).toLocaleString()} xonadon
                 </span>
               </div>
             </div>
+
+            {/* Factor 4: Competition */}
+            <div className="py-2.5 last:pb-0 space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#111312] dark:text-[#F4F4F5] flex items-center gap-1.5">
+                  <ShieldAlert className="w-3.5 h-3.5 text-[#6B726E] dark:text-[#8E9399]" />
+                  <span>Raqobat bosimi</span>
+                </span>
+                <span className="font-mono tabular-nums font-bold text-[#111312] dark:text-[#F4F4F5]">
+                  {cScore.toFixed(1)}
+                </span>
+              </div>
+              <div className="w-full bg-black/[0.07] dark:bg-white/[0.08] h-1 rounded-full overflow-hidden">
+                <div
+                  className="bg-[#18181B]/35 dark:bg-[#F4F4F5]/35 h-full rounded-full"
+                  style={{ width: `${cScore}%`, transition: 'width 480ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                />
+              </div>
+              <div className="text-[11px] text-[#5C635F] dark:text-[#9CA3AF] flex items-center justify-between">
+                <span>{context?.direct_competitors_count ?? 0} ta raqobatchi ({radiusMeters}m)</span>
+                {context?.nearest_competitor_meters && (
+                  <span className="font-mono tabular-nums">
+                    Eng yaqini {context.nearest_competitor_meters.toFixed(0)}m
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
 
-          {/* 2. MakonAI Optimal Format & Data Confidence Callout */}
+          {/* Concise Optimal Format Note */}
           <div className="spatial-glass-subcard rounded-2xl p-3.5 space-y-2">
             <div className="flex items-start justify-between gap-2">
-              <div>
-                <span className="text-[10px] font-semibold text-[#0E9F6E] flex items-center gap-1">
+              <div className="min-w-0">
+                <span className="text-[10px] font-medium text-[#6B726E] dark:text-[#8E9399] flex items-center gap-1">
                   <Sparkles className="w-3 h-3" />
                   <span>Tavsiya etilgan format</span>
                 </span>
-                <div className="text-[13px] font-bold text-[#111312] dark:text-[#F5F7F6] mt-0.5 select-text">
+                <div className="text-xs font-bold text-[#111312] dark:text-[#FAFAFA] mt-0.5 select-text">
                   {formatAdvisor.formatTitle}
                 </div>
               </div>
-              <span className="px-2 py-0.5 rounded-md bg-[#0E9F6E]/10 text-[#0E9F6E] font-mono tabular-nums text-[10.5px] font-bold shrink-0">
+              <span className="px-2 py-0.5 rounded-md bg-black/[0.05] dark:bg-white/[0.07] font-mono tabular-nums text-[10px] font-semibold shrink-0">
                 {formatAdvisor.recommendedAreaSqm}
               </span>
-            </div>
-
-            <div className="flex flex-col gap-1 text-[11px] text-[#5C635F] dark:text-[#9CA3AF]">
-              <div className="flex items-center gap-1.5">
-                <Clock className="w-3 h-3 text-[#0E9F6E] shrink-0" />
-                <span>{formatAdvisor.operatingHours}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Target className="w-3 h-3 text-indigo-500 shrink-0" />
-                <span>{formatAdvisor.pricingPositioning}</span>
-              </div>
             </div>
 
             <p className="text-[11.5px] leading-relaxed text-[#5C635F] dark:text-[#9CA3AF] select-text">
@@ -338,263 +327,290 @@ export const MetricsBreakdown: React.FC = () => {
             <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between gap-2 text-[11px]">
               <span
                 title={dataConfidence.sourceSummary}
-                className="inline-flex items-center gap-1 font-mono font-semibold text-[#0E9F6E]"
+                className="inline-flex items-center gap-1 font-mono text-[#6B726E] dark:text-[#8E9399]"
               >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Aniqlik: {dataConfidence.confidencePercent}%</span>
+                <ShieldCheck className="w-3.5 h-3.5 text-[#0E9F6E]" />
+                <span>Aniqlik {dataConfidence.confidencePercent}%</span>
               </span>
               <button
                 type="button"
                 onClick={() => setActiveSidebarTab('ai')}
-                className="font-semibold text-[#111312] dark:text-[#F5F7F6] hover:text-[#0E9F6E] transition-colors cursor-pointer"
+                className="font-semibold text-[#111312] dark:text-[#FAFAFA] hover:underline cursor-pointer"
               >
-                AI dan so‘rash →
+                MakonAI dan so‘rash →
               </button>
             </div>
           </div>
 
-          {/* 5. Interactive Unit-Economics, Break-Even & 3-Scenario Simulator */}
-          <div className="bg-[#0E9F6E]/[0.07] dark:bg-[#0E9F6E]/[0.1] border border-[#0E9F6E]/25 rounded-2xl p-3 space-y-2.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#111111] dark:text-[#FDFDFD] flex items-center gap-1.5">
-                <Calculator className="w-3.5 h-3.5 text-[#0E9F6E]" />
-                <span>Unit-Ekonomika & Break-Even Simulyatori</span>
-              </span>
-              <span className="font-mono tabular-nums text-[10px] font-bold text-[#0E9F6E]">
-                ~${rentPerSqm}/m² ijara
-              </span>
-            </div>
-
-            {/* Sliders: Area (m2) and Avg Check ($) */}
-            <div className="grid grid-cols-2 gap-3 pt-0.5">
-              <div className="space-y-1">
-                <div className="flex items-center justify-between text-[10px]">
-                  <label htmlFor="rent-area-slider" className="text-[#6E7470] dark:text-[#9CA3AF]">
-                    Maydon:
-                  </label>
-                  <span className="font-mono tabular-nums font-bold text-[#111111] dark:text-[#FDFDFD]">
-                    {customAreaSqm} m²
-                  </span>
+          {/* Progressive Disclosure Accordion: Financial & Rent Simulator (Collapsed by Default) */}
+          <div className="spatial-glass-subcard rounded-2xl overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setFinanceOpen((prev) => !prev)}
+              aria-expanded={financeOpen}
+              className="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-black/[0.025] dark:hover:bg-white/[0.03] transition-colors"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <Calculator className="w-3.5 h-3.5 text-[#6B726E] dark:text-[#8E9399] shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[#111312] dark:text-[#FAFAFA] truncate">
+                    Moliyaviy kalkulyator va ijara
+                  </div>
+                  <div className="text-[10.5px] font-mono text-[#6B726E] dark:text-[#8E9399]">
+                    ~${rentPerSqm}/m² · Break-even {unitEcon.breakEvenDailyCustomers} mijoz/kun
+                  </div>
                 </div>
-                <input
-                  id="rent-area-slider"
-                  type="range"
-                  min={25}
-                  max={350}
-                  step={5}
-                  value={customAreaSqm}
-                  aria-label="Savdo maydoni kvadrat metrda"
-                  onChange={(e) => setCustomAreaSqm(Number(e.target.value))}
-                  className="w-full accent-[#0E9F6E] h-1.5 bg-black/10 dark:bg-white/15 rounded-lg cursor-pointer"
-                />
               </div>
+              {financeOpen ? (
+                <ChevronUp className="w-4 h-4 text-[#6B726E] shrink-0" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-[#6B726E] shrink-0" />
+              )}
+            </button>
 
-              <div className="space-y-1">
-                <div className="flex items-center justify-between text-[10px]">
-                  <label htmlFor="avg-check-slider" className="text-[#6E7470] dark:text-[#9CA3AF]">
-                    O‘rtacha chek:
-                  </label>
-                  <span className="font-mono tabular-nums font-bold text-[#0E9F6E]">
-                    ${customAvgCheck.toFixed(1)}
-                  </span>
+            {financeOpen && (
+              <div className="px-3.5 pb-3.5 pt-2 border-t border-black/[0.06] dark:border-white/[0.07] space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[10.5px]">
+                      <label htmlFor="rent-area-slider" className="text-[#6B726E] dark:text-[#8E9399]">
+                        Maydon
+                      </label>
+                      <span className="font-mono tabular-nums font-semibold">
+                        {customAreaSqm} m²
+                      </span>
+                    </div>
+                    <input
+                      id="rent-area-slider"
+                      type="range"
+                      min={25}
+                      max={350}
+                      step={5}
+                      value={customAreaSqm}
+                      onChange={(e) => setCustomAreaSqm(Number(e.target.value))}
+                      className="w-full accent-[#111312] dark:accent-[#F4F4F5] h-1 bg-black/10 dark:bg-white/15 rounded-lg cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[10.5px]">
+                      <label htmlFor="avg-check-slider" className="text-[#6B726E] dark:text-[#8E9399]">
+                        O‘rtacha chek
+                      </label>
+                      <span className="font-mono tabular-nums font-semibold">
+                        ${customAvgCheck.toFixed(1)}
+                      </span>
+                    </div>
+                    <input
+                      id="avg-check-slider"
+                      type="range"
+                      min={2}
+                      max={40}
+                      step={0.5}
+                      value={customAvgCheck}
+                      onChange={(e) => setCustomAvgCheck(Number(e.target.value))}
+                      className="w-full accent-[#111312] dark:accent-[#F4F4F5] h-1 bg-black/10 dark:bg-white/15 rounded-lg cursor-pointer"
+                    />
+                  </div>
                 </div>
-                <input
-                  id="avg-check-slider"
-                  type="range"
-                  min={2}
-                  max={40}
-                  step={0.5}
-                  value={customAvgCheck}
-                  aria-label="O'rtacha xarid cheki dollarda"
-                  onChange={(e) => setCustomAvgCheck(Number(e.target.value))}
-                  className="w-full accent-[#0E9F6E] h-1.5 bg-black/10 dark:bg-white/15 rounded-lg cursor-pointer"
-                />
-              </div>
-            </div>
 
-            {/* Break-Even & Rent KPI Strip */}
-            <div className="grid grid-cols-3 gap-1.5 pt-1 text-[10px] select-text">
-              <div className="bg-white/55 dark:bg-white/[0.04] rounded-xl p-2 border border-black/[0.05] dark:border-white/[0.06]">
-                <span className="text-[9px] text-[#7A807C] dark:text-[#9CA3AF] block">
-                  Oylik ijara
-                </span>
-                <span className="font-mono tabular-nums font-bold text-xs text-[#111111] dark:text-[#FDFDFD]">
-                  ${unitEcon.monthlyRentUsd.toLocaleString()}
-                </span>
-                <span className="text-[9px] font-mono text-[#7A807C] block">
-                  {unitEcon.rentToRevenuePercent}% tushumdan
-                </span>
-              </div>
-
-              <div className="bg-white/55 dark:bg-white/[0.04] rounded-xl p-2 border border-black/[0.05] dark:border-white/[0.06]">
-                <span className="text-[9px] text-[#7A807C] dark:text-[#9CA3AF] block">
-                  Zararsizlik (Break-even)
-                </span>
-                <span className="font-mono tabular-nums font-bold text-xs text-[#111111] dark:text-[#FDFDFD]">
-                  {unitEcon.breakEvenDailyCustomers} ta/kun
-                </span>
-                <span
-                  className={`text-[9px] font-mono font-semibold block ${
-                    unitEcon.safetyMarginPercent >= 0 ? 'text-[#0E9F6E]' : 'text-rose-500'
-                  }`}
-                >
-                  {unitEcon.safetyMarginPercent >= 0
-                    ? `+${unitEcon.safetyMarginPercent}% xavfsiz`
-                    : `${unitEcon.safetyMarginPercent}% tanqislik`}
-                </span>
-              </div>
-
-              <div className="bg-white/55 dark:bg-white/[0.04] rounded-xl p-2 border border-black/[0.05] dark:border-white/[0.06]">
-                <span className="text-[9px] text-[#7A807C] dark:text-[#9CA3AF] block">
-                  Boshlang‘ich CAPEX
-                </span>
-                <span className="font-mono tabular-nums font-bold text-xs text-[#0E9F6E]">
-                  ${(unitEcon.estimatedCapexUsd / 1000).toFixed(1)}k
-                </span>
-                <span className="text-[9px] font-mono text-[#7A807C] block">
-                  Marja ~{unitEcon.grossMarginPercent}%
-                </span>
-              </div>
-            </div>
-
-            {/* 3-Scenario Financial Forecast Matrix */}
-            <div className="bg-white/60 dark:bg-white/[0.04] rounded-xl p-2 border border-black/[0.05] dark:border-white/[0.07] space-y-1.5 select-text">
-              <div className="grid grid-cols-4 text-[9px] font-mono uppercase text-[#7A807C] dark:text-[#9CA3AF] pb-1 border-b border-black/[0.05] dark:border-white/[0.06]">
-                <span>Ssenariy</span>
-                <span className="text-right">Aylanma/oy</span>
-                <span className="text-right">Sof foyda</span>
-                <span className="text-right">Qoplash</span>
-              </div>
-              {[
-                unitEcon.scenarios.pessimistic,
-                unitEcon.scenarios.base,
-                unitEcon.scenarios.optimistic,
-              ].map((sc, i) => (
-                <div
-                  key={sc.label}
-                  className={`grid grid-cols-4 items-center text-[10px] font-mono tabular-nums py-0.5 ${
-                    i === 1
-                      ? 'font-bold text-[#0E9F6E]'
-                      : 'text-[#525854] dark:text-[#9CA3AF]'
-                  }`}
-                >
-                  <span className="font-sans truncate">{sc.label}</span>
-                  <span className="text-right">${(sc.monthlyRevenueUsd / 1000).toFixed(1)}k</span>
-                  <span className="text-right">${(sc.monthlyNetProfitUsd / 1000).toFixed(1)}k</span>
-                  <span className="text-right">{sc.paybackMonths} oy</span>
+                <div className="grid grid-cols-3 divide-x divide-black/[0.07] dark:divide-white/[0.07] py-2 border-y border-black/[0.06] dark:border-white/[0.06] text-[10.5px] select-text">
+                  <div className="pr-2">
+                    <span className="text-[#6B726E] dark:text-[#8E9399] block">Oylik ijara</span>
+                    <span className="font-mono font-bold text-xs">${unitEcon.monthlyRentUsd.toLocaleString()}</span>
+                  </div>
+                  <div className="px-2">
+                    <span className="text-[#6B726E] dark:text-[#8E9399] block">Break-even</span>
+                    <span className="font-mono font-bold text-xs">{unitEcon.breakEvenDailyCustomers}/kun</span>
+                  </div>
+                  <div className="pl-2">
+                    <span className="text-[#6B726E] dark:text-[#8E9399] block">CAPEX</span>
+                    <span className="font-mono font-bold text-xs">${(unitEcon.estimatedCapexUsd / 1000).toFixed(1)}k</span>
+                  </div>
                 </div>
-              ))}
-            </div>
+
+                <div className="space-y-1 text-[10.5px] font-mono tabular-nums select-text">
+                  <div className="grid grid-cols-4 text-[9.5px] uppercase text-[#6B726E] dark:text-[#8E9399] pb-1">
+                    <span>Ssenariy</span>
+                    <span className="text-right">Aylanma</span>
+                    <span className="text-right">Sof foyda</span>
+                    <span className="text-right">Qoplash</span>
+                  </div>
+                  {[
+                    unitEcon.scenarios.pessimistic,
+                    unitEcon.scenarios.base,
+                    unitEcon.scenarios.optimistic,
+                  ].map((sc, i) => (
+                    <div
+                      key={sc.label}
+                      className={`grid grid-cols-4 items-center py-0.5 ${
+                        i === 1
+                          ? 'font-bold text-[#0E9F6E]'
+                          : 'text-[#5C635F] dark:text-[#9CA3AF]'
+                      }`}
+                    >
+                      <span className="font-sans truncate">{sc.label}</span>
+                      <span className="text-right">${(sc.monthlyRevenueUsd / 1000).toFixed(1)}k</span>
+                      <span className="text-right">${(sc.monthlyNetProfitUsd / 1000).toFixed(1)}k</span>
+                      <span className="text-right">{sc.paybackMonths} oy</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* TAB 2: Competitors Radar */}
-      {activeSidebarTab === 'competitors' && <CompetitorsRadar />}
-
-      {/* TAB 3: Foot Traffic Dynamics */}
-      {activeSidebarTab === 'traffic' && <FootTrafficDynamics />}
-
-      {/* TAB 4: A/B Location Compare */}
-      {activeSidebarTab === 'compare' && <CompareLocations />}
-
-      {/* TAB 5: AI Top Hotspots Scanner */}
-      {activeSidebarTab === 'hotspots' && (
+      {/* GROUP 2: BOZOR (Clean Toggle between Competitors & Foot Traffic) */}
+      {activeGroup === 'bozor' && (
         <div className="space-y-3">
-          <div className="spatial-glass-subcard rounded-2xl p-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-lg bg-[#0E9F6E]/10 text-[#0E9F6E] border border-[#0E9F6E]/25">
-                <Sparkles className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="text-[10px] uppercase font-mono font-bold text-[#7A807C] dark:text-[#9CA3AF] tracking-wider block">
-                  AI Optimal Joylashuv Qidiruvi
+          <div className="grid grid-cols-2 p-1 rounded-xl bg-black/[0.045] dark:bg-white/[0.05]">
+            <button
+              type="button"
+              onClick={() => setActiveSidebarTab('competitors')}
+              className={`py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                activeSidebarTab !== 'traffic'
+                  ? 'bg-[#F6F7F6] dark:bg-[#22252A] text-[#111312] dark:text-white shadow-xs'
+                  : 'text-[#5C635F] dark:text-[#9CA3AF]'
+              }`}
+            >
+              Raqobatchilar
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSidebarTab('traffic')}
+              className={`py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                activeSidebarTab === 'traffic'
+                  ? 'bg-[#F6F7F6] dark:bg-[#22252A] text-[#111312] dark:text-white shadow-xs'
+                  : 'text-[#5C635F] dark:text-[#9CA3AF]'
+              }`}
+            >
+              Soatlik trafik
+            </button>
+          </div>
+
+          {activeSidebarTab === 'traffic' ? <FootTrafficDynamics /> : <CompetitorsRadar />}
+        </div>
+      )}
+
+      {/* GROUP 3: TANLASH (Clean Toggle between A/B Compare & Top Hotspots) */}
+      {activeGroup === 'tanlash' && (
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 p-1 rounded-xl bg-black/[0.045] dark:bg-white/[0.05]">
+            <button
+              type="button"
+              onClick={() => setActiveSidebarTab('compare')}
+              className={`py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                activeSidebarTab !== 'hotspots'
+                  ? 'bg-[#F6F7F6] dark:bg-[#22252A] text-[#111312] dark:text-white shadow-xs'
+                  : 'text-[#5C635F] dark:text-[#9CA3AF]'
+              }`}
+            >
+              A/B Solishtirish
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSidebarTab('hotspots')}
+              className={`py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                activeSidebarTab === 'hotspots'
+                  ? 'bg-[#F6F7F6] dark:bg-[#22252A] text-[#111312] dark:text-white shadow-xs'
+                  : 'text-[#5C635F] dark:text-[#9CA3AF]'
+              }`}
+            >
+              Top nuqtalar
+            </button>
+          </div>
+
+          {activeSidebarTab === 'hotspots' ? (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#111312] dark:text-[#FAFAFA]">
+                  {getCategoryLabelUz(category)} — eng yaxshi hududlar
                 </span>
-                <div className="text-xs font-bold text-[#111111] dark:text-[#FDFDFD]">
-                  {getCategoryLabelUz(category)} uchun eng yuqori balli nuqtalar
-                </div>
               </div>
-            </div>
-          </div>
 
-          {/* Region Filter Pills */}
-          <div className="flex items-center gap-1.5 select-none">
-            {[
-              { id: 'all', label: 'Barcha hududlar' },
-              { id: 'tashkent', label: 'Toshkent sh.' },
-              { id: 'regions', label: 'Viloyat markazlari' },
-            ].map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setRegionFilter(f.id as any)}
-                className={`press-scale px-2.5 py-1 rounded-full text-[10px] font-semibold cursor-pointer ${
-                  regionFilter === f.id
-                    ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111]'
-                    : 'bg-black/[0.04] dark:bg-white/[0.05] text-[#6E7470] dark:text-[#9CA3AF]'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
+              <div className="flex items-center gap-1.5 select-none">
+                {[
+                  { id: 'all', label: 'Barchasi' },
+                  { id: 'tashkent', label: 'Toshkent' },
+                  { id: 'regions', label: 'Viloyatlar' },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setRegionFilter(f.id as 'all' | 'tashkent' | 'regions')}
+                    className={`press-scale px-2.5 py-1 rounded-full text-[10.5px] font-semibold cursor-pointer ${
+                      regionFilter === f.id
+                        ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C]'
+                        : 'bg-black/[0.04] dark:bg-white/[0.05] text-[#5C635F] dark:text-[#9CA3AF]'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
 
-          {/* Ranked Hotspots List */}
-          <div className="space-y-2">
-            {filteredHotspots.map((spot, idx) => (
-              <div
-                key={spot.id}
-                onClick={() => setSelectedCoords(spot.coordinates)}
-                className="spatial-glass-subcard hover:border-[#0E9F6E]/60 rounded-2xl p-3 transition-colors cursor-pointer group space-y-1.5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-5 h-5 rounded-full bg-[#0E9F6E]/15 text-[#0E9F6E] font-mono tabular-nums text-[10px] font-bold flex items-center justify-center shrink-0">
-                      #{idx + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-[#111111] dark:text-[#FDFDFD] group-hover:text-[#0E9F6E] transition-colors truncate">
-                        {spot.name}
+              <div className="space-y-2">
+                {filteredHotspots.map((spot, idx) => (
+                  <div
+                    key={spot.id}
+                    onClick={() => setSelectedCoords(spot.coordinates)}
+                    className="spatial-glass-subcard hover:border-black/25 dark:hover:border-white/25 rounded-2xl p-3 transition-colors cursor-pointer group space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-5 h-5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] font-mono tabular-nums text-[10px] font-bold flex items-center justify-center shrink-0">
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-[#111312] dark:text-[#FAFAFA] truncate">
+                            {spot.name}
+                          </div>
+                          <div className="text-[10px] text-[#6B726E] dark:text-[#8E9399] truncate">
+                            {spot.district}
+                          </div>
+                        </div>
                       </div>
-                      <div className="text-[10px] text-[#7A807C] dark:text-[#9CA3AF] truncate">
-                        {spot.district} · {spot.region}
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="px-2 py-0.5 rounded-md bg-[#0E9F6E]/12 text-[#057A55] dark:text-[#34D399] font-mono tabular-nums text-xs font-bold">
+                          {spot.score.toFixed(1)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setCompareCoords(spot.coordinates);
+                            setActiveSidebarTab('compare');
+                          }}
+                          title="B nuqta sifatida taqqoslash"
+                          className="press-scale px-1.5 py-0.5 rounded bg-black/[0.05] dark:bg-white/[0.08] text-[9.5px] font-mono font-semibold cursor-pointer"
+                        >
+                          A/B
+                        </button>
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[#6B726E]" />
                       </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="px-2 py-0.5 rounded-md bg-[#0E9F6E]/15 text-[#0E9F6E] font-mono tabular-nums text-xs font-bold">
-                      {spot.score.toFixed(1)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setCompareCoords(spot.coordinates);
-                        setActiveSidebarTab('compare');
-                      }}
-                      title="B nuqta sifatida taqqoslash"
-                      className="press-scale px-1.5 py-1 rounded bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-500 text-[9px] font-mono font-semibold cursor-pointer"
-                    >
-                      A/B
-                    </button>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#7A807C] group-hover:text-[#0E9F6E]" />
+                    <div className="flex items-center justify-between text-[10px] pt-1 border-t border-black/[0.05] dark:border-white/[0.06] text-[#5C635F] dark:text-[#9CA3AF]">
+                      <span className="truncate">{spot.highlightReason}</span>
+                      <span className="font-mono tabular-nums font-semibold text-[#111312] dark:text-[#FAFAFA] shrink-0 ml-2">
+                        {spot.monthlyRevenueRange}/oy
+                      </span>
+                    </div>
                   </div>
-                </div>
-
-                <div className="flex items-center justify-between text-[10px] pt-1 border-t border-black/[0.04] dark:border-white/[0.05] text-[#525854] dark:text-[#9CA3AF]">
-                  <span className="truncate">{spot.highlightReason}</span>
-                  <span className="font-mono tabular-nums font-semibold text-[#0E9F6E] shrink-0 ml-2">
-                    {spot.monthlyRevenueRange}/oy
-                  </span>
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          ) : (
+            <CompareLocations />
+          )}
         </div>
       )}
-      {/* TAB 6: MakonAI Strategic Consultant Chat */}
-      {activeSidebarTab === 'ai' && <AiConsultantChat />}
+
+      {/* GROUP 4: MakonAI Consultant */}
+      {activeGroup === 'ai' && <AiConsultantChat />}
     </div>
   );
 };

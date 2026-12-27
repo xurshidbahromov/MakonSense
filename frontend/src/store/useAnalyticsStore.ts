@@ -18,6 +18,18 @@ import { useBillingStore } from './useBillingStore';
 import { getCategoryLabelUz } from '../utils/categoryLabels';
 
 export type AppViewMode = 'landing' | 'app' | 'auth' | 'report';
+export type WorkspaceMode = 'home' | 'map';
+
+const ONBOARDING_KEY = 'makonsense_onboarding_done_v1';
+
+function loadOnboardingDone(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(ONBOARDING_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function resolveRouteFromWindow(): { view: AppViewMode; reportId: string | null } {
   if (typeof window === 'undefined') {
@@ -61,8 +73,8 @@ export interface LayerVisibility {
 export type SidebarTabKey = 'factors' | 'competitors' | 'traffic' | 'compare' | 'hotspots' | 'ai';
 
 const DEFAULT_COORDS: Coordinates = {
-  latitude: 41.3120,
-  longitude: 69.2800,
+  latitude: 41.2975,
+  longitude: 69.2765,
 };
 
 const DEFAULT_COMPARE_COORDS: Coordinates = {
@@ -126,6 +138,8 @@ interface AnalyticsState {
   basemapMode: 'light' | 'dark' | 'satellite';
   pitchMode: '2d' | '3d';
   currentView: AppViewMode;
+  workspaceMode: WorkspaceMode;
+  hasCompletedOnboarding: boolean;
   sharedReportId: string | null;
 
   // A/B Compare state
@@ -149,6 +163,9 @@ interface AnalyticsState {
   setBasemapMode: (mode: 'light' | 'dark' | 'satellite') => void;
   togglePitchMode: () => void;
   setCurrentView: (view: AppViewMode, reportId?: string | null) => void;
+  setWorkspaceMode: (mode: WorkspaceMode) => void;
+  completeOnboarding: () => void;
+  resetOnboarding: () => void;
   syncRouteFromWindow: () => void;
   setReportModalOpen: (open: boolean) => void;
   inspectPoint: (coords?: Coordinates) => Promise<void>;
@@ -183,12 +200,11 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
   reportModalOpen: false,
   auditReport: null,
   auditLoading: false,
-  basemapMode:
-    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-      ? 'dark'
-      : 'light',
+  basemapMode: 'satellite',
   pitchMode: '3d',
   currentView: initialRoute.view,
+  workspaceMode: 'map',
+  hasCompletedOnboarding: loadOnboardingDone(),
   sharedReportId: initialRoute.reportId,
 
   compareCoords: DEFAULT_COMPARE_COORDS,
@@ -217,6 +233,32 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
       currentView: view,
       sharedReportId: view === 'report' ? (reportId || get().sharedReportId) : null,
     });
+  },
+
+  setWorkspaceMode: (mode: WorkspaceMode) => {
+    set({ workspaceMode: mode });
+  },
+
+  completeOnboarding: () => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(ONBOARDING_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
+    }
+    set({ hasCompletedOnboarding: true });
+  },
+
+  resetOnboarding: () => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(ONBOARDING_KEY);
+      } catch {
+        // ignore storage errors
+      }
+    }
+    set({ hasCompletedOnboarding: false, workspaceMode: 'home' });
   },
 
   syncRouteFromWindow: () => {

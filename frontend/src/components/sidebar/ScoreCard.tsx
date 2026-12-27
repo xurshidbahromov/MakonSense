@@ -1,29 +1,30 @@
 import React, { useState } from 'react';
 import {
-  Coffee,
-  Pill,
-  ShoppingCart,
-  GraduationCap,
-  ShoppingBag,
   MapPin,
   Bookmark,
   Check,
+  PanelRightClose,
+  ChevronDown,
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { AnimatedCounter } from '../ui/AnimatedCounter';
 import { BusinessCategory } from '../../types';
 
-const CATEGORIES: { id: BusinessCategory; label: string; icon: React.ReactNode }[] = [
-  { id: 'cafe', label: 'Kafe', icon: <Coffee className="w-3 h-3 shrink-0" /> },
-  { id: 'pharmacy', label: 'Dorixona', icon: <Pill className="w-3 h-3 shrink-0" /> },
-  { id: 'supermarket', label: 'Market', icon: <ShoppingCart className="w-3 h-3 shrink-0" /> },
-  { id: 'school', label: "Ta'lim", icon: <GraduationCap className="w-3 h-3 shrink-0" /> },
-  { id: 'retail', label: 'Chakana', icon: <ShoppingBag className="w-3 h-3 shrink-0" /> },
+const CATEGORY_OPTIONS: { id: BusinessCategory; label: string }[] = [
+  { id: 'cafe', label: 'Kafe & HoReCa' },
+  { id: 'pharmacy', label: 'Dorixona' },
+  { id: 'supermarket', label: 'Supermarket' },
+  { id: 'school', label: 'Ta’lim markazi' },
+  { id: 'retail', label: 'Chakana savdo' },
 ];
 
-const RADII = [300, 500, 800, 1000];
+const RADII = [300, 500, 1000];
 
-export const ScoreCard: React.FC = () => {
+interface ScoreCardProps {
+  onCollapseDesktop?: () => void;
+}
+
+export const ScoreCard: React.FC<ScoreCardProps> = ({ onCollapseDesktop }) => {
   const {
     inspection,
     loading,
@@ -51,8 +52,7 @@ export const ScoreCard: React.FC = () => {
   );
 
   let accentColor = '#0E9F6E';
-  let statusPill =
-    'bg-[#0E9F6E]/10 text-[#057A55] dark:text-[#10B981]';
+  let statusPill = 'bg-[#0E9F6E]/10 text-[#057A55] dark:text-[#34D399]';
   let statusLabel = 'Yuqori salohiyat';
 
   if (score < 55) {
@@ -75,12 +75,12 @@ export const ScoreCard: React.FC = () => {
   };
 
   return (
-    <div className="space-y-3.5">
-      {/* 1. Crisp Location Title + Bookmark */}
-      <div className="flex items-start justify-between gap-2.5">
+    <div className="space-y-3">
+      {/* 1. Crisp Location Title + Save & Collapse Actions */}
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 text-[11px] text-[#6B726E] dark:text-[#8E9692]">
-            <MapPin className="w-3 h-3 text-[#6B726E] dark:text-[#8E9692] shrink-0" />
+          <div className="flex items-center gap-1.5 text-[11px] text-[#6B726E] dark:text-[#8E9399]">
+            <MapPin className="w-3 h-3 shrink-0" />
             <span className="truncate">
               {inspection?.context?.district_name || 'Toshkent sh.'}
             </span>
@@ -90,65 +90,69 @@ export const ScoreCard: React.FC = () => {
                 skan...
               </span>
             ) : inspection?.context?.is_live_osm ? (
-              <span
-                title={
-                  inspection?.context?.scanned_objects_count
-                    ? `OpenStreetMap: ${inspection.context.scanned_objects_count} ta real obyekt`
-                    : 'Live OpenStreetMap'
-                }
-                className="inline-flex items-center gap-1 text-[10px] font-mono text-[#0E9F6E] shrink-0"
-              >
+              <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#0E9F6E] shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E]" />
-                {inspection?.context?.scanned_objects_count
-                  ? `${inspection.context.scanned_objects_count} obyekt`
-                  : 'jonli'}
+                jonli
               </span>
             ) : null}
           </div>
 
-          <h2 className="text-[15.5px] font-bold text-[#111312] dark:text-[#F5F7F6] truncate tracking-[-0.02em] mt-0.5 select-text">
+          <h2 className="text-[15px] font-bold text-[#111312] dark:text-[#FAFAFA] truncate tracking-[-0.02em] mt-0.5 select-text">
             {inspection?.context?.location_label || 'Markaziy Nuqta'}
           </h2>
         </div>
 
-        <button
-          type="button"
-          onClick={handleSave}
-          aria-label={isAlreadySaved ? 'Manzil saqlangan' : 'Manzilni saqlash'}
-          title={isAlreadySaved ? 'Manzil saqlangan' : 'Manzilni saqlash'}
-          className={`press-scale w-8 h-8 rounded-full border flex items-center justify-center cursor-pointer shrink-0 select-none ${
-            isAlreadySaved || justSaved
-              ? 'bg-[#0E9F6E]/12 border-[#0E9F6E]/35 text-[#0E9F6E]'
-              : 'bg-black/[0.03] dark:bg-white/[0.04] border-black/[0.07] dark:border-white/[0.08] text-[#6B726E] hover:text-[#111312] dark:hover:text-white'
-          }`}
-        >
-          {justSaved ? (
-            <Check className="w-3.5 h-3.5" />
-          ) : (
-            <Bookmark className="w-3.5 h-3.5" fill={isAlreadySaved ? 'currentColor' : 'none'} />
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={handleSave}
+            aria-label={isAlreadySaved ? 'Manzil saqlangan' : 'Manzilni saqlash'}
+            title={isAlreadySaved ? 'Manzil saqlangan' : 'Manzilni saqlash'}
+            className={`press-scale w-8 h-8 rounded-full border flex items-center justify-center cursor-pointer select-none ${
+              isAlreadySaved || justSaved
+                ? 'bg-[#0E9F6E]/12 border-[#0E9F6E]/35 text-[#0E9F6E]'
+                : 'bg-black/[0.03] dark:bg-white/[0.04] border-black/[0.07] dark:border-white/[0.08] text-[#6B726E] hover:text-[#111312] dark:hover:text-white'
+            }`}
+          >
+            {justSaved ? (
+              <Check className="w-3.5 h-3.5" />
+            ) : (
+              <Bookmark className="w-3.5 h-3.5" fill={isAlreadySaved ? 'currentColor' : 'none'} />
+            )}
+          </button>
+
+          {onCollapseDesktop && (
+            <button
+              type="button"
+              onClick={onCollapseDesktop}
+              aria-label="Panelni yig‘ish va to‘liq xaritani ko‘rish"
+              title="Panelni yig‘ish"
+              className="hidden md:flex press-scale w-8 h-8 rounded-full border bg-black/[0.03] dark:bg-white/[0.04] border-black/[0.07] dark:border-white/[0.08] text-[#6B726E] hover:text-[#111312] dark:hover:text-white items-center justify-center cursor-pointer"
+            >
+              <PanelRightClose className="w-3.5 h-3.5" />
+            </button>
           )}
-        </button>
+        </div>
       </div>
 
-      {/* 2. Editorial Score + Flat Hairline KPI Strip (zero boxed-card clutter) */}
-      <div className="space-y-3">
+      {/* 2. Hero MakonScore + 3 Essential Flat KPIs */}
+      <div className="space-y-2.5">
         <div className="flex items-end justify-between gap-3">
           <div className="flex items-baseline gap-1.5 select-text">
-            <span className="text-[36px] leading-none font-extrabold tracking-[-0.04em] text-[#111312] dark:text-[#F5F7F6] font-mono tabular-nums">
+            <span className="text-[34px] leading-none font-extrabold tracking-[-0.04em] text-[#111312] dark:text-[#FAFAFA] font-mono tabular-nums">
               {loading ? '--' : <AnimatedCounter value={score} decimals={1} />}
             </span>
-            <span className="text-xs font-mono text-[#6B726E] dark:text-[#8E9692]">/ 100</span>
+            <span className="text-xs font-mono text-[#6B726E] dark:text-[#8E9399]">/ 100</span>
           </div>
 
           <span
             title={status}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${statusPill}`}
+            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${statusPill}`}
           >
             {statusLabel}
           </span>
         </div>
 
-        {/* Hairline Score Bar */}
         <div className="w-full h-1 rounded-full bg-black/[0.07] dark:bg-white/[0.08] overflow-hidden">
           <div
             className="h-full rounded-full"
@@ -160,81 +164,69 @@ export const ScoreCard: React.FC = () => {
           />
         </div>
 
-        {/* 3 Borderless Flat Hairline KPIs */}
-        <div className="grid grid-cols-3 divide-x divide-black/[0.07] dark:divide-white/[0.08] pt-1 select-text">
+        <div className="grid grid-cols-3 divide-x divide-black/[0.07] dark:divide-white/[0.08] pt-0.5 select-text">
           <div className="pr-2.5">
-            <div className="text-[10px] text-[#6B726E] dark:text-[#8E9692] select-none">Kunlik oqim</div>
-            <div className="text-[13px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#F5F7F6] whitespace-nowrap mt-0.5">
+            <div className="text-[10px] text-[#6B726E] dark:text-[#8E9399] select-none">Kunlik oqim</div>
+            <div className="text-[12.5px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#FAFAFA] whitespace-nowrap mt-0.5">
               {(fin?.daily_foot_traffic || 12400).toLocaleString()}
             </div>
           </div>
           <div className="px-2.5">
-            <div className="text-[10px] text-[#6B726E] dark:text-[#8E9692] select-none">Oylik tushum</div>
-            <div className="text-[13px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#F4F4F5] whitespace-nowrap mt-0.5">
+            <div className="text-[10px] text-[#6B726E] dark:text-[#8E9399] select-none">Oylik tushum</div>
+            <div className="text-[12.5px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#FAFAFA] whitespace-nowrap mt-0.5">
               ${revMinK}k–${revMaxK}k
             </div>
           </div>
           <div className="pl-2.5">
-            <div className="text-[10px] text-[#6B726E] dark:text-[#8E9692] select-none">Qoplash (ROI)</div>
-            <div className="text-[13px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#F5F7F6] whitespace-nowrap mt-0.5">
+            <div className="text-[10px] text-[#6B726E] dark:text-[#8E9399] select-none">Qoplash</div>
+            <div className="text-[12.5px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#FAFAFA] whitespace-nowrap mt-0.5">
               ~{fin?.payback_months || 11.2} oy
             </div>
           </div>
         </div>
       </div>
 
-      {/* 3. Clean Category & Radius Controls */}
-      <div className="space-y-2 pt-2.5 border-t border-black/[0.06] dark:border-white/[0.07] select-none">
-        <div className="grid grid-cols-5 gap-1" role="group" aria-label="Biznes toifasi">
-          {CATEGORIES.map((cat) => {
-            const isSelected = category === cat.id;
+      {/* 3. Single Compact Control Row: Category Select + Radius Switch */}
+      <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-black/[0.06] dark:border-white/[0.07] select-none">
+        <div className="relative flex-1 max-w-[170px]">
+          <select
+            aria-label="Biznes toifasi"
+            value={category}
+            onChange={(e) => setCategory(e.target.value as BusinessCategory)}
+            className="w-full h-8 pl-2.5 pr-7 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.06] dark:border-white/[0.08] text-xs font-semibold text-[#111312] dark:text-[#F4F4F5] appearance-none cursor-pointer focus:outline-none focus:border-black/25 dark:focus:border-white/25"
+          >
+            {CATEGORY_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id} className="bg-white dark:bg-[#141619] text-[#111312] dark:text-white">
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="w-3.5 h-3.5 text-[#6B726E] pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
+        </div>
+
+        <div
+          className="flex items-center gap-0.5 bg-black/[0.04] dark:bg-white/[0.05] p-0.5 rounded-lg"
+          role="group"
+          aria-label="Tahlil radiusi"
+        >
+          {RADII.map((r) => {
+            const isSelected = radiusMeters === r || (r === 1000 && radiusMeters === 800);
             return (
               <button
-                key={cat.id}
+                key={r}
                 type="button"
                 aria-pressed={isSelected}
-                onClick={() => setCategory(cat.id)}
-                className={`press-scale flex items-center justify-center gap-1 px-1 py-1.5 rounded-lg text-[10.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                onClick={() => setRadiusMeters(r)}
+                className={`press-scale px-2 py-1 rounded-md text-[10.5px] font-mono tabular-nums font-semibold cursor-pointer ${
                   isSelected
-                    ? 'bg-[#111312] text-white dark:bg-[#F5F7F6] dark:text-[#111312]'
-                    : 'bg-transparent text-[#5C635F] dark:text-[#9CA3AF] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] hover:text-[#111312] dark:hover:text-white'
+                    ? 'bg-[#F6F7F6] dark:bg-[#23272B] text-[#111312] dark:text-white shadow-xs'
+                    : 'text-[#6B726E] dark:text-[#8E9399] hover:text-[#111312] dark:hover:text-white'
                 }`}
               >
-                <span className={isSelected ? 'text-current opacity-85' : 'text-[#7A807C]'}>{cat.icon}</span>
-                <span>{cat.label}</span>
+                {r === 1000 ? '1km' : `${r}m`}
               </button>
             );
           })}
-        </div>
-
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-medium text-[#6B726E] dark:text-[#8E9692] whitespace-nowrap">
-            Tahlil radiusi
-          </span>
-          <div
-            className="flex items-center gap-0.5 bg-black/[0.04] dark:bg-white/[0.05] p-0.5 rounded-lg"
-            role="group"
-            aria-label="Izoxrona radiusi"
-          >
-            {RADII.map((r) => {
-              const isSelected = radiusMeters === r;
-              return (
-                <button
-                  key={r}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => setRadiusMeters(r)}
-                  className={`press-scale px-2.5 py-0.5 rounded-md text-[11px] font-mono tabular-nums font-semibold cursor-pointer ${
-                    isSelected
-                      ? 'bg-white dark:bg-[#23272B] text-[#111312] dark:text-white shadow-xs'
-                      : 'text-[#6B726E] dark:text-[#8E9692] hover:text-[#111312] dark:hover:text-white'
-                  }`}
-                >
-                  {r}m
-                </button>
-              );
-            })}
-          </div>
         </div>
       </div>
     </div>

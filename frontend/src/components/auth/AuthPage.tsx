@@ -60,7 +60,7 @@ function validateIdentifier(value: string): string | undefined {
 }
 
 export const AuthPage: React.FC = () => {
-  const { setCurrentView } = useAnalyticsStore();
+  const { setCurrentView, setWorkspaceMode } = useAnalyticsStore();
   const { authMode, setAuthMode, login, register, loginWithSocial, continueAsGuest } = useAuthStore();
 
   const [name, setName] = useState('');
@@ -162,6 +162,7 @@ export const AuthPage: React.FC = () => {
         return;
       }
 
+      setWorkspaceMode('home');
       setCurrentView('app');
     } catch {
       setFormError('Kutilmagan xatolik yuz berdi. Qaytadan urinib ko‘ring.');
@@ -175,6 +176,7 @@ export const AuthPage: React.FC = () => {
     setFormError(null);
     try {
       await loginWithSocial(provider);
+      setWorkspaceMode('home');
       setCurrentView('app');
     } catch {
       setFormError('Ijtimoiy tarmoq orqali kirishda xatolik yuz berdi.');
@@ -185,6 +187,7 @@ export const AuthPage: React.FC = () => {
 
   const handleGuest = () => {
     continueAsGuest();
+    setWorkspaceMode('home');
     setCurrentView('app');
   };
 
