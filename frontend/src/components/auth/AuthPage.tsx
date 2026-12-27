@@ -235,8 +235,7 @@ export const AuthPage: React.FC = () => {
 
           {/* Bottom Quiet Editorial Statement (Single Focal Point, Zero Clutter) */}
           <div className="relative z-10 max-w-sm space-y-2.5">
-            <div className="inline-flex items-center gap-2 text-[11px] font-mono text-white/75">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+            <div className="text-[11px] font-mono text-white/75">
               <span>{plate.coords} · {plate.label}</span>
             </div>
             <h2 className="text-2xl xl:text-[28px] font-bold tracking-[-0.03em] leading-[1.15] text-white">

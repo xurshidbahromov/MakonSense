@@ -138,8 +138,7 @@ export const PricingSection: React.FC = () => {
 
           {/* TIER 2: Pro B2B SaaS (Recommended) */}
           <div className="relative p-7 sm:p-8 rounded-3xl bg-[#111315] dark:bg-[#14171A] text-white border border-black/20 dark:border-white/15 shadow-2xl shadow-black/15 dark:shadow-black/50 flex flex-col justify-between">
-            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-[#111312] dark:bg-[#F4F4F5] text-white dark:text-[#0A0B0C] border border-white/15 dark:border-black/10 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-lg">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E]" />
+            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-[#111312] dark:bg-[#F4F4F5] text-white dark:text-[#0A0B0C] border border-white/15 dark:border-black/10 text-[10px] font-mono font-bold uppercase tracking-wider shadow-lg">
               <span>Eng Ommabop · Tavsiya</span>
             </div>
 

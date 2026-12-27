@@ -317,9 +317,8 @@ export const WorkspaceHome: React.FC = () => {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
 
-                  <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#111312]/80 backdrop-blur-md border border-white/15 text-white font-mono text-xs font-bold flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
-                    <span>{spot.score.toFixed(1)}</span>
+                  <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#111312]/80 backdrop-blur-md border border-white/15 text-white font-mono text-xs font-bold">
+                    {spot.score.toFixed(1)}
                   </div>
 
                   <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2 text-white">

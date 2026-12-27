@@ -70,9 +70,8 @@ export const WorkspaceView: React.FC = () => {
           aria-label="Panelni ochish"
           className="hidden md:flex fixed z-20 top-[74px] right-4 h-11 px-4 rounded-full spatial-glass-island items-center gap-2.5 hover:border-black/25 dark:hover:border-white/25 transition-colors cursor-pointer"
         >
-          <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#111312] dark:text-white">
-            <span className="w-2 h-2 rounded-full bg-[#0E9F6E]" />
-            <span>{hasSelectedPoint ? score.toFixed(1) : 'Yo‘riqnoma'}</span>
+          <span className="font-mono text-xs font-bold text-[#111312] dark:text-white">
+            {hasSelectedPoint ? score.toFixed(1) : 'Yo‘riqnoma'}
           </span>
           {hasSelectedPoint && (
             <span className="text-xs font-medium text-[#5C635F] dark:text-[#A1A1AA] max-w-[160px] truncate">
@@ -113,12 +112,9 @@ export const WorkspaceView: React.FC = () => {
                 </span>
               </>
             ) : (
-              <>
-                <span className="w-2 h-2 rounded-full bg-[#0E9F6E] shrink-0" />
-                <span className="text-xs font-semibold truncate">
-                  Xaritadan istalgan nuqtani bosing
-                </span>
-              </>
+              <span className="text-xs font-semibold truncate">
+                Xaritadan istalgan nuqtani bosing
+              </span>
             )}
           </div>
           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5C635F] dark:text-[#A1A1AA] shrink-0">

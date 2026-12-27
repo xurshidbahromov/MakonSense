@@ -154,15 +154,10 @@ export const RoiCalculator: React.FC = () => {
             <ArrowRight className="w-4 h-4 text-white/80 group-hover:text-white dark:text-[#111111]/80 dark:group-hover:text-[#111111] transition-transform duration-200 ease-out group-hover:translate-x-1" />
           </button>
 
-          <div className="flex items-center gap-6 text-xs text-neutral-600 dark:text-neutral-400">
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E]" />
-              Karta raqami shart emas
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E]" />
-              Ro'yxatdan o'tish shart emas
-            </span>
+          <div className="flex items-center gap-4 text-xs text-neutral-600 dark:text-neutral-400">
+            <span>Karta raqami shart emas</span>
+            <span className="opacity-40">·</span>
+            <span>Ro'yxatdan o'tish shart emas</span>
           </div>
         </div>
 

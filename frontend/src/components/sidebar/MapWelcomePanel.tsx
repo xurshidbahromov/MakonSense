@@ -50,8 +50,7 @@ export const MapWelcomePanel: React.FC<MapWelcomePanelProps> = ({ onCollapseDesk
       <div className="p-4 sm:p-5 border-b border-black/[0.07] dark:border-white/[0.08] bg-white/25 dark:bg-white/[0.02] space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 text-[10.5px] font-mono text-[#6B726E] dark:text-[#8E9399]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E]" />
+            <div className="text-[10.5px] font-mono text-[#6B726E] dark:text-[#8E9399]">
               <span>Sputnik tahlilga tayyor</span>
             </div>
             <h2 className="mt-1 text-lg font-bold tracking-[-0.025em] text-[#111312] dark:text-[#FAFAFA]">

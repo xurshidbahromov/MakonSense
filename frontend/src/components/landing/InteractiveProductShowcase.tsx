@@ -200,9 +200,8 @@ export const InteractiveProductShowcase: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono text-[#525855] dark:text-[#A1A1AA] font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E]" />
-              <span>Jonli interaktiv namuna</span>
+            <span className="text-[10.5px] font-mono text-[#525855] dark:text-[#A1A1AA] font-medium">
+              Jonli interaktiv namuna
             </span>
           </div>
         </div>
@@ -304,11 +303,6 @@ export const InteractiveProductShowcase: React.FC = () => {
                       : 'z-10 bg-[#121416]/78 text-white/95 border border-white/20 backdrop-blur-md hover:bg-[#121416]/95 hover:border-white/40 hover:scale-105 shadow-md'
                   }`}
                 >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                      isSelected ? 'bg-[#10B981]' : 'bg-white/55'
-                    }`}
-                  />
                   <span className="whitespace-nowrap">{hub.shortLabel}</span>
                   <span
                     className={`font-mono tabular-nums text-[10px] font-bold ${

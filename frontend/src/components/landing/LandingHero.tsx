@@ -35,9 +35,8 @@ export const LandingHero: React.FC = () => {
           transition={{ duration: 0.35 }}
           className="mb-6"
         >
-          <span className="inline-flex items-center gap-2 text-xs font-medium text-[#525855] dark:text-[#A1A1AA] bg-[#F5F6F5]/90 dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.09] rounded-full px-3.5 py-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E]" />
-            <span>O‘zbekiston tijoriy joylashuv tahlili platformasi</span>
+          <span className="inline-flex items-center text-xs font-medium text-[#525855] dark:text-[#A1A1AA] bg-[#F5F6F5]/90 dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.09] rounded-full px-3.5 py-1.5">
+            O‘zbekiston tijoriy joylashuv tahlili platformasi
           </span>
         </motion.div>
 

@@ -477,8 +477,7 @@ export const LandingNavbar: React.FC = () => {
                 </div>
 
                 <div className="pt-1.5 border-t border-black/[0.04] dark:border-white/[0.06] text-[11px] text-neutral-500 dark:text-neutral-400 px-2 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 font-medium text-neutral-500 dark:text-neutral-400">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E]" />
+                  <span className="font-medium text-neutral-500 dark:text-neutral-400">
                     208 ta tuman fazoviy monitoringda
                   </span>
                   <span className="font-mono text-[10px] text-[#111111] dark:text-[#FDFDFD] font-bold bg-white/60 dark:bg-white/[0.08] backdrop-blur-sm border border-white/70 dark:border-white/[0.1] px-2 py-0.5 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-none">

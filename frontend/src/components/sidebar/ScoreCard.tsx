@@ -90,14 +90,12 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ onCollapseDesktop }) => {
               {inspection?.context?.district_name || 'Toshkent sh.'}
             </span>
             {osmScanning ? (
-              <span className="inline-flex items-center gap-1 text-[10px] font-mono text-amber-600 dark:text-amber-400 shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                skan...
+              <span className="text-[10px] font-mono text-amber-600 dark:text-amber-400 shrink-0">
+                · skan...
               </span>
             ) : inspection?.context?.is_live_osm ? (
-              <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#0E9F6E] shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E]" />
-                jonli
+              <span className="text-[10px] font-mono text-[#0E9F6E] shrink-0">
+                · jonli
               </span>
             ) : null}
           </div>

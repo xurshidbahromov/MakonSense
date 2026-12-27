@@ -160,8 +160,7 @@ export const IndustrySolutions: React.FC = () => {
         {/* Section Heading & Subtitle */}
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-12">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 mb-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E]" />
+            <div className="mb-3">
               <span className="font-mono text-xs tracking-[0.18em] uppercase text-neutral-500 dark:text-neutral-400 font-semibold">
                 Soha Yechimlari
               </span>
@@ -229,8 +228,7 @@ export const IndustrySolutions: React.FC = () => {
               </div>
               <div className="w-[1px] h-8 bg-black/[0.08] dark:bg-white/[0.1]" />
               <div className="text-left">
-                <span className="inline-flex items-center gap-1.5 font-medium text-xs text-[#111111] dark:text-[#FDFDFD]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E] animate-pulse" />
+                <span className="font-medium text-xs text-[#111111] dark:text-[#FDFDFD]">
                   {active.scoreVerdict}
                 </span>
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">Fazoviy AI bahosi</p>
@@ -314,8 +312,7 @@ export const IndustrySolutions: React.FC = () => {
                   <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-neutral-500 dark:text-neutral-400 font-semibold whitespace-nowrap">
                     Soatlik trafik
                   </p>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] text-[#0E9F6E] bg-[#0E9F6E]/10 px-2.5 py-1 rounded-full font-medium whitespace-nowrap flex-shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E] animate-pulse" />
+                  <span className="font-mono text-[10.5px] text-[#0E9F6E] bg-[#0E9F6E]/10 px-2.5 py-1 rounded-full font-medium whitespace-nowrap flex-shrink-0">
                     Jonli
                   </span>
                 </div>
@@ -353,10 +350,7 @@ export const IndustrySolutions: React.FC = () => {
 
               {/* Peak indicator highlight */}
               <div className="mt-5 pt-3.5 border-t border-black/[0.04] dark:border-white/[0.05] flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#0E9F6E] flex-shrink-0 animate-pulse" />
-                  <span className="text-neutral-500 dark:text-neutral-400 font-normal">Pik soatlar:</span>
-                </div>
+                <span className="text-neutral-500 dark:text-neutral-400 font-normal">Pik soatlar:</span>
                 <span className="font-mono text-xs font-semibold text-[#111111] dark:text-[#FDFDFD]">
                   {active.peakHours}
                 </span>

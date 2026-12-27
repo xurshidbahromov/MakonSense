@@ -234,8 +234,7 @@ export const LandingFooter: React.FC = () => {
             </p>
 
             <div className="flex items-center gap-6">
-              <span className="hidden sm:inline-flex items-center gap-2 font-mono text-[11px] text-neutral-700 dark:text-neutral-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E] animate-pulse" />
+              <span className="hidden sm:inline-flex items-center font-mono text-[11px] text-neutral-700 dark:text-neutral-300">
                 O'zbekiston · 14 hudud · 524,476+ bino
               </span>
 
