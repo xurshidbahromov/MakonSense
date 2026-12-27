@@ -1,26 +1,40 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
   Eye,
   EyeOff,
-  Lock,
-  Mail,
-  User,
   Sun,
   Moon,
   AlertCircle,
-  ShieldCheck,
-  CheckCircle2,
-  LogIn,
-  UserPlus,
+  Check,
 } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
-import { AuthSphereVisual } from './AuthSphereVisual';
-import { AmbientBackground } from '../ui/AmbientBackground';
-import { AnimatedTabs } from '../ui/AnimatedTabs';
+import { initThemeFromStorage, toggleThemeWithoutSmear } from '../../utils/themeUtils';
+
+interface FieldErrors {
+  name?: string;
+  emailOrPhone?: string;
+  password?: string;
+}
+
+function validateIdentifier(value: string): string | undefined {
+  const v = value.trim();
+  if (!v) return 'Email yoki telefon raqamingizni kiriting.';
+  const looksEmail = v.includes('@');
+  if (looksEmail) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+      return 'Email manzili noto‘g‘ri ko‘rinadi (masalan: ism@domen.uz).';
+    }
+    return undefined;
+  }
+  const digits = v.replace(/[\s()+-]/g, '');
+  if (!/^\d{9,15}$/.test(digits)) {
+    return 'To‘g‘ri email yoki telefon raqami kiriting (masalan: +998 90 123 45 67).';
+  }
+  return undefined;
+}
 
 export const AuthPage: React.FC = () => {
   const { setCurrentView } = useAnalyticsStore();
@@ -31,47 +45,97 @@ export const AuthPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [touched, setTouched] = useState<{ name?: boolean; emailOrPhone?: boolean; password?: boolean }>({});
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [recoverySent, setRecoverySent] = useState(false);
 
-  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'));
+  const [isDark, setIsDark] = useState(() => initThemeFromStorage());
 
-  const toggleTheme = () => {
-    const next = !isDark;
+  const handleToggleTheme = () => {
+    const next = toggleThemeWithoutSmear(!isDark);
     setIsDark(next);
-    if (next) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('makonsense_theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('makonsense_theme', 'light');
+  };
+
+  const switchMode = (nextMode: 'login' | 'register') => {
+    setAuthMode(nextMode);
+    setFormError(null);
+    setFieldErrors({});
+    setTouched({});
+    setRecoveryMode(false);
+    setRecoverySent(false);
+  };
+
+  const validateField = (field: keyof FieldErrors, value: string): string | undefined => {
+    if (field === 'name' && authMode === 'register') {
+      if (value.trim().length < 2) return 'Ismingiz kamida 2 ta harfdan iborat bo‘lsin.';
     }
+    if (field === 'emailOrPhone') {
+      return validateIdentifier(value);
+    }
+    if (field === 'password') {
+      if (value.length < 6) return 'Parol kamida 6 ta belgidan iborat bo‘lishi kerak.';
+    }
+    return undefined;
+  };
+
+  const handleBlur = (field: keyof FieldErrors, value: string) => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    setFieldErrors((prev) => ({ ...prev, [field]: validateField(field, value) }));
+  };
+
+  const handleRecoverySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const idError = validateIdentifier(emailOrPhone);
+    if (idError) {
+      setTouched((prev) => ({ ...prev, emailOrPhone: true }));
+      setFieldErrors((prev) => ({ ...prev, emailOrPhone: idError }));
+      return;
+    }
+    setFieldErrors({});
+    setRecoverySent(true);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
+    setFormError(null);
+
+    const nextErrors: FieldErrors = {
+      name: authMode === 'register' ? validateField('name', name) : undefined,
+      emailOrPhone: validateField('emailOrPhone', emailOrPhone),
+      password: validateField('password', password),
+    };
+
+    if (nextErrors.name || nextErrors.emailOrPhone || nextErrors.password) {
+      setTouched({ name: true, emailOrPhone: true, password: true });
+      setFieldErrors(nextErrors);
+      return;
+    }
+
+    setFieldErrors({});
     setLoading(true);
 
     try {
-      if (authMode === 'register') {
-        const res = await register(name, emailOrPhone, password);
-        if (!res.success) {
-          setError(res.error || "Ro'yxatdan o'tishda xatolik yuz berdi");
-          setLoading(false);
-          return;
-        }
-      } else {
-        const res = await login(emailOrPhone, password);
-        if (!res.success) {
-          setError(res.error || 'Kirishda xatolik yuz berdi');
-          setLoading(false);
-          return;
-        }
+      const res =
+        authMode === 'register'
+          ? await register(name, emailOrPhone, password)
+          : await login(emailOrPhone, password);
+
+      if (!res.success) {
+        setFormError(
+          res.error ||
+            (authMode === 'register'
+              ? 'Ro‘yxatdan o‘tishda xatolik yuz berdi.'
+              : 'Email/telefon yoki parol noto‘g‘ri.')
+        );
+        setLoading(false);
+        return;
       }
 
       setCurrentView('app');
     } catch {
-      setError('Kutilmagan xatolik yuz berdi, qaytadan urinib ko‘ring');
+      setFormError('Kutilmagan xatolik yuz berdi. Qaytadan urinib ko‘ring.');
     } finally {
       setLoading(false);
     }
@@ -79,12 +143,12 @@ export const AuthPage: React.FC = () => {
 
   const handleSocialAuth = async (provider: 'google' | 'telegram') => {
     setLoading(true);
-    setError(null);
+    setFormError(null);
     try {
       await loginWithSocial(provider);
       setCurrentView('app');
     } catch {
-      setError('Ijtimoiy tarmoq orqali kirishda xatolik');
+      setFormError('Ijtimoiy tarmoq orqali kirishda xatolik yuz berdi.');
     } finally {
       setLoading(false);
     }
@@ -95,362 +159,475 @@ export const AuthPage: React.FC = () => {
     setCurrentView('app');
   };
 
+  const isPasswordValid = password.length >= 6;
+
   return (
-    <div className="h-screen w-screen overflow-hidden flex bg-[#FDFDFD] dark:bg-[#111111] text-[#111111] dark:text-[#FDFDFD] font-sans selection:bg-[#0E9F6E]/20 relative">
-      {/* Reusable Landing Page Ambient Atmosphere (fixed at z-0) */}
-      <AmbientBackground fixed={false} intensity="subtle" />
-
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden w-full flex bg-[#ECEEEB] dark:bg-[#0A0B0C] text-[#111312] dark:text-[#F4F4F5] font-sans selection:bg-[#0E9F6E]/20">
       {/* ========================================================= */}
-      {/* LEFT COLUMN: SWISS ARTISTIC BRAND VISUAL (ZERO SCROLL)    */}
+      {/* LEFT PANEL: FIXED VIEWPORT SATELLITE PLATE (DESKTOP ONLY) */}
       {/* ========================================================= */}
-      <div className="hidden lg:flex lg:w-1/2 h-screen overflow-hidden relative flex-col justify-between p-6 sm:p-8 xl:p-12 select-none bg-transparent">
+      <aside className="hidden lg:flex lg:w-[46%] xl:w-[48%] lg:h-screen lg:sticky lg:top-0 p-4 select-none shrink-0">
+        <div className="relative w-full h-full rounded-[24px] overflow-hidden bg-[#111315] border border-black/[0.08] dark:border-white/[0.08] flex flex-col justify-between p-8">
+          {/* Real Nadir Satellite Aerial View of Central Tashkent */}
+          <img
+            src="/images/tashkent-satellite.jpg"
+            alt="Toshkent markazi sputnik ko‘rinishi"
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none brightness-[0.82] contrast-[1.06] saturate-[0.68] dark:brightness-[0.42] dark:contrast-[1.15] dark:saturate-[0.25]"
+          />
 
-        {/* Top: Logo */}
-        <div className="relative z-10 flex items-center justify-between flex-shrink-0">
+          {/* Clean Top & Bottom Readability Scrims */}
           <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(10,11,12,0.52) 0%, rgba(10,11,12,0.12) 38%, rgba(10,11,12,0.28) 62%, rgba(10,11,12,0.82) 100%)',
+            }}
+          />
+
+          {/* Top Brand Lockup */}
+          <div className="relative z-10">
+            <button
+              type="button"
+              onClick={() => setCurrentView('landing')}
+              className="inline-flex items-center gap-2.5 cursor-pointer group"
+            >
+              <img
+                src="/brand/logo_icon_white.png"
+                alt="MakonSense"
+                className="h-7 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+              />
+              <span className="text-base font-bold tracking-tight text-white">MakonSense</span>
+            </button>
+          </div>
+
+          {/* Bottom Quiet Editorial Statement (Single Focal Point, Zero Clutter) */}
+          <div className="relative z-10 max-w-sm space-y-2.5">
+            <div className="inline-flex items-center gap-2 text-[11px] font-mono text-white/75">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+              <span>41.3120°N, 69.2800°E · TOSHKENT</span>
+            </div>
+            <h2 className="text-2xl xl:text-[28px] font-bold tracking-[-0.03em] leading-[1.15] text-white">
+              Aniq raqamlar bilan joylashuv tanlang.
+            </h2>
+            <p className="text-xs sm:text-[13px] text-white/70 leading-relaxed">
+              O‘zbekiston bo‘ylab 524,000+ bino, piyoda oqimi va raqobatchilar tahlili.
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      {/* ========================================================= */}
+      {/* RIGHT PANEL: FOCUSED SINGLE-COLUMN AUTH FORM              */}
+      {/* ========================================================= */}
+      <main className="flex-1 min-h-screen lg:min-h-0 lg:h-screen lg:overflow-y-auto flex flex-col justify-between px-6 py-5 sm:px-10 sm:py-6">
+        {/* Minimal Top Navigation */}
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
             onClick={() => setCurrentView('landing')}
-            className="flex items-center gap-2.5 cursor-pointer group"
+            className="flex lg:hidden items-center gap-2 cursor-pointer"
           >
             <img
-              src="/brand/logo_icon.png"
-              alt="MakonSense Icon"
-              className="h-8 w-auto object-contain drop-shadow-[0_2px_12px_rgba(14,159,110,0.45)] transition-transform duration-200 group-hover:scale-105"
+              src={isDark ? '/brand/logo_icon_white.png' : '/brand/logo_icon.png'}
+              alt="MakonSense"
+              className="h-6 w-auto object-contain"
             />
-            <span className="text-xl font-bold tracking-tight text-[#111111] dark:text-white">MakonSense</span>
-            <span className="text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#0E9F6E]/15 text-[#0E9F6E] border border-[#0E9F6E]/30 font-semibold">
-              Spatial AI
-            </span>
-          </div>
-        </div>
+            <span className="font-bold text-sm tracking-tight">MakonSense</span>
+          </button>
 
-        {/* Center: Hypnotic Minimal 3D Visual & Serene Editorial Copy */}
-        <div className="relative z-10 my-auto flex flex-col items-center text-center px-4 max-w-md mx-auto">
-          {/* Calm, Floating 3D Visual */}
-          <div className="w-[280px] h-[280px] xl:w-[320px] xl:h-[320px] relative mb-5">
-            <AuthSphereVisual mode={authMode} />
-          </div>
-
-          <AnimatePresence mode="wait">
-            {authMode === 'login' ? (
-              <motion.div
-                key="login-copy"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2 }}
-                className="flex flex-col items-center"
-              >
-                <h1 className="text-2xl xl:text-3xl font-bold tracking-[-0.03em] leading-[1.2] text-[#111111] dark:text-white">
-                  Sessiyaga xavfsiz <br />
-                  <span className="text-[#0E9F6E]">qaytish.</span>
-                </h1>
-
-                <p className="mt-3 text-xs xl:text-sm text-neutral-500 dark:text-neutral-400 max-w-sm leading-relaxed">
-                  Saqlangan tahlillar, hududiy ko'rsatkichlar va biznes auditlariga darhol kiring.
-                </p>
-
-                {/* Minimal Metric Ticker Pill */}
-                <div className="mt-6 inline-flex items-center gap-3 px-4 py-2 rounded-full bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.08] text-xs font-mono text-neutral-600 dark:text-neutral-300">
-                  <span>256-bit SSL</span>
-                  <span className="w-1 h-1 rounded-full bg-[#0E9F6E]" />
-                  <span>Tezkor kirish</span>
-                  <span className="w-1 h-1 rounded-full bg-[#0E9F6E]" />
-                  <span className="text-[#0E9F6E] font-semibold">Doimiy sessiya</span>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="register-copy"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2 }}
-                className="flex flex-col items-center"
-              >
-                <h1 className="text-2xl xl:text-3xl font-bold tracking-[-0.03em] leading-[1.2] text-[#111111] dark:text-white">
-                  Joylashuv qarorlarida <br />
-                  <span className="text-[#0E9F6E]">yangi standart.</span>
-                </h1>
-
-                <p className="mt-3 text-xs xl:text-sm text-neutral-500 dark:text-neutral-400 max-w-sm leading-relaxed">
-                  O'zbekiston bo'ylab 524,000+ bino, piyodalar tranziti va raqobatchilar tahlili bir platformada.
-                </p>
-
-                {/* Minimal Metric Ticker Pill */}
-                <div className="mt-6 inline-flex items-center gap-3 px-4 py-2 rounded-full bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.08] text-xs font-mono text-neutral-600 dark:text-neutral-300">
-                  <span>524k+ bino</span>
-                  <span className="w-1 h-1 rounded-full bg-[#0E9F6E]" />
-                  <span>14 hudud</span>
-                  <span className="w-1 h-1 rounded-full bg-[#0E9F6E]" />
-                  <span className="text-[#0E9F6E] font-semibold">94.2% aniqlik</span>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Bottom: Quiet Status */}
-        <div className="relative z-10 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400 pt-4 border-t border-black/[0.06] dark:border-white/[0.06] flex-shrink-0">
-          <span className="font-mono text-[11px]">Toshkent · Samarqand · Farg'ona · Buxoro</span>
-          <div className="flex items-center gap-1.5 text-[11px] text-[#0E9F6E]">
-            <CheckCircle2 size={13} />
-            <span>Rasmiy tahlil</span>
-          </div>
-        </div>
-      </div>
-
-      {/* ========================================================= */}
-      {/* RIGHT COLUMN: REFINED CRISP FORM (50% WIDTH, PERFECT FIT)  */}
-      {/* ========================================================= */}
-      <div className="relative z-10 w-full lg:w-1/2 h-screen overflow-y-auto flex flex-col justify-between p-6 sm:p-8 xl:p-12">
-        {/* Top Controls */}
-        <div className="flex items-center justify-between flex-shrink-0">
-          <div
-            onClick={() => setCurrentView('landing')}
-            className="flex lg:hidden items-center gap-2 cursor-pointer select-none"
-          >
-            <img src="/brand/logo_icon.png" alt="MakonSense Icon" className="h-7 w-auto object-contain" />
-            <span className="font-bold text-base tracking-tight text-[#111111] dark:text-white">MakonSense</span>
-          </div>
-
-          <div className="flex items-center gap-2.5 ml-auto">
+          <div className="flex items-center gap-2 ml-auto">
             <button
+              type="button"
               onClick={() => setCurrentView('landing')}
-              className="inline-flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white px-3.5 py-1.5 rounded-full bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] border border-black/[0.06] dark:border-white/[0.08] transition-all duration-200 cursor-pointer group"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-medium text-[#525855] dark:text-[#A1A1AA] hover:text-[#111312] dark:hover:text-white bg-black/[0.04] hover:bg-black/[0.07] dark:bg-white/[0.05] dark:hover:bg-white/[0.09] transition-colors cursor-pointer"
             >
-              <ArrowLeft size={13} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
+              <ArrowLeft className="w-3.5 h-3.5" />
               <span>Bosh sahifa</span>
             </button>
 
             <button
-              onClick={toggleTheme}
-              className="w-8 h-8 rounded-full bg-black/[0.04] hover:bg-black/[0.08] dark:bg-[#1E1E22] dark:hover:bg-[#2A2A30] border border-black/[0.08] dark:border-white/[0.14] flex items-center justify-center text-neutral-600 dark:text-neutral-200 transition-all cursor-pointer shadow-xs"
-              title="Mavzu rejimi"
+              type="button"
+              onClick={handleToggleTheme}
+              aria-label={isDark ? 'Yorug‘ rejimga o‘tish' : 'Tungi rejimga o‘tish'}
+              className="w-9 h-9 rounded-full bg-black/[0.04] hover:bg-black/[0.07] dark:bg-white/[0.05] dark:hover:bg-white/[0.09] flex items-center justify-center text-[#525855] dark:text-[#A1A1AA] hover:text-[#111312] dark:hover:text-white transition-colors cursor-pointer"
             >
-              {isDark ? <Moon size={14} className="text-[#0E9F6E]" /> : <Sun size={14} className="text-amber-500" />}
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
-        {/* Center: The Form */}
-        <div className="my-auto py-2 w-full max-w-[450px] mx-auto">
-          {/* Header */}
-          <div className="mb-4">
-            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#0E9F6E] font-semibold">
-              {authMode === 'login' ? 'TIZIMGA KIRISH' : "RO'YXATDAN O'TISH"}
-            </span>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-[#111111] dark:text-[#FDFDFD]">
-              {authMode === 'login' ? 'Xush kelibsiz' : 'Yangi hisob yarating'}
-            </h2>
-            <p className="mt-1 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
-              {authMode === 'login'
-                ? "Lokatsiyalaringiz va tahlillarni ko'rish uchun kiring."
-                : "Bir zumda O'zbekiston fazoviy tahlil platformasiga kiring."}
-            </p>
-          </div>
+        {/* Centered Form Container */}
+        <div className="w-full max-w-[380px] mx-auto my-auto py-4">
+          {recoveryMode ? (
+            /* ---- Inline Password Recovery View (Replaces native alert()) ---- */
+            <div>
+              <button
+                type="button"
+                onClick={() => {
+                  setRecoveryMode(false);
+                  setRecoverySent(false);
+                  setFieldErrors({});
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white mb-6 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Kirishga qaytish</span>
+              </button>
 
-          {/* Segmented Liquid Switcher Tabs (React Bits AnimatedTabs with Framer Motion spring physics) */}
-          <AnimatedTabs
-            tabs={[
-              { id: 'login', label: 'Kirish', icon: LogIn },
-              { id: 'register', label: "Ro'yxatdan o'tish", icon: UserPlus },
-            ]}
-            activeId={authMode}
-            onChange={(id) => {
-              setAuthMode(id as 'login' | 'register');
-              setError(null);
-            }}
-            layoutId="auth-tab-pill"
-            fullWidth={true}
-            size="md"
-            className="mb-4"
-          />
+              <h1 className="text-2xl sm:text-[28px] font-bold tracking-[-0.025em] text-[#111312] dark:text-[#FAFAFA]">
+                Parolni tiklash
+              </h1>
+              <p className="mt-2 text-sm text-[#5C635F] dark:text-[#9CA3AF] leading-relaxed">
+                Ro‘yxatdan o‘tgan email yoki telefon raqamingizni kiriting — tiklash yo‘riqnomasini yuboramiz.
+              </p>
 
-          {/* Social Logins */}
-          <div className="grid grid-cols-2 gap-2.5 mb-3.5">
-            <button
-              type="button"
-              onClick={() => handleSocialAuth('google')}
-              className="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] hover:bg-black/[0.05] dark:hover:bg-white/[0.06] text-xs sm:text-sm font-semibold text-neutral-800 dark:text-neutral-200 transition-all cursor-pointer shadow-xs active:scale-[0.98]"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24">
-                <path
-                  fill="#4285F4"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                />
-              </svg>
-              <span>Google</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleSocialAuth('telegram')}
-              className="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-white/[0.03] hover:bg-neutral-50 dark:hover:bg-white/[0.06] text-xs sm:text-sm font-semibold text-neutral-800 dark:text-neutral-200 transition-all cursor-pointer shadow-xs active:scale-[0.98]"
-            >
-              <svg className="w-4 h-4 fill-[#229ED9]" viewBox="0 0 24 24">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .37z" />
-              </svg>
-              <span>Telegram</span>
-            </button>
-          </div>
-
-          {/* Thin Divider */}
-          <div className="relative my-3 text-center">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-black/[0.06] dark:border-white/[0.08]" />
-            </div>
-            <span className="relative bg-[#FDFDFD] dark:bg-[#111111] px-3 text-[10px] font-mono uppercase text-neutral-400">
-              yoki
-            </span>
-          </div>
-
-          {/* Error */}
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-3 p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs sm:text-sm flex items-center gap-2"
-            >
-              <AlertCircle size={15} className="flex-shrink-0" />
-              <span>{error}</span>
-            </motion.div>
-          )}
-
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-2.5">
-            {/* Name (Register only) */}
-            <AnimatePresence>
-              {authMode === 'register' && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="space-y-1 overflow-hidden"
-                >
-                  <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                    Ism yoki kompaniya
-                  </label>
-                  <div className="relative">
-                    <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
-                    <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Alisher Karimov"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.1] text-xs sm:text-sm text-[#111111] dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#0E9F6E] focus:ring-2 focus:ring-[#0E9F6E]/20 transition-all"
-                    />
+              {recoverySent ? (
+                <div className="mt-6 p-4 rounded-2xl bg-[#F5F6F5] dark:bg-[#131517] border border-black/[0.08] dark:border-white/[0.08] space-y-3">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[#111312] dark:text-white">
+                    <span className="w-5 h-5 rounded-full bg-[#0E9F6E]/15 text-[#0E9F6E] flex items-center justify-center shrink-0">
+                      <Check className="w-3 h-3" />
+                    </span>
+                    <span>So‘rov qabul qilindi</span>
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* Email or Phone */}
-            <div className="space-y-1">
-              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                Email yoki telefon
-              </label>
-              <div className="relative">
-                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
-                <input
-                  type="text"
-                  required
-                  value={emailOrPhone}
-                  onChange={(e) => setEmailOrPhone(e.target.value)}
-                  placeholder="email@domen.uz yoki +998 90 123 45 67"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.1] text-xs sm:text-sm text-[#111111] dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#0E9F6E] focus:ring-2 focus:ring-[#0E9F6E]/20 transition-all"
-                />
-              </div>
-            </div>
-
-            {/* Password */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                  Parol
-                </label>
-                {authMode === 'login' && (
+                  <p className="text-xs text-[#5C635F] dark:text-[#9CA3AF] leading-relaxed">
+                    Agar <span className="font-mono text-[#111312] dark:text-white">{emailOrPhone}</span> tizimda
+                    mavjud bo‘lsa, tiklash havolasi bir necha daqiqada yetib boradi.
+                  </p>
                   <button
                     type="button"
-                    onClick={() => alert("Parolni tiklash havolasi yuborildi.")}
-                    className="text-xs text-[#0E9F6E] hover:underline font-medium cursor-pointer"
+                    onClick={() => {
+                      setRecoveryMode(false);
+                      setRecoverySent(false);
+                    }}
+                    className="w-full h-10 rounded-xl bg-[#111312] dark:bg-[#F4F4F5] text-white dark:text-[#0A0B0C] text-xs font-semibold cursor-pointer"
                   >
-                    Unutdingizmi?
+                    Kirish sahifasiga qaytish
                   </button>
-                )}
+                </div>
+              ) : (
+                <form onSubmit={handleRecoverySubmit} noValidate className="mt-6 space-y-4">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="recovery-identifier"
+                      className="block text-xs font-medium text-[#3F4542] dark:text-[#D4D4D8]"
+                    >
+                      Email yoki telefon
+                    </label>
+                    <input
+                      id="recovery-identifier"
+                      type="text"
+                      autoComplete="username"
+                      value={emailOrPhone}
+                      onChange={(e) => {
+                        setEmailOrPhone(e.target.value);
+                        if (touched.emailOrPhone) {
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            emailOrPhone: validateField('emailOrPhone', e.target.value),
+                          }));
+                        }
+                      }}
+                      onBlur={(e) => handleBlur('emailOrPhone', e.target.value)}
+                      aria-invalid={Boolean(fieldErrors.emailOrPhone)}
+                      aria-describedby={fieldErrors.emailOrPhone ? 'recovery-error' : undefined}
+                      placeholder="ism@domen.uz yoki +998 90 123 45 67"
+                      className={`w-full h-11 px-3.5 rounded-xl bg-[#F5F6F5] dark:bg-[#131517] border text-sm text-[#111312] dark:text-white placeholder:text-[#8E9590] dark:placeholder:text-[#52525B] focus:outline-none transition-colors ${
+                        fieldErrors.emailOrPhone
+                          ? 'border-rose-500/70 focus:border-rose-500'
+                          : 'border-black/[0.1] dark:border-white/[0.1] focus:border-[#111312] dark:focus:border-white/35'
+                      }`}
+                    />
+                    {fieldErrors.emailOrPhone && (
+                      <p id="recovery-error" className="text-xs text-rose-600 dark:text-rose-400">
+                        {fieldErrors.emailOrPhone}
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full h-11 rounded-xl bg-[#111312] dark:bg-[#F4F4F5] text-white dark:text-[#0A0B0C] text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                  >
+                    Tiklash havolasini yuborish
+                  </button>
+                </form>
+              )}
+            </div>
+          ) : (
+            /* ---- Primary Login / Register View ---- */
+            <div>
+              {/* Single Focused Header */}
+              <div className="mb-5">
+                <h1 className="text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-[#111312] dark:text-[#FAFAFA]">
+                  {authMode === 'login' ? 'Hisobga kirish' : 'Hisob yaratish'}
+                </h1>
+                <p className="mt-1 text-sm text-[#5C635F] dark:text-[#9CA3AF]">
+                  {authMode === 'login'
+                    ? 'Saqlangan lokatsiya va tahlillaringizni davom ettiring.'
+                    : 'Kuniga 10 ta bepul tahlil va PDF audit uchun ro‘yxatdan o‘ting.'}
+                </p>
               </div>
-              <div className="relative">
-                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Kamida 6 ta belgi"
-                  className="w-full pl-10 pr-11 py-2.5 rounded-xl bg-neutral-50 dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.1] text-xs sm:text-sm text-[#111111] dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#0E9F6E] focus:ring-2 focus:ring-[#0E9F6E]/20 transition-all"
-                />
+
+              {/* Clean Social Sign-In Buttons */}
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 cursor-pointer"
+                  disabled={loading}
+                  onClick={() => handleSocialAuth('google')}
+                  className="h-10 px-3.5 rounded-xl bg-[#F5F6F5] dark:bg-[#131517] hover:bg-[#FAFAFA] dark:hover:bg-[#191C1F] border border-black/[0.09] dark:border-white/[0.1] text-xs sm:text-sm font-medium text-[#111312] dark:text-[#E4E4E7] flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
                 >
-                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="#4285F4"
+                      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                    />
+                  </svg>
+                  <span>Google</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => handleSocialAuth('telegram')}
+                  className="h-10 px-3.5 rounded-xl bg-[#F5F6F5] dark:bg-[#131517] hover:bg-[#FAFAFA] dark:hover:bg-[#191C1F] border border-black/[0.09] dark:border-white/[0.1] text-xs sm:text-sm font-medium text-[#111312] dark:text-[#E4E4E7] flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  <svg className="w-4 h-4 fill-[#229ED9] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .37z" />
+                  </svg>
+                  <span>Telegram</span>
                 </button>
               </div>
-            </div>
 
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full mt-2 py-3 px-6 rounded-xl bg-[#111111] hover:bg-neutral-800 text-white dark:bg-[#FDFDFD] dark:hover:bg-neutral-200 dark:text-[#111111] font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-xs active:scale-[0.99] disabled:opacity-60"
-            >
-              {loading ? (
-                <div className="w-4 h-4 border-2 border-white dark:border-[#111111] border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <>
-                  <span>{authMode === 'login' ? 'Tizimga kirish' : 'Akkaunt yaratish'}</span>
-                  <ArrowRight size={15} />
-                </>
+              {/* Quiet Hairline Divider */}
+              <div className="relative my-4 flex items-center justify-center">
+                <div className="w-full border-t border-black/[0.08] dark:border-white/[0.08]" />
+                <span className="absolute bg-[#ECEEEB] dark:bg-[#0A0B0C] px-3 text-[11px] text-[#737A76] dark:text-[#71717A]">
+                  yoki
+                </span>
+              </div>
+
+              {/* Server-level Error Summary */}
+              {formError && (
+                <div
+                  role="alert"
+                  className="mb-4 px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-400 text-xs flex items-start gap-2"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{formError}</span>
+                </div>
               )}
-            </button>
-          </form>
 
-          {/* One-click Guest Pass */}
-          <div className="mt-3 text-center">
-            <button
-              type="button"
-              onClick={handleGuest}
-              className="text-xs sm:text-sm text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white font-medium hover:underline cursor-pointer inline-flex items-center gap-1.5"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0E9F6E]" />
-              <span>Mehmon sifatida davom etish (Ro'yxatdan o'tmasdan)</span>
-              <ArrowRight size={13} />
-            </button>
-          </div>
+              {/* Single-Column Form with Top-Aligned Labels & On-Blur Inline Validation */}
+              <form onSubmit={handleSubmit} noValidate className="space-y-3">
+                {authMode === 'register' && (
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="auth-name"
+                      className="block text-xs font-medium text-[#3F4542] dark:text-[#D4D4D8]"
+                    >
+                      Ismingiz
+                    </label>
+                    <input
+                      id="auth-name"
+                      type="text"
+                      autoComplete="name"
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        if (touched.name) {
+                          setFieldErrors((prev) => ({ ...prev, name: validateField('name', e.target.value) }));
+                        }
+                      }}
+                      onBlur={(e) => handleBlur('name', e.target.value)}
+                      aria-invalid={Boolean(fieldErrors.name)}
+                      aria-describedby={fieldErrors.name ? 'auth-name-error' : undefined}
+                      placeholder="Alisher Karimov"
+                      className={`w-full h-10 px-3.5 rounded-xl bg-[#F5F6F5] dark:bg-[#131517] border text-sm text-[#111312] dark:text-white placeholder:text-[#8E9590] dark:placeholder:text-[#52525B] focus:outline-none transition-colors ${
+                        fieldErrors.name
+                          ? 'border-rose-500/70 focus:border-rose-500'
+                          : 'border-black/[0.1] dark:border-white/[0.1] focus:border-[#111312] dark:focus:border-white/35'
+                      }`}
+                    />
+                    {fieldErrors.name && (
+                      <p id="auth-name-error" className="text-xs text-rose-600 dark:text-rose-400">
+                        {fieldErrors.name}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <div className="space-y-1">
+                  <label
+                    htmlFor="auth-identifier"
+                    className="block text-xs font-medium text-[#3F4542] dark:text-[#D4D4D8]"
+                  >
+                    Email yoki telefon
+                  </label>
+                  <input
+                    id="auth-identifier"
+                    type="text"
+                    autoComplete="username"
+                    value={emailOrPhone}
+                    onChange={(e) => {
+                      setEmailOrPhone(e.target.value);
+                      if (touched.emailOrPhone) {
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          emailOrPhone: validateField('emailOrPhone', e.target.value),
+                        }));
+                      }
+                    }}
+                    onBlur={(e) => handleBlur('emailOrPhone', e.target.value)}
+                    aria-invalid={Boolean(fieldErrors.emailOrPhone)}
+                    aria-describedby={fieldErrors.emailOrPhone ? 'auth-identifier-error' : undefined}
+                    placeholder="ism@domen.uz yoki +998 90 123 45 67"
+                    className={`w-full h-10 px-3.5 rounded-xl bg-[#F5F6F5] dark:bg-[#131517] border text-sm text-[#111312] dark:text-white placeholder:text-[#8E9590] dark:placeholder:text-[#52525B] focus:outline-none transition-colors ${
+                      fieldErrors.emailOrPhone
+                        ? 'border-rose-500/70 focus:border-rose-500'
+                        : 'border-black/[0.1] dark:border-white/[0.1] focus:border-[#111312] dark:focus:border-white/35'
+                    }`}
+                  />
+                  {fieldErrors.emailOrPhone && (
+                    <p id="auth-identifier-error" className="text-xs text-rose-600 dark:text-rose-400">
+                      {fieldErrors.emailOrPhone}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="auth-password"
+                      className="text-xs font-medium text-[#3F4542] dark:text-[#D4D4D8]"
+                    >
+                      Parol
+                    </label>
+                    {authMode === 'login' ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRecoveryMode(true);
+                          setFieldErrors({});
+                          setFormError(null);
+                        }}
+                        className="text-xs text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white transition-colors cursor-pointer"
+                      >
+                        Unutdingizmi?
+                      </button>
+                    ) : (
+                      <span
+                        className={`inline-flex items-center gap-1 text-[11px] transition-colors ${
+                          isPasswordValid
+                            ? 'text-[#0E9F6E] font-medium'
+                            : 'text-[#737A76] dark:text-[#71717A]'
+                        }`}
+                      >
+                        {isPasswordValid && <Check className="w-3 h-3" />}
+                        <span>Kamida 6 ta belgi</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="relative">
+                    <input
+                      id="auth-password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
+                      value={password}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        if (touched.password) {
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            password: validateField('password', e.target.value),
+                          }));
+                        }
+                      }}
+                      onBlur={(e) => handleBlur('password', e.target.value)}
+                      aria-invalid={Boolean(fieldErrors.password)}
+                      aria-describedby={fieldErrors.password ? 'auth-password-error' : undefined}
+                      placeholder="••••••••"
+                      className={`w-full h-10 pl-3.5 pr-11 rounded-xl bg-[#F5F6F5] dark:bg-[#131517] border text-sm text-[#111312] dark:text-white placeholder:text-[#8E9590] dark:placeholder:text-[#52525B] focus:outline-none transition-colors ${
+                        fieldErrors.password
+                          ? 'border-rose-500/70 focus:border-rose-500'
+                          : 'border-black/[0.1] dark:border-white/[0.1] focus:border-[#111312] dark:focus:border-white/35'
+                      }`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Parolni yashirish' : 'Parolni ko‘rsatish'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#737A76] dark:text-[#71717A] hover:text-[#111312] dark:hover:text-white transition-colors cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {fieldErrors.password && (
+                    <p id="auth-password-error" className="text-xs text-rose-600 dark:text-rose-400">
+                      {fieldErrors.password}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full h-10 mt-1 rounded-xl bg-[#111312] dark:bg-[#F4F4F5] text-white dark:text-[#0A0B0C] text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
+                >
+                  {loading ? (
+                    <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <>
+                      <span>{authMode === 'login' ? 'Kirish' : 'Hisob yaratish'}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </form>
+
+              {/* Quiet Mode Switch + Guest Option */}
+              <div className="mt-5 space-y-2.5 text-center">
+                <p className="text-xs text-[#5C635F] dark:text-[#9CA3AF]">
+                  {authMode === 'login' ? 'Hisobingiz yo‘qmi? ' : 'Allaqachon hisobingiz bormi? '}
+                  <button
+                    type="button"
+                    onClick={() => switchMode(authMode === 'login' ? 'register' : 'login')}
+                    className="font-semibold text-[#111312] dark:text-white hover:underline cursor-pointer"
+                  >
+                    {authMode === 'login' ? 'Ro‘yxatdan o‘tish' : 'Kirish'}
+                  </button>
+                </p>
+
+                <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.06]">
+                  <button
+                    type="button"
+                    onClick={handleGuest}
+                    className="text-xs font-medium text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white transition-colors cursor-pointer"
+                  >
+                    Ro‘yxatdan o‘tmasdan mehmon sifatida ko‘rish →
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Bottom Footer Note */}
-        <div className="relative z-10 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400 pt-4 border-t border-black/[0.06] dark:border-white/[0.06] flex-shrink-0">
-          <span className="font-mono text-[11px]">O'zbekiston · 14 hudud</span>
-          <div className="flex items-center gap-1.5 text-[11px] text-[#0E9F6E]">
-            <ShieldCheck size={13} className="text-[#0E9F6E]" />
-            <span>SSL Himoyalangan</span>
-          </div>
-        </div>
-      </div>
+        {/* Subtle Spacer for Optical Vertical Centering */}
+        <div className="h-4" aria-hidden="true" />
+      </main>
     </div>
   );
 };

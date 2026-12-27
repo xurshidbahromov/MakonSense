@@ -93,7 +93,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isGuest: saved.isGuest,
   isOfflineDemo: saved.isOfflineDemo,
   token: saved.token,
-  authMode: 'register',
+  authMode: 'login',
 
   setAuthMode: (mode) => set({ authMode: mode }),
 
