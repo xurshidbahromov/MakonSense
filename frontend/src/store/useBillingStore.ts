@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { useAuthStore } from './useAuthStore';
+import { apiRequest, getStoredAuthToken } from '../utils/apiClient';
 
 export type CheckoutPlanId = 'audit_single' | 'pro_monthly' | 'pro_annual';
 
@@ -94,6 +95,7 @@ interface BillingState {
   consumeAuditQuota: () => boolean; // returns true if allowed, false if paywall should trigger
   grantProAccess: () => void;
   grantAuditCredit: (count?: number) => void;
+  syncEntitlementsFromServer: () => Promise<void>;
 }
 
 const initialUsage = loadUsage();
@@ -256,5 +258,44 @@ export const useBillingStore = create<BillingState>((set, get) => ({
       unlockedLocationKeys: nextKeys,
     });
     set({ unlockedLocationKeys: nextKeys });
+  },
+
+  syncEntitlementsFromServer: async () => {
+    if (!getStoredAuthToken()) return;
+    try {
+      const data = await apiRequest<{
+        authenticated: boolean;
+        plan: 'free' | 'pro' | 'enterprise';
+        is_pro: boolean;
+        paid_audit_credits: number;
+      }>('/api/v1/billing/entitlements', {
+        method: 'GET',
+        timeoutMs: 3500,
+      });
+
+      if (!data?.authenticated) return;
+      const authState = useAuthStore.getState();
+      if (authState.user && authState.user.plan !== data.plan) {
+        useAuthStore.setState({
+          user: { ...authState.user, plan: data.plan },
+        });
+      }
+      const nextCredits = Math.max(get().paidAuditCredits, Number(data.paid_audit_credits || 0));
+      const nextPro = Boolean(data.is_pro);
+      saveUsage({
+        date: getTodayStr(),
+        scansToday: get().scansToday,
+        auditsUsed: get().auditsUsed,
+        paidAuditCredits: nextCredits,
+        localProUnlocked: nextPro || get().localProUnlocked,
+        unlockedLocationKeys: get().unlockedLocationKeys,
+      });
+      set({
+        paidAuditCredits: nextCredits,
+        localProUnlocked: nextPro || get().localProUnlocked,
+      });
+    } catch {
+      // Backend offline — keep cached usage seamlessly
+    }
   },
 }));

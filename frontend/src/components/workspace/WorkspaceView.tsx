@@ -12,6 +12,7 @@ import { DemoRequestModal } from '../landing/DemoRequestModal';
 import { OnboardingFlow } from './OnboardingFlow';
 import { WorkspaceHome } from './WorkspaceHome';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
+import { useBillingStore } from '../../store/useBillingStore';
 
 export const WorkspaceView: React.FC = () => {
   const {
@@ -23,12 +24,14 @@ export const WorkspaceView: React.FC = () => {
     workspaceMode,
     hasCompletedOnboarding,
   } = useAnalyticsStore();
+  const { syncEntitlementsFromServer } = useBillingStore();
   const [mobileSheetExpanded, setMobileSheetExpanded] = useState(false);
   const [desktopPanelCollapsed, setDesktopPanelCollapsed] = useState(false);
 
   useEffect(() => {
     syncSavedLocationsFromServer();
-  }, [syncSavedLocationsFromServer]);
+    syncEntitlementsFromServer();
+  }, [syncSavedLocationsFromServer, syncEntitlementsFromServer]);
 
   // Whenever the user clicks a point on the map, open the setup/inspector smoothly on both desktop & mobile
   useEffect(() => {

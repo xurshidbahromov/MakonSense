@@ -1,0 +1,43 @@
+name: MakonSense CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  frontend:
+    name: Frontend Typecheck & Production Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  backend:
+    name: Backend Tests & API Smoke Check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt pytest httpx
+      - run: pytest -q
+      - name: Verify FastAPI routes & Payme/Click webhooks
+        run: |
+          python -c "from app.main import app; routes = {r.path for r in app.routes}; assert '/api/v1/billing/webhooks/payme' in routes; assert '/api/v1/billing/webhooks/click' in routes; assert '/api/v1/billing/entitlements' in routes; print('Verified routes:', len(routes))"

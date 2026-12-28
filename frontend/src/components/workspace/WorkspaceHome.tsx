@@ -22,6 +22,7 @@ import {
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useBillingStore } from '../../store/useBillingStore';
+import { useT } from '../../store/useLanguageStore';
 import { scanTopHotspots } from '../../utils/clientSpatialEngine';
 import { getCategoryLabelUz } from '../../utils/categoryLabels';
 import { initThemeFromStorage, toggleThemeWithoutSmear } from '../../utils/themeUtils';
@@ -82,6 +83,7 @@ export const WorkspaceHome: React.FC = () => {
   } = useAnalyticsStore();
   const { user, isGuest, logout, setAuthMode } = useAuthStore();
   const { isProUser, getRemainingScans, freeDailyScanLimit, openPaywall } = useBillingStore();
+  const { lang, t, toggleLang } = useT();
 
   const [isDark, setIsDark] = useState(() => initThemeFromStorage());
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
@@ -163,7 +165,7 @@ export const WorkspaceHome: React.FC = () => {
                 type="button"
                 className="px-3.5 py-1 rounded-full text-xs font-semibold bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-xs cursor-default"
               >
-                Kabinet
+                {t.navCabinet}
               </button>
               <button
                 type="button"
@@ -173,13 +175,21 @@ export const WorkspaceHome: React.FC = () => {
                 }}
                 className="px-3.5 py-1 rounded-full text-xs font-medium text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white transition-colors cursor-pointer"
               >
-                Xarita
+                {t.navMap}
               </button>
             </nav>
           </div>
 
           {/* Right: Quiet Utility Controls */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleLang}
+              title={lang === 'uz' ? 'Русский язык' : 'O‘zbek tili'}
+              className="h-9 px-2.5 rounded-full bg-black/[0.04] hover:bg-black/[0.07] dark:bg-white/[0.04] dark:hover:bg-white/[0.08] font-mono text-[11px] font-bold uppercase text-[#525855] dark:text-[#D4D4D8] transition-colors cursor-pointer"
+            >
+              {lang.toUpperCase()}
+            </button>
             <button
               type="button"
               onClick={resetOnboarding}
@@ -378,7 +388,7 @@ export const WorkspaceHome: React.FC = () => {
         <section className="space-y-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-base font-bold tracking-tight text-[#111312] dark:text-[#FAFAFA]">
-              Saqlangan manzillar
+              {t.workspaceSavedTitle}
             </h2>
             {savedLocations.length > 0 && (
               <span className="text-xs font-mono text-[#6B726E] dark:text-[#8E9399]">

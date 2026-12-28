@@ -38,6 +38,13 @@ export const LandingNavbar: React.FC = () => {
   const { setCurrentView, setSelectedCoords, setWorkspaceMode, basemapMode, setBasemapMode } = useAnalyticsStore();
   const { setAuthMode } = useAuthStore();
   const { lang, t, toggleLang } = useT();
+  const navTabs: TabItem[] = [
+    { id: 'home', label: t.navHome },
+    { id: 'solutions', label: t.navSolutions, hasDropdown: 'solutions' },
+    { id: 'regions', label: t.navRegions, hasDropdown: 'regions' },
+    { id: 'calculator', label: t.navCalculator, href: '#calculator' },
+    { id: 'pricing', label: t.navPricing, href: '#pricing' },
+  ];
   const [scrolled, setScrolled] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('home');
   const [hoveredTab, setHoveredTab] = useState<string | null>(null);
@@ -133,7 +140,7 @@ export const LandingNavbar: React.FC = () => {
                 : 'opacity-0 border-transparent bg-transparent shadow-none'
             }`}
           />
-          {NAV_TABS.map((tab) => {
+          {navTabs.map((tab) => {
             const isSelected = activeTab === tab.id;
             const isHovered = hoveredTab === tab.id;
             const isSolutions = tab.hasDropdown === 'solutions';
@@ -445,7 +452,7 @@ export const LandingNavbar: React.FC = () => {
               }}
               className="group inline-flex items-center justify-center gap-1.5 h-[36px] px-4 rounded-full bg-[#111111] hover:bg-neutral-800 text-white dark:bg-[#FDFDFD] dark:hover:bg-neutral-200 dark:text-[#111111] text-[13.5px] font-semibold cursor-pointer whitespace-nowrap transition-all duration-200 shadow-sm"
             >
-              <span>Boshlash</span>
+              <span>{t.navStart}</span>
               <ArrowRight className="w-3.5 h-3.5 text-white/80 group-hover:text-white dark:text-[#111111]/80 dark:group-hover:text-[#111111] transition-transform duration-200 ease-out group-hover:translate-x-1" />
             </motion.button>
           </Magnet>

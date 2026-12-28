@@ -9,11 +9,13 @@ import {
   Zap,
 } from 'lucide-react';
 import { useBillingStore } from '../../store/useBillingStore';
+import { useT } from '../../store/useLanguageStore';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 
 export const PricingSection: React.FC = () => {
   const [annualBilling, setAnnualBilling] = useState(true);
   const { openPaywall, openDemoModal } = useBillingStore();
+  const { t } = useT();
   const { setCurrentView } = useAnalyticsStore();
 
   const proMonthlyDisplay = annualBilling ? 232 : 290;
@@ -38,8 +40,7 @@ export const PricingSection: React.FC = () => {
               </span>
             </h2>
             <p className="mt-4 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Bepul sinovdan boshlang: kuniga 10 ta nuqta tahlili va 1 ta to‘liq PDF Audit bepul.
-              To‘lovlar Click, Payme, Uzum Bank yoki B2B hisob-faktura orqali qabul qilinadi.
+              {t.pricingSubtitle}
             </p>
           </div>
 
@@ -67,7 +68,7 @@ export const PricingSection: React.FC = () => {
                   className="absolute inset-0 rounded-full bg-[#111312] dark:bg-[#F4F4F5] shadow-xs"
                 />
               )}
-              <span className="relative z-10 whitespace-nowrap">Oylik to‘lov</span>
+              <span className="relative z-10 whitespace-nowrap">{t.pricingMonthly}</span>
             </button>
 
             <button
@@ -88,7 +89,7 @@ export const PricingSection: React.FC = () => {
                   className="absolute inset-0 rounded-full bg-[#111312] dark:bg-[#F4F4F5] shadow-xs"
                 />
               )}
-              <span className="relative z-10 whitespace-nowrap">Yillik</span>
+              <span className="relative z-10 whitespace-nowrap">{t.pricingAnnual}</span>
               <span
                 className={`relative z-10 h-5 px-2 rounded-full inline-flex items-center justify-center font-mono text-[10px] leading-none font-bold transition-colors ${
                   annualBilling

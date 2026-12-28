@@ -21,21 +21,33 @@ function loadInitialLang(): AppLanguage {
 export const DICTIONARY = {
   uz: {
     // Navbar
+    navHome: 'Bosh sahifa',
     navSolutions: 'Yechimlar',
     navRegions: 'Hududlar',
+    navCalculator: 'Moliya & ROI',
     navPricing: 'Tariflar',
     navLogin: 'Kirish',
+    navStart: 'Boshlash',
     navCabinet: 'Kabinet',
+    navMap: 'Xarita',
     navOpenMap: 'Xaritani ochish',
     navPdfAudit: 'PDF Audit',
+    navLogout: 'Chiqish',
     // Hero
-    heroBadge: 'O‘zbekiston uchun Spatial Intelligence',
-    heroTitleLine1: 'Biznesingiz uchun eng',
-    heroTitleLine2: 'daromadli joyni toping',
+    heroBadge: 'O‘zbekiston tijoriy joylashuv tahlili platformasi',
+    heroTitleLine1: 'Yangi filialingiz uchun eng',
+    heroTitleLine2: 'daromadli joyni aniqlang',
     heroSubtitle:
-      'Sputnik tahlili, MakonScore™ indeksi, real raqobatchilar radari va moliyaviy ROI prognozi — tavakkal emas, aniq ma’lumotga tayanib qaror qabul qiling.',
-    heroPrimaryCta: 'Bepul sinab ko‘rish',
-    heroSecondaryCta: 'Jonli demo so‘rash',
+      'Taxmin bilan ijara shartnomasi imzolamang. Real piyoda oqimi, raqobatchilar xaritasi, Huff bozor ulushi va o‘zini oqlash muddatini bir bosishda ko‘ring.',
+    heroPrimaryCta: 'Xaritani bepul ochish',
+    heroSecondaryCta: 'B2B Demo so‘rash',
+    // Pricing
+    pricingSubtitle:
+      'Bepul sinovdan boshlang: kuniga 10 ta nuqta tahlili va 1 ta to‘liq PDF Audit bepul. To‘lovlar Click, Payme, Uzum Bank yoki B2B hisob-faktura orqali qabul qilinadi.',
+    pricingMonthly: 'Oylik to‘lov',
+    pricingAnnual: 'Yillik',
+    // Workspace
+    workspaceSavedTitle: 'Saqlangan manzillar',
     // Map Welcome & Setup
     welcomeReady: 'Sputnik tahlilga tayyor',
     welcomeTitleGuest: 'Joylashuvni tanlang',
@@ -56,21 +68,33 @@ export const DICTIONARY = {
   },
   ru: {
     // Navbar
+    navHome: 'Главная',
     navSolutions: 'Решения',
     navRegions: 'Регионы',
+    navCalculator: 'Финансы & ROI',
     navPricing: 'Тарифы',
     navLogin: 'Войти',
+    navStart: 'Начать',
     navCabinet: 'Кабинет',
+    navMap: 'Карта',
     navOpenMap: 'Открыть карту',
     navPdfAudit: 'PDF Аудит',
+    navLogout: 'Выйти',
     // Hero
-    heroBadge: 'Spatial Intelligence для Узбекистана',
+    heroBadge: 'Платформа геоаналитики для бизнеса в Узбекистане',
     heroTitleLine1: 'Найдите самую прибыльную',
-    heroTitleLine2: 'локацию для бизнеса',
+    heroTitleLine2: 'локацию для нового филиала',
     heroSubtitle:
-      'Спутниковый анализ, индекс MakonScore™, радар реальных конкурентов и прогноз ROI — принимайте решения на основе данных, а не интуиции.',
-    heroPrimaryCta: 'Попробовать бесплатно',
-    heroSecondaryCta: 'Запросить демо',
+      'Не подписывайте договор аренды наугад. Проверьте реальный пешеходный трафик, карту конкурентов, долю рынка по Хаффу и срок окупаемости в один клик.',
+    heroPrimaryCta: 'Открыть карту бесплатно',
+    heroSecondaryCta: 'Запросить B2B Демо',
+    // Pricing
+    pricingSubtitle:
+      'Начните бесплатно: 10 анализов точек в день и 1 полный PDF Аудит. Оплата через Click, Payme, Uzum Bank или B2B счёт-фактуру.',
+    pricingMonthly: 'Помесячно',
+    pricingAnnual: 'Годовой',
+    // Workspace
+    workspaceSavedTitle: 'Сохранённые локации',
     // Map Welcome & Setup
     welcomeReady: 'Спутник готов к анализу',
     welcomeTitleGuest: 'Выберите локацию',
