@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
+
 const THEME_STORAGE_KEY = 'makonsense_theme';
+const THEME_CHANGE_EVENT = 'makonsense-theme-change';
 
 /**
  * Initializes the document theme from localStorage before or on mount.
@@ -44,6 +47,8 @@ export function toggleThemeWithoutSmear(nextDark?: boolean): boolean {
     // ignore storage errors
   }
 
+  window.dispatchEvent(new CustomEvent(THEME_CHANGE_EVENT, { detail: { isDark: targetDark } }));
+
   // Force synchronous reflow before re-enabling transitions
   void window.getComputedStyle(document.body).opacity;
 
@@ -54,4 +59,38 @@ export function toggleThemeWithoutSmear(nextDark?: boolean): boolean {
   });
 
   return targetDark;
+}
+
+/**
+ * Reactive hook tracking `<html class="dark">` so imperative UI (e.g. MapLibre pins, canvases)
+ * adapts immediately to Night and Light mode switches.
+ */
+export function useIsDarkTheme(): boolean {
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof document === 'undefined') return false;
+    return document.documentElement.classList.contains('dark');
+  });
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const sync = () => setIsDark(document.documentElement.classList.contains('dark'));
+    sync();
+
+    const onCustom = (e: Event) => {
+      const detail = (e as CustomEvent<{ isDark?: boolean }>).detail;
+      if (typeof detail?.isDark === 'boolean') setIsDark(detail.isDark);
+      else sync();
+    };
+
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener(THEME_CHANGE_EVENT, onCustom);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener(THEME_CHANGE_EVENT, onCustom);
+    };
+  }, []);
+
+  return isDark;
 }

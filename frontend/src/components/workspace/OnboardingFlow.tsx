@@ -9,10 +9,13 @@ import {
   ArrowRight,
   ArrowLeft,
   Check,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { BusinessCategory, Coordinates } from '../../types';
+import { toggleThemeWithoutSmear, useIsDarkTheme } from '../../utils/themeUtils';
 
 const CATEGORY_OPTIONS: {
   id: BusinessCategory;
@@ -109,6 +112,7 @@ export const OnboardingFlow: React.FC = () => {
   const [step, setStep] = useState<1 | 2>(1);
   const [chosenCategory, setChosenCategory] = useState<BusinessCategory>(category);
   const [chosenRegionId, setChosenRegionId] = useState<string>('mirobod');
+  const isDark = useIsDarkTheme();
 
   const handleFinish = (openMapDirectly: boolean) => {
     const region = REGION_PRESETS.find((r) => r.id === chosenRegionId) || REGION_PRESETS[0];
@@ -141,13 +145,25 @@ export const OnboardingFlow: React.FC = () => {
           <span className="font-bold text-sm tracking-tight">MakonSense</span>
         </div>
 
-        <button
-          type="button"
-          onClick={handleSkip}
-          className="text-xs font-medium text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white transition-colors cursor-pointer"
-        >
-          O‘tkazib yuborish
-        </button>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => toggleThemeWithoutSmear(!isDark)}
+            aria-label={isDark ? 'Yorug‘ rejimga o‘tish' : 'Tungi rejimga o‘tish'}
+            title={isDark ? 'Yorug‘ rejim' : 'Tungi rejim'}
+            className="press-scale w-8 h-8 rounded-full border border-black/[0.08] dark:border-white/[0.09] bg-black/[0.03] dark:bg-white/[0.05] text-[#5C635F] dark:text-[#A1A1AA] hover:text-[#111312] dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="text-xs font-medium text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white transition-colors cursor-pointer"
+          >
+            O‘tkazib yuborish
+          </button>
+        </div>
       </header>
 
       {/* Centered Focused Setup Card */}

@@ -10,6 +10,7 @@ import {
   scoreToAccent,
   type LiquidWaveHandle,
 } from '../ui/LiquidWaveAura';
+import { useIsDarkTheme } from '../../utils/themeUtils';
 import { HexFeature } from '../../types';
 import {
   haversineDistance,
@@ -93,6 +94,7 @@ export const MapView: React.FC = () => {
   const deckOverlayRef = useRef<MapboxOverlay | null>(null);
   const selectedMarkerRef = useRef<maplibregl.Marker | null>(null);
   const waveHandleRef = useRef<LiquidWaveHandle | null>(null);
+  const isDarkTheme = useIsDarkTheme();
 
   const {
     selectedCoords,
@@ -242,8 +244,9 @@ export const MapView: React.FC = () => {
     const isReady = analysisStage === 'ready';
     const isAnalyzing = analysisStage === 'analyzing';
     const score = isReady ? inspection?.makon_score ?? 0 : 0;
-    const accent = scoreToAccent(score);
-    const isLightBasemap = basemapMode === 'light';
+    const isLightUi = !isDarkTheme;
+    const accent = scoreToAccent(score, isDarkTheme);
+    const pinBodyFill = isLightUi ? '#F7F8F7' : '#0D0F12';
 
     if (!selectedMarkerRef.current) {
       const el = document.createElement('div');
@@ -256,7 +259,7 @@ export const MapView: React.FC = () => {
           <div data-wave-host style="position:absolute;left:-130px;top:-130px;width:260px;height:260px;pointer-events:none;"></div>
 
           <!-- Tight Ground Contact Shadow -->
-          <span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:14px;height:4.5px;border-radius:9999px;background:rgba(0,0,0,0.72);filter:blur(1.5px);"></span>
+          <span data-pin-shadow style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:14px;height:4.5px;border-radius:9999px;background:rgba(0,0,0,0.72);filter:blur(1.5px);"></span>
 
           <!-- Floating Live Callout + Authentic Solid Adaptive MakonSense Logo Pin -->
           <div style="position:absolute;left:0;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;">
@@ -274,7 +277,7 @@ export const MapView: React.FC = () => {
               <span data-pin-stem style="width:1px;height:5px;background:linear-gradient(to bottom,rgba(255,255,255,0.62),rgba(255,255,255,0.2));display:block;"></span>
 
               <!-- Authentic Solid Adaptive MakonSense Logo Pin (28x35) -->
-              ${buildMakonBeaconSvg(accent.hex, 28, 35)}
+              ${buildMakonBeaconSvg(accent.hex, 28, 35, pinBodyFill, isLightUi)}
             </div>
           </div>
         </div>
@@ -290,12 +293,14 @@ export const MapView: React.FC = () => {
       selectedMarkerRef.current.setLngLat([selectedCoords.longitude, selectedCoords.latitude]);
     }
 
-    // Update live telemetry, wave aura color, and real MakonSense logo color cleanly in place
+    // Update live telemetry, wave aura color, and Night/Light adaptive MakonSense logo pin in place
     waveHandleRef.current?.setColor(accent.rgb);
 
     const rootEl = selectedMarkerRef.current.getElement();
     const cardEl = rootEl.querySelector('[data-pin-card]') as HTMLElement | null;
     const stemEl = rootEl.querySelector('[data-pin-stem]') as HTMLElement | null;
+    const shadowEl = rootEl.querySelector('[data-pin-shadow]') as HTMLElement | null;
+    const wrapEl = rootEl.querySelector('[data-pin-wrap]') as HTMLElement | null;
     const scoreEl = rootEl.querySelector('[data-pin-score]') as HTMLElement | null;
     const bodyEl = rootEl.querySelector('[data-pin-body]') as HTMLElement | null;
     const coreEl = rootEl.querySelector('[data-pin-core]') as HTMLElement | null;
@@ -303,19 +308,27 @@ export const MapView: React.FC = () => {
     const subEl = rootEl.querySelector('[data-pin-sub]') as HTMLElement | null;
 
     if (cardEl) {
-      cardEl.style.background = isLightBasemap ? 'rgba(255,255,255,0.95)' : 'rgba(14,16,19,0.92)';
-      cardEl.style.color = isLightBasemap ? '#111312' : '#FAFAFA';
-      cardEl.style.boxShadow = isLightBasemap
-        ? '0 2px 6px rgba(0,0,0,0.08),0 12px 28px -6px rgba(0,0,0,0.22),0 0 0 1px rgba(17,19,18,0.1)'
+      cardEl.style.background = isLightUi ? 'rgba(248,249,248,0.95)' : 'rgba(14,16,19,0.92)';
+      cardEl.style.color = isLightUi ? '#111312' : '#FAFAFA';
+      cardEl.style.boxShadow = isLightUi
+        ? '0 2px 6px rgba(17,19,18,0.1),0 14px 30px -6px rgba(17,19,18,0.28),0 0 0 1px rgba(17,19,18,0.12)'
         : '0 2px 6px rgba(0,0,0,0.42),0 14px 30px -6px rgba(0,0,0,0.68),0 0 0 1px rgba(255,255,255,0.14)';
     }
     if (stemEl) {
-      stemEl.style.background = isLightBasemap
-        ? 'linear-gradient(to bottom,rgba(17,19,18,0.5),rgba(17,19,18,0.15))'
+      stemEl.style.background = isLightUi
+        ? 'linear-gradient(to bottom,rgba(17,19,18,0.52),rgba(17,19,18,0.16))'
         : 'linear-gradient(to bottom,rgba(255,255,255,0.62),rgba(255,255,255,0.2))';
     }
+    if (shadowEl) {
+      shadowEl.style.background = isLightUi ? 'rgba(17,19,18,0.42)' : 'rgba(0,0,0,0.72)';
+    }
+    if (wrapEl) {
+      wrapEl.style.filter = isLightUi
+        ? 'drop-shadow(0 4px 10px rgba(17,19,18,0.34))'
+        : 'drop-shadow(0 5px 12px rgba(0,0,0,0.72))';
+    }
     if (bodyEl) {
-      bodyEl.style.backgroundColor = isLightBasemap ? '#111312' : '#0D0F12';
+      bodyEl.style.backgroundColor = pinBodyFill;
     }
     if (coreEl) {
       coreEl.style.backgroundColor = accent.hex;
@@ -327,11 +340,11 @@ export const MapView: React.FC = () => {
         scoreEl.style.color = '#FFFFFF';
       } else if (isAnalyzing) {
         scoreEl.textContent = '...';
-        scoreEl.style.background = isLightBasemap ? '#111312' : '#262A30';
+        scoreEl.style.background = isLightUi ? '#111312' : '#262A30';
         scoreEl.style.color = '#FFFFFF';
       } else {
         scoreEl.textContent = '1/2';
-        scoreEl.style.background = isLightBasemap ? '#111312' : '#262A30';
+        scoreEl.style.background = isLightUi ? '#111312' : '#262A30';
         scoreEl.style.color = '#FFFFFF';
       }
     }
@@ -339,7 +352,7 @@ export const MapView: React.FC = () => {
       titleEl.textContent = isReady
         ? inspection?.context?.location_label || pinPreviewLabel
         : pinPreviewLabel || 'Tanlangan nuqta';
-      titleEl.style.color = isLightBasemap ? '#111312' : '#FAFAFA';
+      titleEl.style.color = isLightUi ? '#111312' : '#FAFAFA';
     }
     if (subEl) {
       const distName = (
@@ -355,7 +368,7 @@ export const MapView: React.FC = () => {
       } else {
         subEl.textContent = `Parametrlarni tanlang · ${radLabel}`;
       }
-      subEl.style.color = isLightBasemap ? 'rgba(17,19,18,0.58)' : 'rgba(255,255,255,0.58)';
+      subEl.style.color = isLightUi ? 'rgba(17,19,18,0.6)' : 'rgba(255,255,255,0.58)';
     }
   }, [
     hasSelectedPoint,
@@ -369,6 +382,7 @@ export const MapView: React.FC = () => {
     inspection?.context?.district_name,
     radiusMeters,
     basemapMode,
+    isDarkTheme,
   ]);
 
   useEffect(() => {
@@ -734,7 +748,7 @@ export const MapView: React.FC = () => {
 
   return (
     <div
-      className={`relative w-full h-full overflow-hidden bg-[#FDFDFD] dark:bg-[#111111] select-none ${
+      className={`relative w-full h-full overflow-hidden bg-[#ECEEEB] dark:bg-[#0A0B0C] select-none ${
         isPickingCompareOnMap ? 'cursor-crosshair' : ''
       }`}
     >

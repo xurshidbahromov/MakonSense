@@ -11,10 +11,13 @@ import {
   ShieldCheck,
   Compass,
   Loader2,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { AuditReport, BusinessCategory } from '../../types';
 import { apiRequest } from '../../utils/apiClient';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
+import { toggleThemeWithoutSmear, useIsDarkTheme } from '../../utils/themeUtils';
 
 interface SharedReportPageProps {
   reportId: string;
@@ -26,6 +29,7 @@ export const SharedReportPage: React.FC<SharedReportPageProps> = ({ reportId }) 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const isDark = useIsDarkTheme();
 
   useEffect(() => {
     let active = true;
@@ -79,9 +83,9 @@ export const SharedReportPage: React.FC<SharedReportPageProps> = ({ reportId }) 
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FDFDFD] dark:bg-[#0D0D0F] text-[#111111] dark:text-[#FDFDFD] flex flex-col items-center justify-center gap-3 p-6">
+      <div className="min-h-screen bg-[#ECEEEB] dark:bg-[#0A0B0C] text-[#111312] dark:text-[#F4F4F5] flex flex-col items-center justify-center gap-3 p-6">
         <Loader2 className="w-7 h-7 text-[#0E9F6E] animate-spin" />
-        <p className="text-sm font-medium text-[#7A807C]">
+        <p className="text-sm font-medium text-[#5C635F] dark:text-[#9CA3AF]">
           Audit hisoboti yuklanmoqda ({reportId})...
         </p>
       </div>
@@ -90,7 +94,7 @@ export const SharedReportPage: React.FC<SharedReportPageProps> = ({ reportId }) 
 
   if (error || !report) {
     return (
-      <div className="min-h-screen bg-[#FDFDFD] dark:bg-[#0D0D0F] text-[#111111] dark:text-[#FDFDFD] flex flex-col items-center justify-center gap-4 p-6 text-center">
+      <div className="min-h-screen bg-[#ECEEEB] dark:bg-[#0A0B0C] text-[#111312] dark:text-[#F4F4F5] flex flex-col items-center justify-center gap-4 p-6 text-center">
         <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-500">
           <AlertTriangle className="w-6 h-6" />
         </div>
@@ -127,14 +131,14 @@ export const SharedReportPage: React.FC<SharedReportPageProps> = ({ reportId }) 
       : 'text-rose-500';
 
   return (
-    <div className="min-h-screen bg-[#F6F8F7] dark:bg-[#0D0D0F] text-[#111111] dark:text-[#FDFDFD] py-6 sm:py-10 px-4">
+    <div className="min-h-screen bg-[#ECEEEB] dark:bg-[#0A0B0C] text-[#111312] dark:text-[#F4F4F5] py-6 sm:py-10 px-4">
       <div className="max-w-4xl mx-auto space-y-5">
         {/* Top Action Bar (hidden on print) */}
         <div className="flex flex-wrap items-center justify-between gap-3 no-print">
           <button
             type="button"
             onClick={() => setCurrentView('landing')}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-[#16161A] border border-black/[0.08] dark:border-white/[0.1] text-xs font-semibold cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#F6F7F6] dark:bg-[#141619] border border-black/[0.08] dark:border-white/[0.1] text-xs font-semibold cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[#0E9F6E]" />
             <span>MakonSense</span>
@@ -143,8 +147,18 @@ export const SharedReportPage: React.FC<SharedReportPageProps> = ({ reportId }) 
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={() => toggleThemeWithoutSmear(!isDark)}
+              aria-label={isDark ? 'Yorug‘ rejim' : 'Tungi rejim'}
+              title={isDark ? 'Yorug‘ rejim' : 'Tungi rejim'}
+              className="press-scale w-8 h-8 rounded-full bg-[#F6F7F6] dark:bg-[#141619] border border-black/[0.08] dark:border-white/[0.1] text-[#5C635F] dark:text-[#A1A1AA] hover:text-[#111312] dark:hover:text-white flex items-center justify-center cursor-pointer"
+            >
+              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            </button>
+
+            <button
+              type="button"
               onClick={handleOpenOnMap}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0E9F6E]/12 text-[#0E9F6E] border border-[#0E9F6E]/30 text-xs font-semibold cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0E9F6E]/12 text-[#057A55] dark:text-[#34D399] border border-[#0E9F6E]/30 text-xs font-semibold cursor-pointer"
             >
               <Compass className="w-3.5 h-3.5" />
               <span>Xaritada ochish</span>
@@ -153,7 +167,7 @@ export const SharedReportPage: React.FC<SharedReportPageProps> = ({ reportId }) 
             <button
               type="button"
               onClick={handleCopyLink}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white dark:bg-[#16161A] border border-black/[0.08] dark:border-white/[0.1] text-xs font-semibold cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F6F7F6] dark:bg-[#141619] border border-black/[0.08] dark:border-white/[0.1] text-xs font-semibold cursor-pointer"
             >
               {copied ? (
                 <>
@@ -180,7 +194,7 @@ export const SharedReportPage: React.FC<SharedReportPageProps> = ({ reportId }) 
         </div>
 
         {/* Main Executive Document Card */}
-        <article className="bg-white dark:bg-[#141417] border border-black/[0.08] dark:border-white/[0.1] rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+        <article className="bg-[#F6F7F6] dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.1] rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-black/[0.07] dark:border-white/[0.08]">
             <div className="space-y-1.5">

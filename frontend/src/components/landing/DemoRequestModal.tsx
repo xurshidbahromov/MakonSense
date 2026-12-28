@@ -91,10 +91,10 @@ export const DemoRequestModal: React.FC = () => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="popover-origin-tc w-full max-w-lg rounded-3xl bg-white dark:bg-[#141417] border border-black/[0.08] dark:border-white/[0.12] shadow-2xl overflow-hidden text-[#111111] dark:text-[#FDFDFD]"
+        className="popover-origin-tc w-full max-w-lg rounded-3xl bg-[#F6F7F6] dark:bg-[#111315] border border-black/[0.09] dark:border-white/[0.1] shadow-2xl overflow-hidden text-[#111312] dark:text-[#F4F4F5]"
       >
         {/* Top Bar */}
-        <div className="px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between bg-[#F8F9F8] dark:bg-[#19191D]">
+        <div className="px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between bg-[#ECEEEB] dark:bg-[#15171A]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-[#0E9F6E]/15 border border-[#0E9F6E]/30 flex items-center justify-center text-[#0E9F6E]">
               <Sparkles className="w-4 h-4" />

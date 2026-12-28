@@ -45,14 +45,14 @@ export type WaveRgb = readonly [number, number, number];
 
 export const DEFAULT_WAVE_RGB: WaveRgb = [14, 159, 110];
 
-export function scoreToAccent(score: number): { hex: string; rgb: WaveRgb } {
+export function scoreToAccent(score: number, isDark = true): { hex: string; rgb: WaveRgb } {
   if (score >= 80 || score <= 0) {
-    return { hex: '#10B981', rgb: [14, 159, 110] };
+    return { hex: isDark ? '#10B981' : '#057A55', rgb: [14, 159, 110] };
   }
   if (score >= 55) {
-    return { hex: '#F59E0B', rgb: [217, 119, 6] };
+    return { hex: isDark ? '#F59E0B' : '#B45309', rgb: [217, 119, 6] };
   }
-  return { hex: '#FB7185', rgb: [225, 29, 72] };
+  return { hex: isDark ? '#FB7185' : '#BE123C', rgb: [225, 29, 72] };
 }
 
 function traceOrganicWave(
@@ -257,12 +257,16 @@ export function buildMakonBeaconSvg(
   accentColor = '#10B981',
   width = 28,
   height = 35,
-  bodyFill = '#0D0F12'
+  bodyFill = '#0D0F12',
+  isLight = false
 ): string {
   const maskBase =
     'position:absolute;inset:0;mask-size:contain;-webkit-mask-size:contain;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat;mask-position:center;-webkit-mask-position:center;';
+  const shadow = isLight
+    ? 'drop-shadow(0 4px 10px rgba(17,19,18,0.34))'
+    : 'drop-shadow(0 5px 12px rgba(0,0,0,0.72))';
   return `
-    <span style="position:relative;display:block;width:${width}px;height:${height}px;filter:drop-shadow(0 5px 12px rgba(0,0,0,0.7));user-select:none;pointer-events:none;" aria-hidden="true">
+    <span data-pin-wrap style="position:relative;display:block;width:${width}px;height:${height}px;filter:${shadow};user-select:none;pointer-events:none;" aria-hidden="true">
       <span data-pin-body style="${maskBase}background-color:${bodyFill};mask-image:url('/brand/logo_pin_bg.png');-webkit-mask-image:url('/brand/logo_pin_bg.png');transition:background-color 220ms ease;"></span>
       <span data-pin-core style="${maskBase}background-color:${accentColor};mask-image:url('/brand/logo_icon.png');-webkit-mask-image:url('/brand/logo_icon.png');transition:background-color 220ms ease;"></span>
     </span>
@@ -288,11 +292,11 @@ export const MakonLocationBeacon: React.FC<{
     <span
       aria-hidden="true"
       style={{ width, height }}
-      className={`relative block select-none pointer-events-none drop-shadow-[0_5px_12px_rgba(0,0,0,0.7)] ${className}`}
+      className={`relative block select-none pointer-events-none drop-shadow-[0_4px_10px_rgba(17,19,18,0.34)] dark:drop-shadow-[0_5px_12px_rgba(0,0,0,0.72)] ${className}`}
     >
-      {/* Solid matte interior strictly tucked inside the real MakonSense logo */}
+      {/* Solid matte interior adapting cleanly between Light (#F7F8F7) and Night (#0D0F12) modes */}
       <span
-        className="absolute inset-0 bg-[#111312] dark:bg-[#0D0F12] transition-colors duration-200"
+        className="absolute inset-0 bg-[#F7F8F7] dark:bg-[#0D0F12] transition-colors duration-200"
         style={{
           ...sharedMaskStyle,
           maskImage: "url('/brand/logo_pin_bg.png')",

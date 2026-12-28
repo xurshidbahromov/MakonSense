@@ -69,10 +69,10 @@ export const AuditReportModal: React.FC = () => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="popover-origin-tc bg-white dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.1] rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative text-[#111111] dark:text-[#FDFDFD] tabular-nums"
+        className="popover-origin-tc bg-[#F6F7F6] dark:bg-[#111315] border border-black/[0.09] dark:border-white/[0.1] rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative text-[#111312] dark:text-[#F4F4F5] tabular-nums"
       >
         {/* Modal Header */}
-        <div className="px-5 sm:px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between bg-[#F8F9F8] dark:bg-[#18181B] no-print">
+        <div className="px-5 sm:px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between bg-[#ECEEEB] dark:bg-[#15171A] no-print">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl bg-[#0E9F6E]/15 border border-[#0E9F6E]/30 flex items-center justify-center text-[#0E9F6E] font-mono font-bold text-xs select-none">
               MKN

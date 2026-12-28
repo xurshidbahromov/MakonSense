@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { LiquidWaveAura, MakonLocationBeacon, scoreToAccent } from '../ui/LiquidWaveAura';
+import { useIsDarkTheme } from '../../utils/themeUtils';
 
 interface ShowcaseHub {
   id: string;
@@ -176,6 +177,7 @@ export const InteractiveProductShowcase: React.FC = () => {
     return SHOWCASE_HUBS[idx].id;
   });
   const { setSelectedCoords, setCurrentView } = useAnalyticsStore();
+  const isDarkTheme = useIsDarkTheme();
 
   const active = SHOWCASE_HUBS.find((h) => h.id === activeId) || SHOWCASE_HUBS[0];
 
@@ -246,7 +248,7 @@ export const InteractiveProductShowcase: React.FC = () => {
               const pos = PIN_POSITIONS[hub.id] || { x: hub.x, y: hub.y };
 
               if (isSelected) {
-                const accent = scoreToAccent(hub.score);
+                const accent = scoreToAccent(hub.score, isDarkTheme);
                 return (
                   <button
                     key={hub.id}
@@ -266,14 +268,14 @@ export const InteractiveProductShowcase: React.FC = () => {
                     {/* Exact Ground Contact Shadow Anchored at (x, y) */}
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-1 rounded-full bg-black/75 blur-[1.5px]"
+                      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-1 rounded-full bg-black/45 dark:bg-black/75 blur-[1.5px]"
                     />
 
-                    {/* Unified Compact Floating Callout + Solid MakonSense Logo Pin */}
+                    {/* Unified Compact Floating Callout + Night/Light Adaptive Solid MakonSense Logo Pin */}
                     <span className="pointer-events-none absolute left-1/2 bottom-1/2 -translate-x-1/2 flex flex-col items-center">
                       <span key={active.id} className="spatial-pin-enter flex flex-col items-center">
-                      {/* Concentric Callout Card: outer 11px = inner 7px + 4px padding */}
-                      <span className="pointer-events-auto flex items-center gap-2 p-1 pr-2.5 rounded-[11px] bg-[#101214]/92 text-white backdrop-blur-xl shadow-[0_2px_6px_rgba(0,0,0,0.45),0_14px_32px_-6px_rgba(0,0,0,0.72),0_0_0_1px_rgba(255,255,255,0.14)] transition-transform duration-200 ease-out group-hover:-translate-y-0.5">
+                      {/* Concentric Callout Card: adapts cleanly to Light & Night modes */}
+                      <span className="pointer-events-auto flex items-center gap-2 p-1 pr-2.5 rounded-[11px] bg-[#F7F8F7]/95 dark:bg-[#101214]/92 text-[#111312] dark:text-white backdrop-blur-xl shadow-[0_2px_6px_rgba(17,19,18,0.12),0_14px_30px_-6px_rgba(17,19,18,0.28),0_0_0_1px_rgba(17,19,18,0.12)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.45),0_14px_32px_-6px_rgba(0,0,0,0.72),0_0_0_1px_rgba(255,255,255,0.14)] transition-transform duration-200 ease-out group-hover:-translate-y-0.5">
                         {/* Concentric Inner Tabular Score Tile */}
                         <span
                           style={{ backgroundColor: accent.hex }}
@@ -287,16 +289,16 @@ export const InteractiveProductShowcase: React.FC = () => {
                           <span className="text-[11px] font-semibold tracking-[-0.015em] whitespace-nowrap">
                             {hub.shortLabel}
                           </span>
-                          <span className="mt-1 text-[9px] text-white/60 font-mono whitespace-nowrap">
+                          <span className="mt-1 text-[9px] text-[#5C635F] dark:text-white/60 font-mono whitespace-nowrap">
                             {hub.nearestMetro}
                           </span>
                         </span>
                       </span>
 
                       {/* Subtle 5px Hairline Bridge to Ground Pin */}
-                      <span className="w-px h-1.5 bg-gradient-to-b from-white/65 to-white/20" />
+                      <span className="w-px h-1.5 bg-gradient-to-b from-[#111312]/55 to-[#111312]/15 dark:from-white/65 dark:to-white/20" />
 
-                      {/* Authentic Solid Adaptive MakonSense Logo Pin */}
+                      {/* Authentic Solid Night/Light Adaptive MakonSense Logo Pin */}
                       <MakonLocationBeacon accentColor={accent.hex} width={25} height={31} />
                       </span>
                     </span>
@@ -314,14 +316,14 @@ export const InteractiveProductShowcase: React.FC = () => {
                 >
                   {/* Vertical Lockup: Label on Top, Location Pin Directly Underneath Anchored to Coordinate */}
                   <span className="pointer-events-none absolute left-1/2 bottom-1/2 -translate-x-1/2 flex flex-col items-center">
-                    <span className="pointer-events-auto inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[7px] bg-[#0F1113]/78 text-white/90 backdrop-blur-md shadow-[0_4px_14px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.12)] group-hover:bg-[#121417] group-hover:text-white transition-[background-color,color] duration-150 ease-out text-[10.5px] font-medium whitespace-nowrap">
+                    <span className="pointer-events-auto inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[7px] bg-[#F6F7F6]/90 dark:bg-[#0F1113]/78 text-[#111312] dark:text-white/90 backdrop-blur-md shadow-[0_4px_14px_rgba(17,19,18,0.22),0_0_0_1px_rgba(17,19,18,0.12)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.12)] group-hover:bg-white dark:group-hover:bg-[#121417] group-hover:text-[#0A0B0C] dark:group-hover:text-white transition-[background-color,color] duration-150 ease-out text-[10.5px] font-medium whitespace-nowrap">
                       <span>{hub.shortLabel}</span>
-                      <span className="font-mono tabular-nums text-[9.5px] text-white/55">
+                      <span className="font-mono tabular-nums text-[9.5px] text-[#5C635F] dark:text-white/55">
                         {hub.score.toFixed(1)}
                       </span>
                     </span>
                     <MapPin
-                      className="mt-1 w-3.5 h-3.5 text-white/80 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] group-hover:text-[#34D399] group-hover:-translate-y-0.5 transition-[transform,color] duration-150 ease-out shrink-0"
+                      className="mt-1 w-3.5 h-3.5 text-[#F7F8F7] dark:text-white/80 drop-shadow-[0_2px_5px_rgba(0,0,0,0.9)] group-hover:text-[#10B981] dark:group-hover:text-[#34D399] group-hover:-translate-y-0.5 transition-[transform,color] duration-150 ease-out shrink-0"
                       strokeWidth={2}
                     />
                   </span>
@@ -331,11 +333,11 @@ export const InteractiveProductShowcase: React.FC = () => {
 
             {/* Bottom Legend & Satellite Telemetry Chips */}
             <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 pointer-events-none">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#111312]/78 backdrop-blur-md border border-white/15 text-[11px] text-white/90">
-                <Layers className="w-3.5 h-3.5 text-white/70" />
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F6F7F6]/90 dark:bg-[#111312]/78 backdrop-blur-md border border-black/10 dark:border-white/15 text-[11px] text-[#111312] dark:text-white/90">
+                <Layers className="w-3.5 h-3.5 text-[#5C635F] dark:text-white/70" />
                 <span>Sputnik · H3 Res 9 · Hududni tanlang</span>
               </div>
-              <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111312]/78 backdrop-blur-md border border-white/15 font-mono text-[10px] tabular-nums text-white/80">
+              <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F6F7F6]/90 dark:bg-[#111312]/78 backdrop-blur-md border border-black/10 dark:border-white/15 font-mono text-[10px] tabular-nums text-[#3F4542] dark:text-white/80">
                 {active.lat.toFixed(4)}°N, {active.lon.toFixed(4)}°E
               </div>
             </div>
