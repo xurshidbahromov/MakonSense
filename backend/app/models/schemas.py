@@ -143,6 +143,12 @@ class SavedLocationCreate(BaseModel):
     status: str = Field(default="O'RTACHA SALOHIYAT", max_length=80)
 
 
+class SavedLocationMetaUpdate(BaseModel):
+    dealStatus: Optional[str] = None
+    askingRentSqmUsd: Optional[float] = None
+    note: Optional[str] = Field(default=None, max_length=1000)
+
+
 class SavedLocationResponse(BaseModel):
     id: str
     name: str
@@ -153,6 +159,9 @@ class SavedLocationResponse(BaseModel):
     score: float
     status: str
     savedAt: str
+    dealStatus: str = "reviewing"
+    askingRentSqmUsd: Optional[float] = None
+    note: Optional[str] = None
 
 
 # ============================

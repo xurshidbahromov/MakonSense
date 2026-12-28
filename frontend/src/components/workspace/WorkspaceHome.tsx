@@ -18,6 +18,7 @@ import {
   Sparkles,
   StickyNote,
   DollarSign,
+  GitCompare,
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -75,6 +76,8 @@ export const WorkspaceHome: React.FC = () => {
     updateSavedLocationMeta,
     removeSavedLocation,
     setSelectedCoords,
+    setCompareCoords,
+    setActiveSidebarTab,
     clearSelectedPoint,
     setWorkspaceMode,
     setCurrentView,
@@ -87,6 +90,23 @@ export const WorkspaceHome: React.FC = () => {
 
   const [isDark, setIsDark] = useState(() => initThemeFromStorage());
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<'all' | DealStatus>('all');
+
+  const filteredSavedLocations = useMemo(() => {
+    if (statusFilter === 'all') return savedLocations;
+    return savedLocations.filter((loc) => (loc.dealStatus || 'reviewing') === statusFilter);
+  }, [savedLocations, statusFilter]);
+
+  const compareAgainstPrimary = (locB: typeof savedLocations[number]) => {
+    const primary = savedLocations.find((item) => item.id !== locB.id) || locB;
+    if (locB.category !== category) {
+      setCategory(locB.category);
+    }
+    setSelectedCoords(primary.coordinates, { autoRun: true });
+    setCompareCoords(locB.coordinates);
+    setActiveSidebarTab('compare');
+    setWorkspaceMode('map');
+  };
 
   const isPro = isProUser();
   const remainingScans = getRemainingScans();
@@ -386,14 +406,40 @@ export const WorkspaceHome: React.FC = () => {
 
         {/* 4. User's Saved Locations Shortlist */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-bold tracking-tight text-[#111312] dark:text-[#FAFAFA]">
-              {t.workspaceSavedTitle}
-            </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-base font-bold tracking-tight text-[#111312] dark:text-[#FAFAFA]">
+                {t.workspaceSavedTitle}
+              </h2>
+              {savedLocations.length > 0 && (
+                <span className="text-xs font-mono text-[#6B726E] dark:text-[#8E9399]">
+                  ({filteredSavedLocations.length}/{savedLocations.length})
+                </span>
+              )}
+            </div>
+
             {savedLocations.length > 0 && (
-              <span className="text-xs font-mono text-[#6B726E] dark:text-[#8E9399]">
-                {savedLocations.length} ta nuqta
-              </span>
+              <div className="flex items-center gap-1 bg-[#F5F6F5]/90 dark:bg-[#131517] border border-black/[0.08] dark:border-white/[0.09] p-1 rounded-full overflow-x-auto no-scrollbar">
+                {[
+                  { id: 'all' as const, label: 'Barchasi' },
+                  { id: 'reviewing' as const, label: 'Ko‘rilmoqda' },
+                  { id: 'negotiating' as const, label: 'Muzokara' },
+                  { id: 'selected' as const, label: 'Tanlandi' },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setStatusFilter(f.id)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                      statusFilter === f.id
+                        ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-sm'
+                        : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
             )}
           </div>
 
@@ -417,7 +463,7 @@ export const WorkspaceHome: React.FC = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {savedLocations.map((loc) => {
+              {filteredSavedLocations.map((loc) => {
                 const currentStatus: DealStatus = loc.dealStatus || 'reviewing';
                 const statusMeta =
                   DEAL_STATUS_OPTIONS.find((o) => o.id === currentStatus) || DEAL_STATUS_OPTIONS[0];
@@ -551,6 +597,17 @@ export const WorkspaceHome: React.FC = () => {
                           <FileText className="w-3 h-3" />
                           <span>PDF</span>
                         </button>
+                        {savedLocations.length >= 2 && (
+                          <button
+                            type="button"
+                            onClick={() => compareAgainstPrimary(loc)}
+                            title="A/B taqqoslashda ochish"
+                            className="h-8 px-2.5 rounded-full bg-black/[0.05] dark:bg-white/[0.06] hover:bg-black/[0.09] dark:hover:bg-white/[0.12] text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <GitCompare className="w-3 h-3" />
+                            <span>A/B</span>
+                          </button>
+                        )}
                       </div>
 
                       <button

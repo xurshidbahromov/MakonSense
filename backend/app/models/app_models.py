@@ -35,6 +35,9 @@ class SavedLocationRecord(AppBase):
     radius_meters = Column(Integer, default=500, nullable=False)
     score = Column(Float, default=0.0, nullable=False)
     status = Column(String(80), default="O'RTACHA SALOHIYAT", nullable=False)
+    deal_status = Column(String(32), default="reviewing", nullable=False)  # reviewing | negotiating | selected | rejected
+    asking_rent_sqm_usd = Column(Float, nullable=True)
+    note = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
 
 

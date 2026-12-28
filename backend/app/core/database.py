@@ -35,6 +35,21 @@ _app_session_factory: Optional[async_sessionmaker] = None
 _app_db_backend: str = "uninitialized"
 
 
+async def _ensure_saved_locations_crm_columns(conn) -> None:
+    """Safely adds Deal CRM columns to existing saved_locations tables without dropping data."""
+    columns_to_add = [
+        ("deal_status", "VARCHAR(32) DEFAULT 'reviewing' NOT NULL"),
+        ("asking_rent_sqm_usd", "FLOAT"),
+        ("note", "TEXT"),
+    ]
+    for col_name, col_def in columns_to_add:
+        try:
+            await conn.execute(text(f"ALTER TABLE saved_locations ADD COLUMN {col_name} {col_def}"))
+        except Exception:
+            # Column already exists — safe to ignore on both SQLite and PostgreSQL
+            pass
+
+
 async def init_app_db(override_url: Optional[str] = None) -> str:
     """
     Initializes application persistence tables (users, saved_locations, audit_reports, osm_cache).
@@ -49,6 +64,7 @@ async def init_app_db(override_url: Optional[str] = None) -> str:
         )
         async with _app_engine.begin() as conn:
             await conn.run_sync(AppBase.metadata.create_all)
+            await _ensure_saved_locations_crm_columns(conn)
         _app_db_backend = "sqlite-test" if "sqlite" in override_url else "postgresql"
         return _app_db_backend
 
@@ -57,6 +73,7 @@ async def init_app_db(override_url: Optional[str] = None) -> str:
         _app_session_factory = async_session_factory
         async with _app_engine.begin() as conn:
             await conn.run_sync(AppBase.metadata.create_all)
+            await _ensure_saved_locations_crm_columns(conn)
         _app_db_backend = "postgresql"
         logger.info("Application persistence initialized on PostgreSQL")
         return _app_db_backend
@@ -72,6 +89,7 @@ async def init_app_db(override_url: Optional[str] = None) -> str:
     )
     async with _app_engine.begin() as conn:
         await conn.run_sync(AppBase.metadata.create_all)
+        await _ensure_saved_locations_crm_columns(conn)
     _app_db_backend = "sqlite-local"
     logger.info(
         f"PostgreSQL offline — application persistence active on SQLite ({settings.SQLITE_FALLBACK_URL})"

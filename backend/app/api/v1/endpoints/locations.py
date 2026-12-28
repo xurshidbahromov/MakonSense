@@ -10,6 +10,7 @@ from app.models.app_models import SavedLocationRecord, User
 from app.models.schemas import (
     Coordinates,
     SavedLocationCreate,
+    SavedLocationMetaUpdate,
     SavedLocationResponse,
 )
 
@@ -32,6 +33,9 @@ def _to_response(record: SavedLocationRecord) -> SavedLocationResponse:
         score=record.score,
         status=record.status,
         savedAt=saved_time,
+        dealStatus=getattr(record, "deal_status", None) or "reviewing",
+        askingRentSqmUsd=getattr(record, "asking_rent_sqm_usd", None),
+        note=getattr(record, "note", None),
     )
 
 
@@ -94,6 +98,45 @@ async def save_location(
         status=payload.status,
     )
     db.add(record)
+    await db.commit()
+    await db.refresh(record)
+    return _to_response(record)
+
+
+@router.patch("/{location_id}", response_model=SavedLocationResponse)
+async def update_saved_location_meta(
+    location_id: str,
+    payload: SavedLocationMetaUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_app_db),
+):
+    """Updates Deal CRM metadata (pipeline status, asking rent, private note) for a saved location."""
+    result = await db.execute(
+        select(SavedLocationRecord).where(
+            SavedLocationRecord.id == location_id,
+            SavedLocationRecord.user_id == current_user.id,
+        )
+    )
+    record = result.scalar_one_or_none()
+    if record is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Saqlangan manzil topilmadi.",
+        )
+
+    if payload.dealStatus is not None:
+        valid_statuses = ("reviewing", "negotiating", "selected", "rejected")
+        if payload.dealStatus not in valid_statuses:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Noto‘g‘ri dealStatus qiymati.",
+            )
+        record.deal_status = payload.dealStatus
+    if "askingRentSqmUsd" in payload.model_fields_set:
+        record.asking_rent_sqm_usd = payload.askingRentSqmUsd
+    if "note" in payload.model_fields_set:
+        record.note = payload.note.strip() if payload.note else None
+
     await db.commit()
     await db.refresh(record)
     return _to_response(record)

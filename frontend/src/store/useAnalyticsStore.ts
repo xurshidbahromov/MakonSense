@@ -655,6 +655,15 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
       }
     }
     set({ savedLocations: updated });
+
+    // Background sync Deal CRM fields to backend DB when logged in
+    if (getStoredAuthToken() && id.startsWith('loc_')) {
+      apiRequest<SavedLocation>(`/api/v1/locations/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: patch,
+        timeoutMs: 3500,
+      }).catch(() => {});
+    }
   },
 
   removeSavedLocation: (id: string) => {
