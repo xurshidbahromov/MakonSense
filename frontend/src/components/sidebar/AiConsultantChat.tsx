@@ -205,7 +205,7 @@ export const AiConsultantChat: React.FC = () => {
           <div className="flex items-center gap-1.5 shrink-0">
             <span
               title={confidence.sourceSummary}
-              className="px-2 py-0.5 rounded-full bg-[#0E9F6E]/12 text-[#0E9F6E] border border-[#0E9F6E]/25 font-mono text-[9px] font-bold flex items-center gap-1"
+              className="px-2 py-0.5 rounded-full bg-[#0E9F6E]/[0.12] text-[#0E9F6E] border border-[#0E9F6E]/25 font-mono text-[9px] font-bold flex items-center gap-1"
             >
               <ShieldCheck className="w-2.5 h-2.5" />
               {confidence.confidencePercent}%
@@ -292,7 +292,7 @@ export const AiConsultantChat: React.FC = () => {
               type="button"
               disabled={loading}
               onClick={() => askQuestion(prompt)}
-              className="press-scale text-left px-2.5 py-1.5 rounded-xl bg-white/55 dark:bg-white/[0.05] hover:bg-[#0E9F6E]/12 border border-black/[0.06] dark:border-white/[0.08] hover:border-[#0E9F6E]/40 text-[10.5px] font-medium text-[#111111] dark:text-[#E5E7EB] transition-colors cursor-pointer disabled:opacity-50"
+              className="press-scale text-left px-2.5 py-1.5 rounded-xl bg-white/55 dark:bg-white/[0.05] hover:bg-[#0E9F6E]/[0.12] border border-black/[0.06] dark:border-white/[0.08] hover:border-[#0E9F6E]/40 text-[10.5px] font-medium text-[#111111] dark:text-[#E5E7EB] transition-colors cursor-pointer disabled:opacity-50"
             >
               {prompt}
             </button>

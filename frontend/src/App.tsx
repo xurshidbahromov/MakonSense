@@ -11,7 +11,7 @@ const SharedReportPage = lazy(() => import('./components/report/SharedReportPage
 
 const FullScreenLoader: React.FC<{ label?: string }> = ({ label = 'Yuklanmoqda...' }) => (
   <div className="h-screen w-screen flex flex-col items-center justify-center gap-3 bg-[#FDFDFD] dark:bg-[#0D0D0F] text-[#111111] dark:text-[#FDFDFD]">
-    <div className="w-10 h-10 rounded-2xl bg-[#0E9F6E]/12 border border-[#0E9F6E]/30 flex items-center justify-center">
+    <div className="w-10 h-10 rounded-2xl bg-[#0E9F6E]/[0.12] border border-[#0E9F6E]/30 flex items-center justify-center">
       <Loader2 className="w-5 h-5 text-[#0E9F6E] animate-spin" />
     </div>
     <span className="text-xs font-mono text-[#7A807C] dark:text-[#9CA3AF]">{label}</span>

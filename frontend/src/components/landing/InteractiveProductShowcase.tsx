@@ -275,7 +275,7 @@ export const InteractiveProductShowcase: React.FC = () => {
                     <span className="pointer-events-none absolute left-1/2 bottom-1/2 -translate-x-1/2 flex flex-col items-center">
                       <span key={active.id} className="spatial-pin-enter flex flex-col items-center">
                       {/* Concentric Callout Card: adapts cleanly to Light & Night modes */}
-                      <span className="pointer-events-auto flex items-center gap-2 p-1 pr-2.5 rounded-[11px] bg-[#F7F8F7]/95 dark:bg-[#101214]/92 text-[#111312] dark:text-white backdrop-blur-xl shadow-[0_2px_6px_rgba(17,19,18,0.12),0_14px_30px_-6px_rgba(17,19,18,0.28),0_0_0_1px_rgba(17,19,18,0.12)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.45),0_14px_32px_-6px_rgba(0,0,0,0.72),0_0_0_1px_rgba(255,255,255,0.14)] transition-transform duration-200 ease-out group-hover:-translate-y-0.5">
+                      <span className="pointer-events-auto flex items-center gap-2 p-1 pr-2.5 rounded-[11px] bg-[#F7F8F7]/95 dark:bg-[#101214]/90 text-[#111312] dark:text-white backdrop-blur-xl shadow-[0_2px_6px_rgba(17,19,18,0.12),0_14px_30px_-6px_rgba(17,19,18,0.28),0_0_0_1px_rgba(17,19,18,0.12)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.45),0_14px_32px_-6px_rgba(0,0,0,0.72),0_0_0_1px_rgba(255,255,255,0.14)] transition-transform duration-200 ease-out group-hover:-translate-y-0.5">
                         {/* Concentric Inner Tabular Score Tile */}
                         <span
                           style={{ backgroundColor: accent.hex }}
@@ -316,7 +316,7 @@ export const InteractiveProductShowcase: React.FC = () => {
                 >
                   {/* Vertical Lockup: Label on Top, Location Pin Directly Underneath Anchored to Coordinate */}
                   <span className="pointer-events-none absolute left-1/2 bottom-1/2 -translate-x-1/2 flex flex-col items-center">
-                    <span className="pointer-events-auto inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[7px] bg-[#F6F7F6]/90 dark:bg-[#0F1113]/78 text-[#111312] dark:text-white/90 backdrop-blur-md shadow-[0_4px_14px_rgba(17,19,18,0.22),0_0_0_1px_rgba(17,19,18,0.12)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.12)] group-hover:bg-white dark:group-hover:bg-[#121417] group-hover:text-[#0A0B0C] dark:group-hover:text-white transition-[background-color,color] duration-150 ease-out text-[10.5px] font-medium whitespace-nowrap">
+                    <span className="pointer-events-auto inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[7px] bg-[#F6F7F6]/90 dark:bg-[#0F1113]/80 text-[#111312] dark:text-white/90 backdrop-blur-md shadow-[0_4px_14px_rgba(17,19,18,0.22),0_0_0_1px_rgba(17,19,18,0.12)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.12)] group-hover:bg-white dark:group-hover:bg-[#121417] group-hover:text-[#0A0B0C] dark:group-hover:text-white transition-[background-color,color] duration-150 ease-out text-[10.5px] font-medium whitespace-nowrap">
                       <span>{hub.shortLabel}</span>
                       <span className="font-mono tabular-nums text-[9.5px] text-[#5C635F] dark:text-white/55">
                         {hub.score.toFixed(1)}
@@ -333,11 +333,11 @@ export const InteractiveProductShowcase: React.FC = () => {
 
             {/* Bottom Legend & Satellite Telemetry Chips */}
             <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 pointer-events-none">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F6F7F6]/90 dark:bg-[#111312]/78 backdrop-blur-md border border-black/10 dark:border-white/15 text-[11px] text-[#111312] dark:text-white/90">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F6F7F6]/90 dark:bg-[#111312]/80 backdrop-blur-md border border-black/10 dark:border-white/15 text-[11px] text-[#111312] dark:text-white/90">
                 <Layers className="w-3.5 h-3.5 text-[#5C635F] dark:text-white/70" />
                 <span>Sputnik · H3 Res 9 · Hududni tanlang</span>
               </div>
-              <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F6F7F6]/90 dark:bg-[#111312]/78 backdrop-blur-md border border-black/10 dark:border-white/15 font-mono text-[10px] tabular-nums text-[#3F4542] dark:text-white/80">
+              <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F6F7F6]/90 dark:bg-[#111312]/80 backdrop-blur-md border border-black/10 dark:border-white/15 font-mono text-[10px] tabular-nums text-[#3F4542] dark:text-white/80">
                 {active.lat.toFixed(4)}°N, {active.lon.toFixed(4)}°E
               </div>
             </div>

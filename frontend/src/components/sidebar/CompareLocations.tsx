@@ -101,10 +101,10 @@ export const CompareLocations: React.FC = () => {
             <span
               className={`font-mono tabular-nums font-bold px-1.5 py-0.5 rounded-md ${
                 overlap.riskLevel === 'Yuqori'
-                  ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                  ? 'bg-rose-500/[0.12] text-rose-600 dark:text-rose-400'
                   : overlap.riskLevel === 'O‘rtacha'
-                  ? 'bg-amber-500/12 text-amber-700 dark:text-amber-400'
-                  : 'bg-[#0E9F6E]/12 text-[#057A55] dark:text-[#34D399]'
+                  ? 'bg-amber-500/[0.12] text-amber-700 dark:text-amber-400'
+                  : 'bg-[#0E9F6E]/[0.12] text-[#057A55] dark:text-[#34D399]'
               }`}
             >
               {overlap.overlapPercent}% · {overlap.riskLevel}

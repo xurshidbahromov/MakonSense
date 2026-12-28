@@ -65,7 +65,7 @@ export const PricingSection: React.FC = () => {
                 <motion.div
                   layoutId="pricing-billing-pill"
                   transition={{ type: 'spring', stiffness: 460, damping: 34, mass: 0.8 }}
-                  className="absolute inset-0 rounded-full bg-[#111312] dark:bg-[#F4F4F5] shadow-xs"
+                  className="absolute inset-0 rounded-full bg-[#111312] dark:bg-[#F4F4F5] shadow-sm"
                 />
               )}
               <span className="relative z-10 whitespace-nowrap">{t.pricingMonthly}</span>
@@ -86,7 +86,7 @@ export const PricingSection: React.FC = () => {
                 <motion.div
                   layoutId="pricing-billing-pill"
                   transition={{ type: 'spring', stiffness: 460, damping: 34, mass: 0.8 }}
-                  className="absolute inset-0 rounded-full bg-[#111312] dark:bg-[#F4F4F5] shadow-xs"
+                  className="absolute inset-0 rounded-full bg-[#111312] dark:bg-[#F4F4F5] shadow-sm"
                 />
               )}
               <span className="relative z-10 whitespace-nowrap">{t.pricingAnnual}</span>

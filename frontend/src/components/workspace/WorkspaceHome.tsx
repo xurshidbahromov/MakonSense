@@ -37,17 +37,17 @@ const DEAL_STATUS_OPTIONS: { id: DealStatus; label: string; pillClass: string }[
   {
     id: 'negotiating',
     label: 'Muzokara',
-    pillClass: 'bg-amber-500/12 text-amber-700 dark:text-amber-400',
+    pillClass: 'bg-amber-500/[0.12] text-amber-700 dark:text-amber-400',
   },
   {
     id: 'selected',
     label: 'Tanlandi',
-    pillClass: 'bg-[#0E9F6E]/12 text-[#057A55] dark:text-[#34D399]',
+    pillClass: 'bg-[#0E9F6E]/[0.12] text-[#057A55] dark:text-[#34D399]',
   },
   {
     id: 'rejected',
     label: 'Rad etildi',
-    pillClass: 'bg-rose-500/12 text-rose-600 dark:text-rose-400',
+    pillClass: 'bg-rose-500/[0.12] text-rose-600 dark:text-rose-400',
   },
 ];
 
@@ -163,7 +163,7 @@ export const WorkspaceHome: React.FC = () => {
             >
               <button
                 type="button"
-                className="px-3.5 py-1 rounded-full text-xs font-semibold bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-xs cursor-default"
+                className="px-3.5 py-1 rounded-full text-xs font-semibold bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-sm cursor-default"
               >
                 {t.navCabinet}
               </button>

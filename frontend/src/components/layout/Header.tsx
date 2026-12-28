@@ -190,7 +190,7 @@ export const Header: React.FC = () => {
                         </div>
 
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-xs font-mono tabular-nums font-bold px-1.5 py-0.5 rounded bg-[#0E9F6E]/12 text-[#057A55] dark:text-[#34D399]">
+                          <span className="text-xs font-mono tabular-nums font-bold px-1.5 py-0.5 rounded bg-[#0E9F6E]/[0.12] text-[#057A55] dark:text-[#34D399]">
                             {loc.score.toFixed(1)}
                           </span>
                           <button

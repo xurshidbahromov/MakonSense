@@ -114,7 +114,7 @@ export const MapWelcomePanel: React.FC<MapWelcomePanelProps> = ({ onCollapseDesk
                   onClick={() => setRadiusMeters(r)}
                   className={`press-scale px-2.5 py-1 rounded-full text-[10.5px] font-mono tabular-nums font-semibold transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-xs'
+                      ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-sm'
                       : 'text-[#6B726E] dark:text-[#8E9399] hover:text-[#111312] dark:hover:text-white'
                   }`}
                 >

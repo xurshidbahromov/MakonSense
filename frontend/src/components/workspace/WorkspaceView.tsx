@@ -115,7 +115,7 @@ export const WorkspaceView: React.FC = () => {
           <div className="flex items-center gap-2.5 min-w-0">
             {isReady ? (
               <>
-                <span className="px-2 py-0.5 rounded-full bg-[#0E9F6E]/12 text-[#057A55] dark:text-[#34D399] font-mono tabular-nums text-xs font-bold shrink-0">
+                <span className="px-2 py-0.5 rounded-full bg-[#0E9F6E]/[0.12] text-[#057A55] dark:text-[#34D399] font-mono tabular-nums text-xs font-bold shrink-0">
                   {score.toFixed(1)}
                 </span>
                 <span className="text-xs font-bold truncate">

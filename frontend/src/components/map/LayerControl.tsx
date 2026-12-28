@@ -117,7 +117,7 @@ export const LayerControl: React.FC<LayerControlProps> = ({ placement = 'bottom-
                 onClick={() => setBasemapMode(b.id)}
                 className={`press-scale flex items-center justify-center gap-1 py-1.5 rounded-full text-[10.5px] font-semibold transition-colors cursor-pointer ${
                   basemapMode === b.id
-                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-xs'
+                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-sm'
                     : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
                 }`}
               >

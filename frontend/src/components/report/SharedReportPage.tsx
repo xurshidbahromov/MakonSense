@@ -159,7 +159,7 @@ export const SharedReportPage: React.FC<SharedReportPageProps> = ({ reportId }) 
             <button
               type="button"
               onClick={handleOpenOnMap}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0E9F6E]/12 text-[#057A55] dark:text-[#34D399] border border-[#0E9F6E]/30 text-xs font-semibold cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0E9F6E]/[0.12] text-[#057A55] dark:text-[#34D399] border border-[#0E9F6E]/30 text-xs font-semibold cursor-pointer"
             >
               <Compass className="w-3.5 h-3.5" />
               <span>Xaritada ochish</span>

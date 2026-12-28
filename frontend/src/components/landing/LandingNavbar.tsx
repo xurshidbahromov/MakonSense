@@ -199,7 +199,7 @@ export const LandingNavbar: React.FC = () => {
                       duration: 0.18,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="absolute inset-0 z-0 rounded-full bg-[#111312] dark:bg-[#F4F4F5] shadow-xs"
+                    className="absolute inset-0 z-0 rounded-full bg-[#111312] dark:bg-[#F4F4F5] shadow-sm"
                   />
                 )}
 

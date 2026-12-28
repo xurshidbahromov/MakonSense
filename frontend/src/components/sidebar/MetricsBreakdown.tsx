@@ -326,8 +326,8 @@ export const MetricsBreakdown: React.FC = () => {
                     <span
                       className={`shrink-0 font-mono tabular-nums text-[10.5px] font-bold px-1.5 py-0.5 rounded-md ${
                         item.direction === 'positive'
-                          ? 'bg-[#0E9F6E]/12 text-[#057A55] dark:text-[#34D399]'
-                          : 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                          ? 'bg-[#0E9F6E]/[0.12] text-[#057A55] dark:text-[#34D399]'
+                          : 'bg-rose-500/[0.12] text-rose-600 dark:text-rose-400'
                       }`}
                     >
                       {item.impactPoints > 0 ? `+${item.impactPoints}` : item.impactPoints}
@@ -430,7 +430,7 @@ export const MetricsBreakdown: React.FC = () => {
               </div>
 
               {/* Clean Crisp Unlock Overlay (Natural flow so copy never crowds CTA) */}
-              <div className="relative z-10 flex flex-col gap-4 p-4 bg-[#F5F6F5]/84 dark:bg-[#111315]/84 backdrop-blur-[2px]">
+              <div className="relative z-10 flex flex-col gap-4 p-4 bg-[#F5F6F5]/85 dark:bg-[#111315]/85 backdrop-blur-[2px]">
                 <div className="space-y-1">
                   <div className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold text-[#525855] dark:text-[#A1A1AA]">
                     <Lock className="w-3 h-3" />
@@ -645,7 +645,7 @@ export const MetricsBreakdown: React.FC = () => {
                 onClick={() => setActiveSidebarTab('competitors')}
                 className={`py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   activeSidebarTab !== 'traffic'
-                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-xs'
+                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-sm'
                     : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
                 }`}
               >
@@ -656,7 +656,7 @@ export const MetricsBreakdown: React.FC = () => {
                 onClick={() => setActiveSidebarTab('traffic')}
                 className={`py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   activeSidebarTab === 'traffic'
-                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-xs'
+                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-sm'
                     : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
                 }`}
               >
@@ -691,7 +691,7 @@ export const MetricsBreakdown: React.FC = () => {
                 onClick={() => setActiveSidebarTab('compare')}
                 className={`py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   activeSidebarTab !== 'hotspots'
-                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-xs'
+                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-sm'
                     : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
                 }`}
               >
@@ -702,7 +702,7 @@ export const MetricsBreakdown: React.FC = () => {
                 onClick={() => setActiveSidebarTab('hotspots')}
                 className={`py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   activeSidebarTab === 'hotspots'
-                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-xs'
+                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-sm'
                     : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
                 }`}
               >
@@ -762,7 +762,7 @@ export const MetricsBreakdown: React.FC = () => {
                         </div>
 
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="px-2 py-0.5 rounded-md bg-[#0E9F6E]/12 text-[#057A55] dark:text-[#34D399] font-mono tabular-nums text-xs font-bold">
+                          <span className="px-2 py-0.5 rounded-md bg-[#0E9F6E]/[0.12] text-[#057A55] dark:text-[#34D399] font-mono tabular-nums text-xs font-bold">
                             {spot.score.toFixed(1)}
                           </span>
                           <button
