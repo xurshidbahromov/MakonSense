@@ -420,7 +420,7 @@ export const AnalysisSetupPanel: React.FC<AnalysisSetupPanelProps> = ({
               <ArrowRight className="w-4 h-4" />
             </button>
             <div className="flex items-center justify-between text-[10.5px] text-[#6B726E] dark:text-[#8E9399] px-0.5">
-              <span>Pinni ko‘chirish uchun xaritani bosing</span>
+              <span>Pinni sudrab aniq bino ustiga qo‘ying</span>
               <span className="font-mono tabular-nums font-semibold text-[#111312] dark:text-[#D4D4D8] shrink-0">
                 {isPro ? 'PRO · Cheksiz' : `${remainingScans}/${freeDailyScanLimit}`}
               </span>

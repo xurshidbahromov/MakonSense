@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import init_app_db
+from app.core.rate_limit import SlidingWindowRateLimitMiddleware
 from app.api.v1.router import api_router
 
 logging.basicConfig(
@@ -42,6 +43,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Protect Auth, AI, and Billing endpoints against brute-force & quota abuse
+app.add_middleware(SlidingWindowRateLimitMiddleware)
 
 # Include API v1 Router
 app.include_router(api_router, prefix=settings.API_V1_STR)

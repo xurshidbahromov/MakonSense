@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
 
+    # Payment webhook & sandbox confirmation safety
+    BILLING_WEBHOOK_SECRET: str = os.getenv("BILLING_WEBHOOK_SECRET", "")
+    ALLOW_SANDBOX_PAYMENT_CONFIRM: bool = False
+    RATE_LIMIT_ENABLED: bool = True
+
     # Database configuration
     DATABASE_URL: str = (
         "postgresql+asyncpg://makon_admin:makon_secure_password@localhost:5432/makonsense_db"

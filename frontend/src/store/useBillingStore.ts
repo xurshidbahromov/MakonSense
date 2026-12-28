@@ -154,21 +154,21 @@ export const useBillingStore = create<BillingState>((set, get) => ({
       return false;
     }
     const nextScans = current + 1;
-    const nextUsage: StoredUsage = {
+    saveUsage({
       date: getTodayStr(),
       scansToday: nextScans,
       auditsUsed: get().auditsUsed,
       paidAuditCredits: get().paidAuditCredits,
       localProUnlocked: get().localProUnlocked,
-    };
-    saveUsage(nextUsage);
+      unlockedLocationKeys: get().unlockedLocationKeys,
+    });
     set({ scansToday: nextScans });
     return true;
   },
 
   consumeAuditQuota: () => {
     if (get().isProUser()) return true;
-    const { auditsUsed, paidAuditCredits } = get();
+    const { auditsUsed, paidAuditCredits, unlockedLocationKeys } = get();
     if (auditsUsed < 1) {
       const nextAuditsUsed = auditsUsed + 1;
       saveUsage({
@@ -177,6 +177,7 @@ export const useBillingStore = create<BillingState>((set, get) => ({
         auditsUsed: nextAuditsUsed,
         paidAuditCredits,
         localProUnlocked: get().localProUnlocked,
+        unlockedLocationKeys,
       });
       set({ auditsUsed: nextAuditsUsed });
       return true;
@@ -189,6 +190,7 @@ export const useBillingStore = create<BillingState>((set, get) => ({
         auditsUsed,
         paidAuditCredits: nextCredits,
         localProUnlocked: get().localProUnlocked,
+        unlockedLocationKeys,
       });
       set({ paidAuditCredits: nextCredits });
       return true;
@@ -216,6 +218,7 @@ export const useBillingStore = create<BillingState>((set, get) => ({
       auditsUsed: get().auditsUsed,
       paidAuditCredits: get().paidAuditCredits,
       localProUnlocked: true,
+      unlockedLocationKeys: get().unlockedLocationKeys,
     });
     set({ localProUnlocked: true });
   },

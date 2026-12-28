@@ -11,6 +11,7 @@ import {
   type LiquidWaveHandle,
 } from '../ui/LiquidWaveAura';
 import { useIsDarkTheme } from '../../utils/themeUtils';
+import { createWalkingIsochroneGeoJSON } from '../../utils/spatialIntelligenceModels';
 import { HexFeature } from '../../types';
 import {
   haversineDistance,
@@ -63,30 +64,6 @@ const getBasemapStyle = (mode: 'light' | 'dark' | 'satellite') => {
   if (mode === 'dark') return OPENFREEMAP_DARK_STYLE;
   return OPENFREEMAP_LIGHT_STYLE;
 };
-
-function createCircleGeoJSON(centerLat: number, centerLon: number, radiusMeters: number, points = 64) {
-  const coords: [number, number][] = [];
-  const km = radiusMeters / 1000;
-  const distanceLat = km / 110.574;
-  const distanceLon = km / (111.32 * Math.cos((centerLat * Math.PI) / 180));
-
-  for (let i = 0; i < points; i++) {
-    const theta = (i / points) * (2 * Math.PI);
-    const x = distanceLon * Math.cos(theta);
-    const y = distanceLat * Math.sin(theta);
-    coords.push([centerLon + x, centerLat + y]);
-  }
-  coords.push(coords[0]);
-
-  return {
-    type: 'Feature' as const,
-    geometry: {
-      type: 'Polygon' as const,
-      coordinates: [coords],
-    },
-    properties: {},
-  };
-}
 
 export const MapView: React.FC = () => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -243,6 +220,7 @@ export const MapView: React.FC = () => {
 
     const isReady = analysisStage === 'ready';
     const isAnalyzing = analysisStage === 'analyzing';
+    const isConfiguring = analysisStage === 'configuring';
     const score = isReady ? inspection?.makon_score ?? 0 : 0;
     const isLightUi = !isDarkTheme;
     const accent = scoreToAccent(score, isDarkTheme);
@@ -250,22 +228,23 @@ export const MapView: React.FC = () => {
 
     if (!selectedMarkerRef.current) {
       const el = document.createElement('div');
-      el.className = 'pointer-events-none relative';
+      el.className = 'relative';
       el.style.width = '0px';
       el.style.height = '0px';
+      el.style.pointerEvents = 'none';
       el.innerHTML = `
         <div style="position:relative;width:0;height:0;">
           <!-- Calm Seamless Undulating Solid Ocean-Wave Layers -->
           <div data-wave-host style="position:absolute;left:-130px;top:-130px;width:260px;height:260px;pointer-events:none;"></div>
 
           <!-- Tight Ground Contact Shadow -->
-          <span data-pin-shadow style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:14px;height:4.5px;border-radius:9999px;background:rgba(0,0,0,0.72);filter:blur(1.5px);"></span>
+          <span data-pin-shadow style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:14px;height:4.5px;border-radius:9999px;background:rgba(0,0,0,0.72);filter:blur(1.5px);pointer-events:none;"></span>
 
           <!-- Floating Live Callout + Authentic Solid Adaptive MakonSense Logo Pin -->
-          <div style="position:absolute;left:0;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;">
-            <div data-pin-anim class="spatial-pin-enter" style="display:flex;flex-direction:column;align-items:center;">
+          <div style="position:absolute;left:0;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;">
+            <div data-pin-anim class="spatial-pin-enter" style="display:flex;flex-direction:column;align-items:center;pointer-events:none;">
               <!-- Concentric Floating Callout Card (outer 12px = inner 7px + 5px padding) -->
-              <div data-pin-card style="display:flex;align-items:center;gap:8px;padding:4.5px 11px 4.5px 4.5px;border-radius:12px;background:rgba(14,16,19,0.92);color:#FAFAFA;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 2px 6px rgba(0,0,0,0.42),0 14px 30px -6px rgba(0,0,0,0.68),0 0 0 1px rgba(255,255,255,0.14);white-space:nowrap;">
+              <div data-pin-card style="display:flex;align-items:center;gap:8px;padding:4.5px 11px 4.5px 4.5px;border-radius:12px;background:rgba(14,16,19,0.92);color:#FAFAFA;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 2px 6px rgba(0,0,0,0.42),0 14px 30px -6px rgba(0,0,0,0.68),0 0 0 1px rgba(255,255,255,0.14);white-space:nowrap;pointer-events:none;">
                 <span data-pin-score style="height:25px;min-width:35px;padding:0 7px;border-radius:7px;background:#26292E;color:#FFFFFF;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,0.2);">PIN</span>
                 <div style="display:flex;flex-direction:column;text-align:left;line-height:1.1;max-width:158px;">
                   <span data-pin-title style="font-size:11px;font-weight:600;letter-spacing:-0.015em;color:#FAFAFA;overflow:hidden;text-overflow:ellipsis;">Tanlangan nuqta</span>
@@ -274,10 +253,12 @@ export const MapView: React.FC = () => {
               </div>
 
               <!-- Subtle 5px Hairline Bridge -->
-              <span data-pin-stem style="width:1px;height:5px;background:linear-gradient(to bottom,rgba(255,255,255,0.62),rgba(255,255,255,0.2));display:block;"></span>
+              <span data-pin-stem style="width:1px;height:5px;background:linear-gradient(to bottom,rgba(255,255,255,0.62),rgba(255,255,255,0.2));display:block;pointer-events:none;"></span>
 
-              <!-- Authentic Solid Adaptive MakonSense Logo Pin (28x35) -->
-              ${buildMakonBeaconSvg(accent.hex, 28, 35, pinBodyFill, isLightUi)}
+              <!-- Authentic Solid Adaptive MakonSense Logo Pin (28x35, draggable during setup) -->
+              <div data-pin-drag-handle style="pointer-events:auto;cursor:grab;padding:2px;">
+                ${buildMakonBeaconSvg(accent.hex, 28, 35, pinBodyFill, isLightUi)}
+              </div>
             </div>
           </div>
         </div>
@@ -286,11 +267,35 @@ export const MapView: React.FC = () => {
       if (waveHost) {
         waveHandleRef.current = mountLiquidWaveCanvas(waveHost, 260, accent.rgb);
       }
-      selectedMarkerRef.current = new maplibregl.Marker({ element: el, anchor: 'center' })
+      const marker = new maplibregl.Marker({
+        element: el,
+        anchor: 'center',
+        draggable: isConfiguring,
+      })
         .setLngLat([selectedCoords.longitude, selectedCoords.latitude])
         .addTo(map);
+
+      marker.on('dragend', () => {
+        const lngLat = marker.getLngLat();
+        useAnalyticsStore.getState().setSelectedCoords({
+          latitude: lngLat.lat,
+          longitude: lngLat.lng,
+        });
+      });
+
+      selectedMarkerRef.current = marker;
     } else {
       selectedMarkerRef.current.setLngLat([selectedCoords.longitude, selectedCoords.latitude]);
+      selectedMarkerRef.current.setDraggable(isConfiguring);
+    }
+
+    const dragHandle = selectedMarkerRef.current
+      .getElement()
+      .querySelector('[data-pin-drag-handle]') as HTMLElement | null;
+    if (dragHandle) {
+      dragHandle.style.pointerEvents = isConfiguring ? 'auto' : 'none';
+      dragHandle.style.cursor = isConfiguring ? 'grab' : 'default';
+      dragHandle.title = isConfiguring ? 'Aniq joyga qo‘yish uchun pinni sudrang' : '';
     }
 
     // Update live telemetry, wave aura color, and Night/Light adaptive MakonSense logo pin in place
@@ -403,18 +408,21 @@ export const MapView: React.FC = () => {
   }, [pitchMode]);
 
   useEffect(() => {
-    if (!mapRef.current) return;
+    if (!mapRef.current || !hasSelectedPoint) return;
     const padRight = window.innerWidth >= 768 ? 450 : 0;
     const padTop = window.innerWidth >= 768 ? 72 : 110;
     const padBottom = window.innerWidth >= 768 ? 24 : Math.round(window.innerHeight * 0.44);
+    const currentZoom = mapRef.current.getZoom();
+    const targetZoom = currentZoom < 15.1 ? 15.2 : currentZoom;
     mapRef.current.flyTo({
       center: [selectedCoords.longitude, selectedCoords.latitude],
+      zoom: targetZoom,
       padding: { top: padTop, bottom: padBottom, left: 24, right: padRight },
       speed: 1.25,
       curve: 1.35,
       essential: true,
     });
-  }, [selectedCoords.latitude, selectedCoords.longitude]);
+  }, [hasSelectedPoint, selectedCoords.latitude, selectedCoords.longitude]);
 
   useEffect(() => {
     if (!mapRef.current || !highlightedPoiCoords) return;
@@ -481,8 +489,8 @@ export const MapView: React.FC = () => {
       );
     }
 
-    if (hasSelectedPoint && activeLayers.scanRadius) {
-      const circleData = createCircleGeoJSON(
+    if (hasSelectedPoint && (activeLayers.scanRadius || showComparePinOnMap)) {
+      const walkIsochroneA = createWalkingIsochroneGeoJSON(
         selectedCoords.latitude,
         selectedCoords.longitude,
         radiusMeters
@@ -490,19 +498,19 @@ export const MapView: React.FC = () => {
       layers.push(
         new GeoJsonLayer({
           id: 'scan-radius-layer',
-          data: circleData,
+          data: walkIsochroneA,
           filled: true,
-          getFillColor: [14, 159, 110, 8],
+          getFillColor: [14, 159, 110, 26],
           stroked: true,
-          getLineColor: [255, 255, 255, 130],
-          getLineWidth: 1.25,
+          getLineColor: [16, 185, 129, 200],
+          getLineWidth: 1.6,
           lineWidthUnits: 'pixels',
         })
       );
     }
 
     if (showComparePinOnMap && compareCoords) {
-      const compareCircleData = createCircleGeoJSON(
+      const compareIsochroneB = createWalkingIsochroneGeoJSON(
         compareCoords.latitude,
         compareCoords.longitude,
         radiusMeters
@@ -510,9 +518,9 @@ export const MapView: React.FC = () => {
       layers.push(
         new GeoJsonLayer({
           id: 'compare-radius-layer',
-          data: compareCircleData,
+          data: compareIsochroneB,
           filled: true,
-          getFillColor: [99, 102, 241, 22],
+          getFillColor: [99, 102, 241, 28],
           stroked: true,
           getLineColor: [99, 102, 241, 210],
           getLineWidth: 1.75,

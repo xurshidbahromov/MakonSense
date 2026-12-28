@@ -133,7 +133,7 @@ export const LayerControl: React.FC<LayerControlProps> = ({ placement = 'bottom-
               { key: 'hexagons' as const, label: 'H3 Geksagonal Klaster', dotClass: 'bg-[#0E9F6E]' },
               { key: 'pois' as const, label: 'POI va Raqobatchilar', dotClass: 'bg-amber-500' },
               { key: 'transit' as const, label: 'Metro va Tranzit', dotClass: 'bg-emerald-500 ring-2 ring-emerald-500/30' },
-              { key: 'scanRadius' as const, label: 'Tahlil Doirasi (Radius)', dotClass: 'border-2 border-[#0E9F6E] bg-transparent' },
+              { key: 'scanRadius' as const, label: 'Piyoda Izoxron (Qamrov)', dotClass: 'border-2 border-[#0E9F6E] bg-transparent' },
             ].map((item) => (
               <label
                 key={item.key}

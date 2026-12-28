@@ -7,6 +7,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
+import { calculateABOverlapMetrics } from '../../utils/spatialIntelligenceModels';
 
 const BENCHMARK_HUBS = [
   { name: 'Tashkent City', lat: 41.3145, lon: 69.2485 },
@@ -20,6 +21,8 @@ const BENCHMARK_HUBS = [
 export const CompareLocations: React.FC = () => {
   const {
     inspection,
+    selectedCoords,
+    radiusMeters,
     compareCoords,
     compareInspection,
     setCompareCoords,
@@ -27,6 +30,8 @@ export const CompareLocations: React.FC = () => {
     setIsPickingCompareOnMap,
     swapCompareLocations,
   } = useAnalyticsStore();
+
+  const overlap = calculateABOverlapMetrics(selectedCoords, compareCoords, radiusMeters);
 
   const locA = inspection;
   const locB = compareInspection;
@@ -85,6 +90,29 @@ export const CompareLocations: React.FC = () => {
           <span className="text-[#0E9F6E]">{labelA}</span>
           <span className="text-[#7A807C] font-normal">vs</span>
           <span className="text-indigo-500">{labelB}</span>
+        </div>
+
+        {/* Trade-Area Overlap & Cannibalization Strip */}
+        <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.07] space-y-1">
+          <div className="flex items-center justify-between text-[10.5px]">
+            <span className="font-mono text-[#6B726E] dark:text-[#8E9399]">
+              Qamrov kesishuvi ({overlap.distanceMeters.toLocaleString()}m)
+            </span>
+            <span
+              className={`font-mono tabular-nums font-bold px-1.5 py-0.5 rounded-md ${
+                overlap.riskLevel === 'Yuqori'
+                  ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                  : overlap.riskLevel === 'O‘rtacha'
+                  ? 'bg-amber-500/12 text-amber-700 dark:text-amber-400'
+                  : 'bg-[#0E9F6E]/12 text-[#057A55] dark:text-[#34D399]'
+              }`}
+            >
+              {overlap.overlapPercent}% · {overlap.riskLevel}
+            </span>
+          </div>
+          <p className="text-[10.5px] text-[#5C635F] dark:text-[#9CA3AF] leading-snug">
+            {overlap.summary}
+          </p>
         </div>
       </div>
 

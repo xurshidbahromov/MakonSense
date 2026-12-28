@@ -28,6 +28,7 @@ import { scanTopHotspots } from '../../utils/clientSpatialEngine';
 import {
   recommendOptimalBusinessFormat,
   simulateUnitEconomics,
+  computeScoreAttributions,
 } from '../../utils/spatialIntelligenceModels';
 import { computeDataConfidenceAndBenchmark } from '../../utils/uzbekistanMarketData';
 import { getCategoryLabelUz } from '../../utils/categoryLabels';
@@ -99,6 +100,11 @@ export const MetricsBreakdown: React.FC = () => {
   const formatAdvisor = useMemo(
     () => recommendOptimalBusinessFormat(inspection, category),
     [inspection, category]
+  );
+
+  const scoreAttributions = useMemo(
+    () => computeScoreAttributions(inspection),
+    [inspection]
   );
 
   // Progressive disclosure: financial simulator stays collapsed by default even for PRO
@@ -290,6 +296,44 @@ export const MetricsBreakdown: React.FC = () => {
                 <span className="font-mono tabular-nums font-semibold text-[#111312] dark:text-[#E4E4E7]">
                   ~{(context?.estimated_households ?? 0).toLocaleString()} xonadon
                 </span>
+              </div>
+            </div>
+
+            {/* Explainable Score Attribution ("Ball asoslanishi") — transparent +/- drivers */}
+            <div className="py-2.5 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10.5px] font-mono uppercase tracking-[0.1em] text-[#6B726E] dark:text-[#8E9399] font-semibold">
+                  Ball asoslanishi ({inspection.makon_score.toFixed(1)})
+                </span>
+                <span className="text-[10px] font-mono text-[#6B726E] dark:text-[#8E9399]">
+                  Shaffof model
+                </span>
+              </div>
+              <div className="space-y-1.5">
+                {scoreAttributions.slice(0, hasFullAccess ? 4 : 3).map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-start justify-between gap-2.5 rounded-xl bg-black/[0.025] dark:bg-white/[0.03] border border-black/[0.05] dark:border-white/[0.06] px-2.5 py-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[11.5px] font-semibold text-[#111312] dark:text-[#F4F4F5] leading-snug truncate">
+                        {item.label}
+                      </div>
+                      <div className="text-[10px] text-[#6B726E] dark:text-[#8E9399] leading-snug mt-0.5">
+                        {item.detail}
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 font-mono tabular-nums text-[10.5px] font-bold px-1.5 py-0.5 rounded-md ${
+                        item.direction === 'positive'
+                          ? 'bg-[#0E9F6E]/12 text-[#057A55] dark:text-[#34D399]'
+                          : 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                      }`}
+                    >
+                      {item.impactPoints > 0 ? `+${item.impactPoints}` : item.impactPoints}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
 

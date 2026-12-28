@@ -24,7 +24,7 @@ interface SharedReportPageProps {
 }
 
 export const SharedReportPage: React.FC<SharedReportPageProps> = ({ reportId }) => {
-  const { setCurrentView, setSelectedCoords, setCategory } = useAnalyticsStore();
+  const { setCurrentView, setWorkspaceMode, setSelectedCoords, setCategory } = useAnalyticsStore();
   const [report, setReport] = useState<AuditReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -77,7 +77,8 @@ export const SharedReportPage: React.FC<SharedReportPageProps> = ({ reportId }) 
     if (validCategories.includes(report.business_category as BusinessCategory)) {
       setCategory(report.business_category as BusinessCategory);
     }
-    setSelectedCoords(report.target_location);
+    setSelectedCoords(report.target_location, { autoRun: true });
+    setWorkspaceMode('map');
     setCurrentView('app');
   };
 

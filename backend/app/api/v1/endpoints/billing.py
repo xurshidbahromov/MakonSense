@@ -1,11 +1,13 @@
+import hmac
 import uuid
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, status
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.database import get_app_db
 from app.core.security import get_current_user, get_optional_user
 from app.models.app_models import PaymentOrderRecord, User
@@ -152,6 +154,8 @@ async def create_checkout_order(
         "invoice": f"B2B Hisob-faktura ({order_id}) shakllantirildi. Menejerimiz Didox/Faktura orqali hujjatni yuboradi.",
     }
 
+    sandbox_confirm_allowed = settings.ENV != "production" or settings.ALLOW_SANDBOX_PAYMENT_CONFIRM
+
     return CheckoutResponse(
         order_id=order.order_id,
         plan_id=order.plan_id,
@@ -161,7 +165,7 @@ async def create_checkout_order(
         amount_usd=order.amount_usd,
         status=order.status,
         payment_instructions=instructions_map[provider],
-        can_instant_confirm=True,
+        can_instant_confirm=sandbox_confirm_allowed,
     )
 
 
@@ -171,11 +175,24 @@ async def confirm_order(
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_app_db),
     current_user: Optional[User] = Depends(get_optional_user),
+    x_makon_webhook_secret: Optional[str] = Header(default=None),
 ):
     """
-    Confirms a payment order (used by payment callback / instant sandbox checkout),
-    upgrades authenticated user to PRO when purchasing a SaaS plan, and unlocks audit access.
+    Confirms a payment order.
+    - In production, requires a verified `X-Makon-Webhook-Secret` header matching `BILLING_WEBHOOK_SECRET`
+      unless `ALLOW_SANDBOX_PAYMENT_CONFIRM=true` is explicitly enabled.
+    - Idempotent: confirming an already-paid order returns its confirmed state without duplicate side effects.
     """
+    sandbox_confirm_allowed = settings.ENV != "production" or settings.ALLOW_SANDBOX_PAYMENT_CONFIRM
+    if not sandbox_confirm_allowed:
+        expected = settings.BILLING_WEBHOOK_SECRET.strip()
+        provided = (x_makon_webhook_secret or "").strip()
+        if not expected or not provided or not hmac.compare_digest(provided, expected):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Production rejimida to‘lov faqat tasdiqlangan Payme/Click webhook orqali yopiladi.",
+            )
+
     normalized_id = order_id.strip().upper()
     result = await db.execute(
         select(PaymentOrderRecord).where(PaymentOrderRecord.order_id == normalized_id)
@@ -187,8 +204,10 @@ async def confirm_order(
             detail="To‘lov buyurtmasi topilmadi.",
         )
 
+    already_paid = order.status == "paid"
     order.status = "paid"
-    order.paid_at = datetime.now(timezone.utc)
+    if order.paid_at is None:
+        order.paid_at = datetime.now(timezone.utc)
 
     active_plan = "free"
     target_user_id = order.user_id or (current_user.id if current_user else None)
@@ -204,10 +223,11 @@ async def confirm_order(
 
     await db.commit()
 
-    background_tasks.add_task(
-        send_telegram_alert,
-        f"✅ <b>To‘lov Tasdiqlandi!</b>\nOrder: <code>{order.order_id}</code> | Tarif: <b>{order.plan_id}</b> | {order.amount_uzs:,} UZS",
-    )
+    if not already_paid:
+        background_tasks.add_task(
+            send_telegram_alert,
+            f"✅ <b>To‘lov Tasdiqlandi!</b>\nOrder: <code>{order.order_id}</code> | Tarif: <b>{order.plan_id}</b> | {order.amount_uzs:,} UZS",
+        )
 
     return OrderConfirmResponse(
         order_id=order.order_id,
