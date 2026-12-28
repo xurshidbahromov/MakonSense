@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { MorphAnchor } from './MorphObject';
+import { useT } from '../../store/useLanguageStore';
 
 interface FaqItem {
   id: string;
@@ -49,6 +50,49 @@ const FAQS: FaqItem[] = [
 
 export const FaqSection: React.FC = () => {
   const [openId, setOpenId] = useState<string | null>(null);
+  const { lang } = useT();
+  const isRu = lang === 'ru';
+
+  const faqs: FaqItem[] = isRu
+    ? [
+        {
+          id: 'makonscore-calc',
+          tag: 'Алгоритм',
+          q: 'Как рассчитывается индекс MakonScore?',
+          a: 'MakonScore (от 0 до 100) оценивает 4 ключевых фактора: пешеходный и транспортный трафик (30%), якорные объекты притяжения (25%), давление конкурентов (–25%) и плотность жилой застройки (20%) на базе PostGIS и гексагональной сетки H3.',
+        },
+        {
+          id: 'coverage',
+          tag: 'Регионы',
+          q: 'Какие регионы Узбекистана охвачены платформой?',
+          a: 'Все 14 регионов Республики Узбекистан, 208 городов и районов, более 524,000 зданий и коммерческих объектов: Ташкент, Самарканд, Бухара, Фергана, Андижан, Наманган, Навои и другие.',
+        },
+        {
+          id: 'pdf-audit',
+          tag: 'Отчёт',
+          q: 'Зачем нужен PDF Аудит локации?',
+          a: 'Готовый 5-раздельный документ для инвесторов, банков и франчайзеров: SWOT-анализ, список конкурентов с дистанциями, расчёт окупаемости (Break-even) и ссылка для мгновенной отправки в Telegram.',
+        },
+        {
+          id: 'categories',
+          tag: 'Отрасли',
+          q: 'Для каких видов бизнеса подходит MakonSense?',
+          a: 'Поддерживаются 5 ключевых направлений: Кафе и HoReCa, Аптеки, Супермаркеты, Учебные центры и Ритейл. Для каждой отрасли применяются собственные веса факторов и экономика.',
+        },
+        {
+          id: 'ab-test',
+          tag: 'Сравнение',
+          q: 'Можно ли сравнить две локации между собой?',
+          a: 'Да! В модуле A/B-сравнения отображается зона пересечения охвата двух точек, процент возможной каннибализации и детальная таблица финансовых показателей.',
+        },
+        {
+          id: 'pricing',
+          tag: 'Тарифы',
+          q: 'Можно ли протестировать платформу бесплатно?',
+          a: 'Да, вы получаете 10 бесплатных анализов в день и 1 полный PDF-аудит для проверки качества данных. Оплата Pro-тарифа доступна через Click, Payme, Uzum Bank и B2B счёт-фактуру.',
+        },
+      ]
+    : FAQS;
 
   return (
     <section
@@ -60,12 +104,14 @@ export const FaqSection: React.FC = () => {
         {/* Label + Headline */}
         <div className="max-w-2xl">
           <span className="font-mono text-xs tracking-[0.18em] uppercase text-neutral-500 dark:text-neutral-400 font-semibold">
-            Ko'p so'raladigan savollar
+            {isRu ? 'Частые вопросы' : "Ko'p so'raladigan savollar"}
           </span>
 
           <h2 className="mt-4 text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.12] text-[#111111] dark:text-[#FDFDFD]">
-            Savollar &{' '}
-            <span className="text-neutral-400 dark:text-neutral-500 font-normal">javoblar.</span>
+            {isRu ? 'Вопросы и ' : 'Savollar & '}
+            <span className="text-neutral-400 dark:text-neutral-500 font-normal">
+              {isRu ? 'ответы.' : 'javoblar.'}
+            </span>
           </h2>
         </div>
 
@@ -77,7 +123,7 @@ export const FaqSection: React.FC = () => {
           </div>
 
           <div className="relative z-10 p-6 sm:p-10 rounded-3xl bg-[#F5F6F5]/95 dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08] divide-y divide-black/[0.06] dark:divide-white/[0.07]">
-          {FAQS.map((faq) => {
+          {faqs.map((faq) => {
             const isOpen = openId === faq.id;
             return (
               <div

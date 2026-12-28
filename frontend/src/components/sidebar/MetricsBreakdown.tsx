@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useBillingStore } from '../../store/useBillingStore';
+import { useT } from '../../store/useLanguageStore';
 import { CompetitorsRadar } from './CompetitorsRadar';
 import { FootTrafficDynamics } from './FootTrafficDynamics';
 import { CompareLocations } from './CompareLocations';
@@ -90,6 +91,8 @@ export const MetricsBreakdown: React.FC = () => {
     setHighlightedPoiCoords,
   } = useAnalyticsStore();
   const { isLocationUnlocked, openPaywall } = useBillingStore();
+  const { lang } = useT();
+  const isRu = lang === 'ru';
 
   const hasFullAccess = isLocationUnlocked(selectedCoords.latitude, selectedCoords.longitude);
 
@@ -187,9 +190,9 @@ export const MetricsBreakdown: React.FC = () => {
   );
 
   const primaryTabs: { id: PrimaryGroupTab; label: string; icon: React.ReactNode; locked?: boolean }[] = [
-    { id: 'tahlil', label: 'Tahlil', icon: <Layers className="w-3.5 h-3.5" /> },
-    { id: 'bozor', label: 'Bozor', icon: <ShieldAlert className="w-3.5 h-3.5" />, locked: !hasFullAccess },
-    { id: 'tanlash', label: 'Tanlash', icon: <GitCompare className="w-3.5 h-3.5" />, locked: !hasFullAccess },
+    { id: 'tahlil', label: isRu ? 'Анализ' : 'Tahlil', icon: <Layers className="w-3.5 h-3.5" /> },
+    { id: 'bozor', label: isRu ? 'Рынок' : 'Bozor', icon: <ShieldAlert className="w-3.5 h-3.5" />, locked: !hasFullAccess },
+    { id: 'tanlash', label: isRu ? 'Выбор' : 'Tanlash', icon: <GitCompare className="w-3.5 h-3.5" />, locked: !hasFullAccess },
     { id: 'ai', label: 'MakonAI', icon: <Bot className="w-3.5 h-3.5" />, locked: !hasFullAccess },
   ];
 
@@ -434,13 +437,17 @@ export const MetricsBreakdown: React.FC = () => {
                 <div className="space-y-1">
                   <div className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold text-[#525855] dark:text-[#A1A1AA]">
                     <Lock className="w-3 h-3" />
-                    <span>ASOSIY TAHLIL YOPIQ</span>
+                    <span>{isRu ? 'ГЛУБОКИЙ АНАЛИЗ ЗАКРЫТ' : 'ASOSIY TAHLIL YOPIQ'}</span>
                   </div>
                   <div className="text-xs font-bold text-[#111312] dark:text-[#FAFAFA]">
-                    Daromad, raqobat va ijara prognozini oching
+                    {isRu
+                      ? 'Откройте прогноз выручки, конкурентов и аренды'
+                      : 'Daromad, raqobat va ijara prognozini oching'}
                   </div>
                   <p className="text-[11px] text-[#5C635F] dark:text-[#9CA3AF] leading-snug">
-                    Oylik tushum, zararsizlik (Break-even), raqobatchilar xaritasi va MakonAI strategiyasi.
+                    {isRu
+                      ? 'Выручка в месяц, точка безубыточности (Break-even), карта конкурентов и стратегия MakonAI.'
+                      : 'Oylik tushum, zararsizlik (Break-even), raqobatchilar xaritasi va MakonAI strategiyasi.'}
                   </p>
                 </div>
 
@@ -450,11 +457,13 @@ export const MetricsBreakdown: React.FC = () => {
                     onClick={() => triggerUnlock()}
                     className="w-full h-10 rounded-xl bg-[#111312] dark:bg-[#F4F4F5] text-white dark:text-[#0A0B0C] text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer"
                   >
-                    <span>To‘liq tahlilni ochish</span>
+                    <span>{isRu ? 'Открыть полный анализ' : 'To‘liq tahlilni ochish'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                   <div className="text-[10px] text-center text-[#6B726E] dark:text-[#8E9399]">
-                    1 ta audit 390,000 so‘mdan · yoki Pro obuna
+                    {isRu
+                      ? '1 аудит от 390,000 UZS · или Pro-подписка'
+                      : '1 ta audit 390,000 so‘mdan · yoki Pro obuna'}
                   </div>
                 </div>
               </div>

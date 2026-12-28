@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useInView } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
+import { useT } from '../../store/useLanguageStore';
 import { MorphAnchor } from './MorphObject';
 
 const STEPS = [
@@ -30,8 +31,36 @@ const STEPS = [
 
 export const HowItWorks: React.FC = () => {
   const { setCurrentView } = useAnalyticsStore();
+  const { lang } = useT();
+  const isRu = lang === 'ru';
   const ref = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: '-80px' });
+
+  const steps = isRu
+    ? [
+        {
+          step: '01',
+          tag: 'Выбор',
+          title: 'Отметьте точку на карте',
+          description:
+            'Нажмите на любое здание, улицу или станцию метро в Ташкенте и регионах — или найдите адрес через поиск.',
+        },
+        {
+          step: '02',
+          tag: 'Параметры',
+          title: 'Задайте тип бизнеса и площадь',
+          description:
+            'Выберите направление (Кафе, Аптека, Маркет, Образование, Ритейл), радиус охвата (300м–1км) и площадь помещения.',
+        },
+        {
+          step: '03',
+          tag: 'Результат',
+          title: 'MakonScore и PDF Аудит',
+          description:
+            'Получите индекс MakonScore (0–100), прозрачное объяснение баллов, карту конкурентов и готовый инвестиционный PDF.',
+        },
+      ]
+    : STEPS;
 
   return (
     <section
@@ -49,14 +78,18 @@ export const HowItWorks: React.FC = () => {
           className="max-w-3xl"
         >
           <span className="font-mono text-xs tracking-[0.18em] uppercase text-neutral-500 dark:text-neutral-400 font-semibold">
-            Jarayon
+            {isRu ? 'Процесс' : 'Jarayon'}
           </span>
           <h2 className="mt-4 text-3xl sm:text-4xl lg:text-[46px] font-bold tracking-[-0.03em] leading-[1.12] text-[#111111] dark:text-[#FDFDFD]">
-            3 qadam.{' '}
-            <span className="text-neutral-400 dark:text-neutral-500 font-normal">To'liq ekspertiza.</span>
+            {isRu ? '3 шага. ' : '3 qadam. '}
+            <span className="text-neutral-400 dark:text-neutral-500 font-normal">
+              {isRu ? 'Полная экспертиза.' : "To'liq ekspertiza."}
+            </span>
           </h2>
           <p className="mt-5 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-xl leading-relaxed">
-            Murakkab GIS dasturlar va oylik tadqiqotlar shart emas.
+            {isRu
+              ? 'Сложные ГИС-системы и месячные исследования больше не нужны.'
+              : 'Murakkab GIS dasturlar va oylik tadqiqotlar shart emas.'}
           </p>
         </motion.div>
 
@@ -68,7 +101,7 @@ export const HowItWorks: React.FC = () => {
           </div>
 
           <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6">
-          {STEPS.map((item, idx) => (
+          {steps.map((item, idx) => (
             <motion.div
               key={idx}
               initial={{ opacity: 0, y: 20 }}

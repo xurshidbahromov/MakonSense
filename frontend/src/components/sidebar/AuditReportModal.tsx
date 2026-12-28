@@ -186,39 +186,48 @@ export const AuditReportModal: React.FC = () => {
             </div>
           ) : auditReport ? (
             <>
-              {/* Report Title & Score Hero Banner */}
-              <div className="bg-black/[0.025] dark:bg-white/[0.03] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                  <div className="text-[10px] font-mono text-[#7A807C] dark:text-[#9CA3AF] uppercase tracking-wider font-bold">
-                    Tahlil Obyekti · {auditReport.context.district_name || 'Toshkent sh.'}
+              {/* Report Title & Score Hero Banner with Branded Satellite Visual */}
+              <div className="relative overflow-hidden rounded-2xl border border-black/[0.08] dark:border-white/[0.09] bg-[#101214] text-white">
+                <img
+                  src="/images/sat-mirobod.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-cover opacity-35"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#0A0B0C]/95 via-[#0A0B0C]/80 to-[#0A0B0C]/55" />
+                <div className="relative z-10 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="text-[10px] font-mono text-[#34D399] uppercase tracking-wider font-bold">
+                      Sputnik Audit · {auditReport.context.district_name || 'Toshkent sh.'}
+                    </div>
+                    <h1 className="text-lg sm:text-xl font-bold text-white mt-0.5">
+                      {auditReport.business_name}
+                    </h1>
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-white/75 mt-2">
+                      <span>
+                        GPS:{' '}
+                        <strong className="font-mono text-white">
+                          {auditReport.target_location.latitude.toFixed(5)}°N,{' '}
+                          {auditReport.target_location.longitude.toFixed(5)}°E
+                        </strong>
+                      </span>
+                      <span>•</span>
+                      <span>
+                        Biznes toifasi:{' '}
+                        <strong className="font-mono text-[#34D399]">
+                          {getCategoryLabelUz(auditReport.business_category)}
+                        </strong>
+                      </span>
+                    </div>
                   </div>
-                  <h1 className="text-lg sm:text-xl font-bold text-[#111111] dark:text-[#FDFDFD] mt-0.5">
-                    {auditReport.business_name}
-                  </h1>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#525854] dark:text-[#9CA3AF] mt-2">
-                    <span>
-                      GPS:{' '}
-                      <strong className="font-mono text-[#111111] dark:text-[#FDFDFD]">
-                        {auditReport.target_location.latitude.toFixed(5)}°N,{' '}
-                        {auditReport.target_location.longitude.toFixed(5)}°E
-                      </strong>
-                    </span>
-                    <span>•</span>
-                    <span>
-                      Biznes toifasi:{' '}
-                      <strong className="font-mono text-[#0E9F6E]">
-                        {getCategoryLabelUz(auditReport.business_category)}
-                      </strong>
-                    </span>
-                  </div>
-                </div>
-                <div className="flex flex-col sm:items-end">
-                  <div className="text-3xl font-bold font-mono text-[#111111] dark:text-[#FDFDFD]">
-                    {auditReport.makon_score.toFixed(1)}{' '}
-                    <span className="text-sm text-[#7A807C] font-normal">/ 100</span>
-                  </div>
-                  <div className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#0E9F6E]/15 text-[#0E9F6E] border border-[#0E9F6E]/30 mt-1">
-                    {auditReport.status}
+                  <div className="flex flex-col sm:items-end">
+                    <div className="text-3xl font-bold font-mono text-white">
+                      {auditReport.makon_score.toFixed(1)}{' '}
+                      <span className="text-sm text-white/60 font-normal">/ 100</span>
+                    </div>
+                    <div className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#0E9F6E]/25 text-[#34D399] border border-[#0E9F6E]/40 mt-1">
+                      {auditReport.status}
+                    </div>
                   </div>
                 </div>
               </div>

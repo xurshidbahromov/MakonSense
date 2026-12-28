@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useInView } from 'motion/react';
 import { X, Check, ArrowRight, ShieldCheck, Clock, Building2 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
+import { useT } from '../../store/useLanguageStore';
 import { MorphAnchor } from './MorphObject';
 
 const PROBLEMS = [
@@ -46,8 +47,30 @@ const STATS = [
 
 export const ProblemSolution: React.FC = () => {
   const { setCurrentView } = useAnalyticsStore();
+  const { lang } = useT();
+  const isRu = lang === 'ru';
   const ref = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: '-80px' });
+
+  const problems = isRu
+    ? [
+        'Месяцами считать прохожих вручную на улице',
+        'Принимать решения по интуиции и субъективным ощущениям',
+        'Платить сотни долларов сторонним консультантам',
+        'Недооценивать конкурентов из-за узкого обзора',
+        'Терять капитал из-за неудачной локации',
+      ]
+    : PROBLEMS;
+
+  const solutions = isRu
+    ? [
+        'Автоматический анализ 150,000+ точек данных за секунды',
+        'Алгоритм MakonScore: объективный, воспроизводимый, точный',
+        'Полный контроль — прозрачный тариф и мгновенный доступ',
+        'Карта конкурентов: дистанция до каждого и свободная ниша',
+        'Защищённые инвестиции — точность прогноза 94.2%',
+      ]
+    : SOLUTIONS;
 
   return (
     <section
@@ -65,16 +88,18 @@ export const ProblemSolution: React.FC = () => {
           className="mb-16 sm:mb-20 max-w-3xl"
         >
           <span className="font-mono text-xs tracking-[0.18em] uppercase text-neutral-500 dark:text-neutral-400 font-semibold">
-            Nima o'zgardi
+            {isRu ? 'Что изменилось' : "Nima o'zgardi"}
           </span>
           <h2 className="mt-4 text-3xl sm:text-4xl lg:text-[46px] font-bold tracking-[-0.03em] leading-[1.12] text-[#111111] dark:text-[#FDFDFD]">
-            Subyektiv taxminlarga emas,{' '}
+            {isRu ? 'Доверяйте не догадкам, ' : 'Subyektiv taxminlarga emas, '}
             <span className="text-neutral-400 dark:text-neutral-500 font-normal">
-              aniq raqamlarga ishoning.
+              {isRu ? 'а точным цифрам.' : 'aniq raqamlarga ishoning.'}
             </span>
           </h2>
           <p className="mt-4 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-2xl leading-relaxed">
-            Eski usulda oylab ko'chada odam sanash o'rniga, sun'iy intellekt modeli millionlab fazoviy ma'lumotlar bilan xatarlarni bartaraf etadi.
+            {isRu
+              ? 'Вместо месяцев ручного подсчёта трафика, пространственный ИИ анализирует сотни тысяч объектов и снимает риски аренды.'
+              : "Eski usulda oylab ko'chada odam sanash o'rniga, sun'iy intellekt modeli millionlab fazoviy ma'lumotlar bilan xatarlarni bartaraf etadi."}
           </p>
         </motion.div>
 
@@ -94,10 +119,10 @@ export const ProblemSolution: React.FC = () => {
             className="p-8 sm:p-10 rounded-3xl bg-[#F5F6F5]/95 dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08]"
           >
             <p className="font-mono text-[11px] tracking-[0.16em] uppercase text-neutral-500 dark:text-neutral-400 mb-8 font-semibold">
-              Avvalgi usul
+              {isRu ? 'Старый подход' : 'Avvalgi usul'}
             </p>
             <ul className="space-y-5">
-              {PROBLEMS.map((p, i) => (
+              {problems.map((p, i) => (
                 <li key={i} className="flex items-start gap-3.5">
                   <X size={15} className="mt-1 text-neutral-400 dark:text-neutral-500 flex-shrink-0" />
                   <span className="text-[15.5px] leading-snug text-neutral-600 dark:text-neutral-400">
@@ -116,10 +141,10 @@ export const ProblemSolution: React.FC = () => {
             className="p-8 sm:p-10 rounded-3xl bg-[#F5F6F5]/95 dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08]"
           >
             <p className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#0E9F6E] mb-8 font-semibold">
-              MakonSense bilan
+              {isRu ? 'С MakonSense' : 'MakonSense bilan'}
             </p>
             <ul className="space-y-5">
-              {SOLUTIONS.map((s, i) => (
+              {solutions.map((s, i) => (
                 <li key={i} className="flex items-start gap-3.5">
                   <Check size={15} strokeWidth={2.5} className="mt-1 text-[#0E9F6E] flex-shrink-0" />
                   <span className="text-[15.5px] leading-snug text-[#111111] dark:text-[#FDFDFD] font-medium">
