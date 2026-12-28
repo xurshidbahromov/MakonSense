@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 import { LandingPage } from './components/landing/LandingPage';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { useAnalyticsStore } from './store/useAnalyticsStore';
 import { useAuthStore } from './store/useAuthStore';
 
@@ -10,11 +11,11 @@ const AuthPage = lazy(() => import('./components/auth/AuthPage'));
 const SharedReportPage = lazy(() => import('./components/report/SharedReportPage'));
 
 const FullScreenLoader: React.FC<{ label?: string }> = ({ label = 'Yuklanmoqda...' }) => (
-  <div className="h-screen w-screen flex flex-col items-center justify-center gap-3 bg-[#FDFDFD] dark:bg-[#0D0D0F] text-[#111111] dark:text-[#FDFDFD]">
+  <div className="h-screen w-screen flex flex-col items-center justify-center gap-3 bg-[#ECEEEB] dark:bg-[#0A0B0C] text-[#111312] dark:text-[#F4F4F5]">
     <div className="w-10 h-10 rounded-2xl bg-[#0E9F6E]/[0.12] border border-[#0E9F6E]/30 flex items-center justify-center">
       <Loader2 className="w-5 h-5 text-[#0E9F6E] animate-spin" />
     </div>
-    <span className="text-xs font-mono text-[#7A807C] dark:text-[#9CA3AF]">{label}</span>
+    <span className="text-xs font-mono text-[#5C635F] dark:text-[#9CA3AF]">{label}</span>
   </div>
 );
 
@@ -43,29 +44,39 @@ export const App: React.FC = () => {
   }, [isAuthenticated, isGuest, syncSavedLocationsFromServer]);
 
   if (currentView === 'landing') {
-    return <LandingPage />;
+    return (
+      <ErrorBoundary>
+        <LandingPage />
+      </ErrorBoundary>
+    );
   }
 
   if (currentView === 'auth') {
     return (
-      <Suspense fallback={<FullScreenLoader label="Kirish oynasi yuklanmoqda..." />}>
-        <AuthPage />
-      </Suspense>
+      <ErrorBoundary>
+        <Suspense fallback={<FullScreenLoader label="Kirish oynasi yuklanmoqda..." />}>
+          <AuthPage />
+        </Suspense>
+      </ErrorBoundary>
     );
   }
 
   if (currentView === 'report' && sharedReportId) {
     return (
-      <Suspense fallback={<FullScreenLoader label="Audit hisoboti yuklanmoqda..." />}>
-        <SharedReportPage reportId={sharedReportId} />
-      </Suspense>
+      <ErrorBoundary>
+        <Suspense fallback={<FullScreenLoader label="Audit hisoboti yuklanmoqda..." />}>
+          <SharedReportPage reportId={sharedReportId} />
+        </Suspense>
+      </ErrorBoundary>
     );
   }
 
   return (
-    <Suspense fallback={<FullScreenLoader label="GIS Xarita dvigateli ishga tushmoqda..." />}>
-      <WorkspaceView />
-    </Suspense>
+    <ErrorBoundary>
+      <Suspense fallback={<FullScreenLoader label="GIS Xarita dvigateli ishga tushmoqda..." />}>
+        <WorkspaceView />
+      </Suspense>
+    </ErrorBoundary>
   );
 };
 

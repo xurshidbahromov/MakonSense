@@ -228,13 +228,13 @@ export const Header: React.FC = () => {
             )}
           </div>
 
-          {/* Language Switcher (UZ / RU) */}
+          {/* Language Switcher (UZ / RU — visible on both mobile and desktop) */}
           <button
             type="button"
             onClick={toggleLang}
             title={lang === 'uz' ? 'Русский язык' : 'O‘zbek tili'}
             aria-label={lang === 'uz' ? 'Rus tiliga o‘tish' : 'O‘zbek tiliga o‘tish'}
-            className="press-scale hidden sm:flex h-[34px] px-2.5 rounded-full bg-black/[0.035] dark:bg-white/[0.05] hover:bg-black/[0.07] dark:hover:bg-white/[0.1] border border-black/[0.06] dark:border-white/[0.08] items-center justify-center font-mono text-[10.5px] font-bold uppercase text-[#525855] dark:text-[#D4D4D8] cursor-pointer select-none"
+            className="press-scale flex h-[34px] px-2 sm:px-2.5 rounded-full bg-black/[0.035] dark:bg-white/[0.05] hover:bg-black/[0.07] dark:hover:bg-white/[0.1] border border-black/[0.06] dark:border-white/[0.08] items-center justify-center font-mono text-[10.5px] font-bold uppercase text-[#525855] dark:text-[#D4D4D8] cursor-pointer select-none"
           >
             {lang.toUpperCase()}
           </button>

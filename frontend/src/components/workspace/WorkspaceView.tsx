@@ -13,6 +13,7 @@ import { OnboardingFlow } from './OnboardingFlow';
 import { WorkspaceHome } from './WorkspaceHome';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useBillingStore } from '../../store/useBillingStore';
+import { useAuthStore } from '../../store/useAuthStore';
 
 export const WorkspaceView: React.FC = () => {
   const {
@@ -20,18 +21,33 @@ export const WorkspaceView: React.FC = () => {
     hasSelectedPoint,
     analysisStage,
     pinPreviewLabel,
+    clearSelectedPoint,
     syncSavedLocationsFromServer,
     workspaceMode,
     hasCompletedOnboarding,
   } = useAnalyticsStore();
   const { syncEntitlementsFromServer } = useBillingStore();
+  const { isOfflineDemo } = useAuthStore();
   const [mobileSheetExpanded, setMobileSheetExpanded] = useState(false);
   const [desktopPanelCollapsed, setDesktopPanelCollapsed] = useState(false);
+  const [offlineBannerDismissed, setOfflineBannerDismissed] = useState(false);
 
   useEffect(() => {
     syncSavedLocationsFromServer();
     syncEntitlementsFromServer();
   }, [syncSavedLocationsFromServer, syncEntitlementsFromServer]);
+
+  // Allow pressing Escape on the map to cancel an uncommitted pin configuration
+  useEffect(() => {
+    if (workspaceMode !== 'map' || analysisStage !== 'configuring') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        clearSelectedPoint();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [workspaceMode, analysisStage, clearSelectedPoint]);
 
   // Whenever the user clicks a point on the map, open the setup/inspector smoothly on both desktop & mobile
   useEffect(() => {
@@ -66,6 +82,20 @@ export const WorkspaceView: React.FC = () => {
 
       {/* Top Floating Dynamic Island Navigation Bar */}
       <Header />
+
+      {/* Quiet Offline Local-Session Notice (only when backend was unreachable on login) */}
+      {isOfflineDemo && !offlineBannerDismissed && (
+        <div className="fixed top-[68px] left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-amber-500/[0.14] border border-amber-500/30 backdrop-blur-md text-[11px] font-medium text-amber-800 dark:text-amber-200 flex items-center gap-2">
+          <span>Mahalliy sinov rejimi · Ma’lumotlar shu brauzerda saqlanadi</span>
+          <button
+            type="button"
+            onClick={() => setOfflineBannerDismissed(true)}
+            className="font-mono text-[10px] opacity-70 hover:opacity-100 cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* Desktop Collapsed Floating Summary Pill */}
       {desktopPanelCollapsed && (

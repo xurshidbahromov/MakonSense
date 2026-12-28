@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
+import { useT } from '../../store/useLanguageStore';
 import { initThemeFromStorage, toggleThemeWithoutSmear } from '../../utils/themeUtils';
 
 const AUTH_SATELLITE_PLATES = [
@@ -59,8 +60,23 @@ function validateIdentifier(value: string): string | undefined {
   return undefined;
 }
 
+function formatUzPhoneIfNumeric(raw: string): string {
+  // Never alter emails or inputs with letters
+  if (/[a-zA-Z@]/.test(raw)) return raw;
+  const digits = raw.replace(/\D/g, '');
+  if (!digits.startsWith('998') || digits.length < 4) return raw;
+  const d = digits.slice(0, 12);
+  let out = '+998';
+  if (d.length > 3) out += ' ' + d.slice(3, 5);
+  if (d.length > 5) out += ' ' + d.slice(5, 8);
+  if (d.length > 8) out += ' ' + d.slice(8, 10);
+  if (d.length > 10) out += ' ' + d.slice(10, 12);
+  return out;
+}
+
 export const AuthPage: React.FC = () => {
   const { setCurrentView, setWorkspaceMode } = useAnalyticsStore();
+  const { t } = useT();
   const { authMode, setAuthMode, login, register, loginWithSocial, continueAsGuest } = useAuthStore();
 
   const [name, setName] = useState('');
@@ -391,12 +407,10 @@ export const AuthPage: React.FC = () => {
               {/* Single Focused Header */}
               <div className="mb-5">
                 <h1 className="text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-[#111312] dark:text-[#FAFAFA]">
-                  {authMode === 'login' ? 'Hisobga kirish' : 'Hisob yaratish'}
+                  {authMode === 'login' ? t.authLoginTitle : t.authRegisterTitle}
                 </h1>
                 <p className="mt-1 text-sm text-[#5C635F] dark:text-[#9CA3AF]">
-                  {authMode === 'login'
-                    ? 'Saqlangan lokatsiya va tahlillaringizni davom ettiring.'
-                    : 'Kuniga 10 ta bepul tahlil va PDF audit uchun ro‘yxatdan o‘ting.'}
+                  {authMode === 'login' ? t.authLoginSub : t.authRegisterSub}
                 </p>
               </div>
 
@@ -513,11 +527,12 @@ export const AuthPage: React.FC = () => {
                     autoComplete="username"
                     value={emailOrPhone}
                     onChange={(e) => {
-                      setEmailOrPhone(e.target.value);
+                      const formatted = formatUzPhoneIfNumeric(e.target.value);
+                      setEmailOrPhone(formatted);
                       if (touched.emailOrPhone) {
                         setFieldErrors((prev) => ({
                           ...prev,
-                          emailOrPhone: validateField('emailOrPhone', e.target.value),
+                          emailOrPhone: validateField('emailOrPhone', formatted),
                         }));
                       }
                     }}
