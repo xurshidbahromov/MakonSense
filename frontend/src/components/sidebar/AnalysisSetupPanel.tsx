@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useBillingStore } from '../../store/useBillingStore';
+import { useT } from '../../store/useLanguageStore';
 import { BusinessCategory } from '../../types';
 import { getCategoryLabelUz } from '../../utils/categoryLabels';
 
@@ -87,6 +88,7 @@ export const AnalysisSetupPanel: React.FC<AnalysisSetupPanelProps> = ({
   } = useAnalyticsStore();
 
   const { isProUser, getRemainingScans, freeDailyScanLimit } = useBillingStore();
+  const { t } = useT();
   const isPro = isProUser();
   const remainingScans = getRemainingScans();
   const isAnalyzing = analysisStage === 'analyzing';
@@ -104,7 +106,7 @@ export const AnalysisSetupPanel: React.FC<AnalysisSetupPanelProps> = ({
           <div className="flex items-center gap-1.5 text-[10.5px] font-mono">
             <span className="inline-flex items-center gap-1 text-[#057A55] dark:text-[#34D399] font-semibold">
               <Check className="w-3 h-3" />
-              <span>1. Nuqta</span>
+              <span>{t.setupStepPoint}</span>
             </span>
             <span className="text-black/20 dark:text-white/20">/</span>
             <span
@@ -115,7 +117,7 @@ export const AnalysisSetupPanel: React.FC<AnalysisSetupPanelProps> = ({
               }
             >
               {isAnalyzing && <Check className="w-3 h-3" />}
-              <span>2. Parametrlar</span>
+              <span>{t.setupStepParams}</span>
             </span>
             <span className="text-black/20 dark:text-white/20">/</span>
             <span
@@ -125,7 +127,7 @@ export const AnalysisSetupPanel: React.FC<AnalysisSetupPanelProps> = ({
                   : 'text-[#6B726E] dark:text-[#71717A]'
               }
             >
-              3. Tahlil
+              {t.setupStepAnalyze}
             </span>
           </div>
 
@@ -416,11 +418,11 @@ export const AnalysisSetupPanel: React.FC<AnalysisSetupPanelProps> = ({
               onClick={() => runLocationAnalysis()}
               className="press-scale w-full h-11 rounded-xl bg-[#111312] hover:bg-[#1E2120] text-white dark:bg-[#F4F4F5] dark:hover:bg-white dark:text-[#0A0B0C] text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm"
             >
-              <span>Tahlilni boshlash</span>
+              <span>{t.setupStartBtn}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
             <div className="flex items-center justify-between text-[10.5px] text-[#6B726E] dark:text-[#8E9399] px-0.5">
-              <span>Pinni sudrab aniq bino ustiga qo‘ying</span>
+              <span>{t.setupDragHint}</span>
               <span className="font-mono tabular-nums font-semibold text-[#111312] dark:text-[#D4D4D8] shrink-0">
                 {isPro ? 'PRO · Cheksiz' : `${remainingScans}/${freeDailyScanLimit}`}
               </span>

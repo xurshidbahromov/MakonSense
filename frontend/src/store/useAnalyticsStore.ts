@@ -5,6 +5,7 @@ import {
   AuditReport,
   BusinessCategory,
   SavedLocation,
+  DealStatus,
 } from '../types';
 import { calculateLocalSpatialScore } from '../utils/clientSpatialEngine';
 import { fetchLiveOsmSpatialIntelligence } from '../utils/liveOsmSpatialService';
@@ -193,6 +194,10 @@ interface AnalyticsState {
   setActiveSidebarTab: (tab: SidebarTabKey) => void;
   syncSavedLocationsFromServer: () => Promise<void>;
   saveCurrentLocation: (customName?: string) => void;
+  updateSavedLocationMeta: (
+    id: string,
+    patch: { dealStatus?: DealStatus; askingRentSqmUsd?: number | null; note?: string }
+  ) => void;
   removeSavedLocation: (id: string) => void;
   setHighlightedPoiCoords: (poi: { latitude: number; longitude: number; name: string } | null) => void;
 }
@@ -636,6 +641,20 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
           // Local cache already updated
         });
     }
+  },
+
+  updateSavedLocationMeta: (id, patch) => {
+    const updated = get().savedLocations.map((item) =>
+      item.id === id ? { ...item, ...patch } : item
+    );
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(SAVED_LOCATIONS_KEY, JSON.stringify(updated));
+      } catch {
+        // ignore storage errors
+      }
+    }
+    set({ savedLocations: updated });
   },
 
   removeSavedLocation: (id: string) => {

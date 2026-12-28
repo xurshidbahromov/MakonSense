@@ -13,6 +13,7 @@ import {
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useBillingStore } from '../../store/useBillingStore';
+import { useT } from '../../store/useLanguageStore';
 import { BusinessCategory } from '../../types';
 
 const CATEGORY_OPTIONS: { id: BusinessCategory; label: string }[] = [
@@ -39,6 +40,7 @@ export const MapWelcomePanel: React.FC<MapWelcomePanelProps> = ({ onCollapseDesk
     useAnalyticsStore();
   const { user } = useAuthStore();
   const { isProUser, getRemainingScans, freeDailyScanLimit } = useBillingStore();
+  const { t } = useT();
 
   const firstName = user?.name && user.name !== 'Mehmon' ? user.name.split(' ')[0] : null;
   const isPro = isProUser();
@@ -51,10 +53,10 @@ export const MapWelcomePanel: React.FC<MapWelcomePanelProps> = ({ onCollapseDesk
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="text-[10.5px] font-mono text-[#6B726E] dark:text-[#8E9399]">
-              <span>Sputnik tahlilga tayyor</span>
+              <span>{t.welcomeReady}</span>
             </div>
             <h2 className="mt-1 text-lg font-bold tracking-[-0.025em] text-[#111312] dark:text-[#FAFAFA]">
-              {firstName ? `Xush kelibsiz, ${firstName}` : 'Joylashuvni tanlang'}
+              {firstName ? `${t.welcomeGreeting} ${firstName}` : t.welcomeTitleGuest}
             </h2>
           </div>
 
@@ -72,8 +74,7 @@ export const MapWelcomePanel: React.FC<MapWelcomePanelProps> = ({ onCollapseDesk
         </div>
 
         <p className="text-xs sm:text-[13px] text-[#5C635F] dark:text-[#9CA3AF] leading-relaxed">
-          Sputnik xaritadan aniq bino yoki chorrahani belgilang, biznes parametrlarini sozlang va
-          chuqur hududiy tahlilni ishga tushiring.
+          {t.welcomeSubtitle}
         </p>
 
         {/* Pre-Scan Category & Radius Row */}

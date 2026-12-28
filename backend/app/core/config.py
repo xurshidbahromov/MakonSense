@@ -19,6 +19,9 @@ class Settings(BaseSettings):
 
     # Payment webhook & sandbox confirmation safety
     BILLING_WEBHOOK_SECRET: str = os.getenv("BILLING_WEBHOOK_SECRET", "")
+    PAYME_MERCHANT_KEY: str = os.getenv("PAYME_MERCHANT_KEY", "")
+    CLICK_SECRET_KEY: str = os.getenv("CLICK_SECRET_KEY", "")
+    CLICK_SERVICE_ID: str = os.getenv("CLICK_SERVICE_ID", "")
     ALLOW_SANDBOX_PAYMENT_CONFIRM: bool = False
     RATE_LIMIT_ENABLED: bool = True
 

@@ -16,6 +16,8 @@ import {
   GraduationCap,
   ShoppingBag,
   Sparkles,
+  StickyNote,
+  DollarSign,
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -23,7 +25,30 @@ import { useBillingStore } from '../../store/useBillingStore';
 import { scanTopHotspots } from '../../utils/clientSpatialEngine';
 import { getCategoryLabelUz } from '../../utils/categoryLabels';
 import { initThemeFromStorage, toggleThemeWithoutSmear } from '../../utils/themeUtils';
-import { BusinessCategory, Coordinates } from '../../types';
+import { BusinessCategory, Coordinates, DealStatus } from '../../types';
+
+const DEAL_STATUS_OPTIONS: { id: DealStatus; label: string; pillClass: string }[] = [
+  {
+    id: 'reviewing',
+    label: 'Ko‘rilmoqda',
+    pillClass: 'bg-black/[0.06] dark:bg-white/[0.08] text-[#525855] dark:text-[#A1A1AA]',
+  },
+  {
+    id: 'negotiating',
+    label: 'Muzokara',
+    pillClass: 'bg-amber-500/12 text-amber-700 dark:text-amber-400',
+  },
+  {
+    id: 'selected',
+    label: 'Tanlandi',
+    pillClass: 'bg-[#0E9F6E]/12 text-[#057A55] dark:text-[#34D399]',
+  },
+  {
+    id: 'rejected',
+    label: 'Rad etildi',
+    pillClass: 'bg-rose-500/12 text-rose-600 dark:text-rose-400',
+  },
+];
 
 const CATEGORY_CHIPS: { id: BusinessCategory; label: string; icon: React.ReactNode }[] = [
   { id: 'cafe', label: 'Kafe', icon: <Coffee className="w-3.5 h-3.5" /> },
@@ -46,6 +71,7 @@ export const WorkspaceHome: React.FC = () => {
     category,
     setCategory,
     savedLocations,
+    updateSavedLocationMeta,
     removeSavedLocation,
     setSelectedCoords,
     clearSelectedPoint,
@@ -58,6 +84,7 @@ export const WorkspaceHome: React.FC = () => {
   const { isProUser, getRemainingScans, freeDailyScanLimit, openPaywall } = useBillingStore();
 
   const [isDark, setIsDark] = useState(() => initThemeFromStorage());
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
 
   const isPro = isProUser();
   const remainingScans = getRemainingScans();
@@ -380,56 +407,154 @@ export const WorkspaceHome: React.FC = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {savedLocations.map((loc) => (
-                <div
-                  key={loc.id}
-                  className="rounded-[20px] bg-[#F5F6F5] dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08] p-4 flex flex-col justify-between gap-4"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="text-[11px] text-[#6B726E] dark:text-[#8E9399] truncate">
-                        {loc.district} · {getCategoryLabelUz(loc.category)}
+              {savedLocations.map((loc) => {
+                const currentStatus: DealStatus = loc.dealStatus || 'reviewing';
+                const statusMeta =
+                  DEAL_STATUS_OPTIONS.find((o) => o.id === currentStatus) || DEAL_STATUS_OPTIONS[0];
+                const isEditing = editingNoteId === loc.id;
+
+                return (
+                  <div
+                    key={loc.id}
+                    className="rounded-[20px] bg-[#F5F6F5] dark:bg-[#111315] border border-black/[0.08] dark:border-white/[0.08] p-4 flex flex-col justify-between gap-3.5"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="text-[11px] text-[#6B726E] dark:text-[#8E9399] truncate">
+                            {loc.district} · {getCategoryLabelUz(loc.category)}
+                          </div>
+                          <h3 className="text-sm font-bold text-[#111312] dark:text-[#FAFAFA] truncate mt-0.5">
+                            {loc.name}
+                          </h3>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full bg-[#0E9F6E]/10 text-[#057A55] dark:text-[#34D399] font-mono text-xs font-bold shrink-0">
+                          {loc.score.toFixed(1)}
+                        </span>
                       </div>
-                      <h3 className="text-sm font-bold text-[#111312] dark:text-[#FAFAFA] truncate mt-0.5">
-                        {loc.name}
-                      </h3>
-                    </div>
-                    <span className="px-2 py-0.5 rounded-full bg-[#0E9F6E]/10 text-[#057A55] dark:text-[#34D399] font-mono text-xs font-bold shrink-0">
-                      {loc.score.toFixed(1)}
-                    </span>
-                  </div>
 
-                  <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
+                      {/* Deal Pipeline Status + Asking Rent Chip */}
+                      <div className="flex items-center justify-between gap-2">
+                        <select
+                          aria-label={`${loc.name} holati`}
+                          value={currentStatus}
+                          onChange={(e) =>
+                            updateSavedLocationMeta(loc.id, {
+                              dealStatus: e.target.value as DealStatus,
+                            })
+                          }
+                          className={`h-6 px-2 rounded-full text-[10.5px] font-semibold cursor-pointer focus:outline-none border border-transparent ${statusMeta.pillClass}`}
+                        >
+                          {DEAL_STATUS_OPTIONS.map((opt) => (
+                            <option
+                              key={opt.id}
+                              value={opt.id}
+                              className="bg-white dark:bg-[#141619] text-[#111312] dark:text-white"
+                            >
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+
+                        <button
+                          type="button"
+                          onClick={() => setEditingNoteId(isEditing ? null : loc.id)}
+                          className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#5C635F] dark:text-[#8E9399] hover:text-[#111312] dark:hover:text-white cursor-pointer"
+                        >
+                          {loc.askingRentSqmUsd ? (
+                            <span className="font-mono font-semibold text-[#111312] dark:text-[#E4E4E7]">
+                              ${loc.askingRentSqmUsd}/m²
+                            </span>
+                          ) : (
+                            <>
+                              <StickyNote className="w-3 h-3" />
+                              <span>{loc.note ? 'Izoh' : '+ Ijara / izoh'}</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      {loc.note && !isEditing && (
+                        <p
+                          onClick={() => setEditingNoteId(loc.id)}
+                          className="text-[11px] text-[#5C635F] dark:text-[#9CA3AF] bg-black/[0.03] dark:bg-white/[0.04] rounded-xl px-2.5 py-1.5 line-clamp-2 cursor-pointer"
+                        >
+                          {loc.note}
+                        </p>
+                      )}
+
+                      {isEditing && (
+                        <div className="space-y-2 pt-1">
+                          <div className="flex items-center gap-1.5">
+                            <div className="relative flex-1">
+                              <DollarSign className="w-3 h-3 text-[#6B726E] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                              <input
+                                type="number"
+                                min={1}
+                                max={500}
+                                value={loc.askingRentSqmUsd ?? ''}
+                                onChange={(e) =>
+                                  updateSavedLocationMeta(loc.id, {
+                                    askingRentSqmUsd: e.target.value ? Number(e.target.value) : null,
+                                  })
+                                }
+                                placeholder="Ijara ($/m²)"
+                                className="w-full h-8 pl-7 pr-2.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.1] text-xs font-mono focus:outline-none focus:border-black/30 dark:focus:border-white/30"
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setEditingNoteId(null)}
+                              className="h-8 px-2.5 rounded-lg bg-[#111312] dark:bg-[#F4F4F5] text-white dark:text-[#0A0B0C] text-[11px] font-semibold cursor-pointer"
+                            >
+                              Saqlash
+                            </button>
+                          </div>
+                          <textarea
+                            rows={2}
+                            value={loc.note || ''}
+                            onChange={(e) =>
+                              updateSavedLocationMeta(loc.id, { note: e.target.value })
+                            }
+                            placeholder="Masalan: 1-qavat burchak, 40 kW elektr, egasi bilan 15-kunda uchrashuv..."
+                            className="w-full p-2 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.1] text-[11px] resize-none focus:outline-none focus:border-black/30 dark:focus:border-white/30"
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openLocationInMap(loc.coordinates, loc.category)}
+                          className="h-8 px-3 rounded-full bg-[#111312] dark:bg-[#F4F4F5] text-white dark:text-[#0A0B0C] text-xs font-semibold inline-flex items-center gap-1 hover:opacity-90 cursor-pointer"
+                        >
+                          <span>Xaritada</span>
+                          <ArrowUpRight className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openLocationPdf(loc.coordinates, loc.category)}
+                          className="h-8 px-3 rounded-full bg-black/[0.05] dark:bg-white/[0.06] hover:bg-black/[0.09] dark:hover:bg-white/[0.12] text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <FileText className="w-3 h-3" />
+                          <span>PDF</span>
+                        </button>
+                      </div>
+
                       <button
                         type="button"
-                        onClick={() => openLocationInMap(loc.coordinates, loc.category)}
-                        className="h-8 px-3 rounded-full bg-[#111312] dark:bg-[#F4F4F5] text-white dark:text-[#0A0B0C] text-xs font-semibold inline-flex items-center gap-1 hover:opacity-90 cursor-pointer"
+                        onClick={() => removeSavedLocation(loc.id)}
+                        aria-label={`${loc.name} manzilini o‘chirish`}
+                        className="p-1.5 rounded-lg text-[#737A76] hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                       >
-                        <span>Xaritada</span>
-                        <ArrowUpRight className="w-3 h-3" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openLocationPdf(loc.coordinates, loc.category)}
-                        className="h-8 px-3 rounded-full bg-black/[0.05] dark:bg-white/[0.06] hover:bg-black/[0.09] dark:hover:bg-white/[0.12] text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <FileText className="w-3 h-3" />
-                        <span>PDF</span>
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => removeSavedLocation(loc.id)}
-                      aria-label={`${loc.name} manzilini o‘chirish`}
-                      className="p-1.5 rounded-lg text-[#737A76] hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>

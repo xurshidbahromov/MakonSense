@@ -121,6 +121,8 @@ export interface HexFeature {
 
 export type BusinessCategory = 'cafe' | 'pharmacy' | 'supermarket' | 'school' | 'retail';
 
+export type DealStatus = 'reviewing' | 'negotiating' | 'selected' | 'rejected';
+
 export interface SavedLocation {
   id: string;
   name: string;
@@ -131,6 +133,9 @@ export interface SavedLocation {
   score: number;
   status: string;
   savedAt: string;
+  dealStatus?: DealStatus;
+  askingRentSqmUsd?: number | null;
+  note?: string;
 }
 
 export interface HotspotCandidate {

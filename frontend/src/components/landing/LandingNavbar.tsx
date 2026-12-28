@@ -17,6 +17,7 @@ import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { Magnet } from '../ui/Magnet';
 import { initThemeFromStorage, toggleThemeWithoutSmear } from '../../utils/themeUtils';
+import { useT } from '../../store/useLanguageStore';
 
 interface TabItem {
   id: string;
@@ -36,6 +37,7 @@ const NAV_TABS: TabItem[] = [
 export const LandingNavbar: React.FC = () => {
   const { setCurrentView, setSelectedCoords, setWorkspaceMode, basemapMode, setBasemapMode } = useAnalyticsStore();
   const { setAuthMode } = useAuthStore();
+  const { lang, t, toggleLang } = useT();
   const [scrolled, setScrolled] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('home');
   const [hoveredTab, setHoveredTab] = useState<string | null>(null);
@@ -397,6 +399,17 @@ export const LandingNavbar: React.FC = () => {
               : 'pl-1 pr-1 bg-transparent border-transparent shadow-none gap-2 sm:gap-2.5'
           }`}
         >
+          {/* Compact UZ / RU Language Toggle */}
+          <button
+            type="button"
+            onClick={toggleLang}
+            title={lang === 'uz' ? 'Русский язык' : 'O‘zbek tili'}
+            aria-label={lang === 'uz' ? 'Rus tiliga o‘tish' : 'O‘zbek tiliga o‘tish'}
+            className="h-[34px] px-2.5 rounded-full bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] border border-black/[0.06] dark:border-white/[0.1] font-mono text-[11px] font-bold uppercase text-neutral-700 dark:text-neutral-200 transition-all cursor-pointer select-none"
+          >
+            {lang.toUpperCase()}
+          </button>
+
           {/* Apple-style minimalist glass mode toggle */}
           <motion.button
             whileTap={{ scale: 0.92 }}
@@ -419,7 +432,7 @@ export const LandingNavbar: React.FC = () => {
             }}
             className="text-neutral-600 hover:text-[#111111] dark:text-neutral-300 dark:hover:text-white font-medium text-[13.5px] px-2.5 sm:px-3 py-1.5 rounded-full hover:bg-black/[0.04] dark:hover:bg-white/[0.08] transition-all cursor-pointer"
           >
-            Kirish
+            {t.navLogin}
           </button>
 
           {/* Single Dominant CTA Button with React Bits Magnet */}

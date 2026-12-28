@@ -1,9 +1,11 @@
+import base64
+import hashlib
 import hmac
 import uuid
 from datetime import datetime, timezone
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request, status
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -266,3 +268,263 @@ async def list_my_orders(
         )
         for r in rows
     ]
+
+
+@router.get("/entitlements")
+async def get_billing_entitlements(
+    current_user: Optional[User] = Depends(get_optional_user),
+    db: AsyncSession = Depends(get_app_db),
+):
+    """Server-authoritative billing entitlements for the authenticated user."""
+    if current_user is None:
+        return {
+            "authenticated": False,
+            "plan": "free",
+            "is_pro": False,
+            "paid_audit_credits": 0,
+            "free_daily_scan_limit": settings.FREE_DAILY_SCANS,
+        }
+
+    paid_audits_res = await db.execute(
+        select(PaymentOrderRecord).where(
+            PaymentOrderRecord.user_id == current_user.id,
+            PaymentOrderRecord.plan_id == "audit_single",
+            PaymentOrderRecord.status == "paid",
+        )
+    )
+    paid_audits = paid_audits_res.scalars().all()
+    is_pro = current_user.plan in ("pro", "enterprise")
+
+    return {
+        "authenticated": True,
+        "plan": current_user.plan,
+        "is_pro": is_pro,
+        "paid_audit_credits": len(paid_audits),
+        "free_daily_scan_limit": 9999 if is_pro else settings.FREE_DAILY_SCANS,
+    }
+
+
+async def _mark_order_paid_idempotent(
+    order: PaymentOrderRecord,
+    db: AsyncSession,
+    background_tasks: BackgroundTasks,
+    source_label: str,
+) -> bool:
+    """Marks an order paid and upgrades user plan idempotently. Returns True if newly paid."""
+    already_paid = order.status == "paid"
+    order.status = "paid"
+    if order.paid_at is None:
+        order.paid_at = datetime.now(timezone.utc)
+
+    if order.user_id and order.plan_id in ("pro_monthly", "pro_annual"):
+        user_res = await db.execute(select(User).where(User.id == order.user_id))
+        user = user_res.scalar_one_or_none()
+        if user is not None:
+            user.plan = "pro"
+
+    await db.commit()
+
+    if not already_paid:
+        background_tasks.add_task(
+            send_telegram_alert,
+            f"✅ <b>{source_label} To‘lov Tasdiqlandi!</b>\n"
+            f"Order: <code>{order.order_id}</code> | Tarif: <b>{order.plan_id}</b> | {order.amount_uzs:,} UZS",
+        )
+    return not already_paid
+
+
+@router.post("/webhooks/payme")
+async def payme_merchant_webhook(
+    request: Request,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_app_db),
+    authorization: Optional[str] = Header(default=None),
+):
+    """
+    Payme Business Merchant API (JSON-RPC 2.0) server-to-server callback.
+    Validates Basic Auth against PAYME_MERCHANT_KEY and verifies exact amounts in tiyin (1 UZS = 100 tiyin).
+    """
+    body: Dict[str, Any] = await request.json()
+    rpc_id = body.get("id")
+    method = body.get("method", "")
+    params = body.get("params") or {}
+
+    def rpc_error(code: int, uz: str, ru: str, en: str):
+        return {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": code, "message": {"uz": uz, "ru": ru, "en": en}}}
+
+    # Verify Basic Auth Paycom:<PAYME_MERCHANT_KEY> when configured or in production
+    expected_key = settings.PAYME_MERCHANT_KEY.strip()
+    if expected_key or settings.ENV == "production":
+        if not authorization or not authorization.startswith("Basic "):
+            return rpc_error(-32504, "Avtorizatsiya xatosi", "Ошибка авторизации", "Unauthorized")
+        try:
+            decoded = base64.b64decode(authorization.split(" ", 1)[1]).decode("utf-8")
+            _, provided_key = decoded.split(":", 1)
+        except Exception:
+            return rpc_error(-32504, "Avtorizatsiya xatosi", "Ошибка авторизации", "Unauthorized")
+        if not expected_key or not hmac.compare_digest(provided_key, expected_key):
+            return rpc_error(-32504, "Noto‘g‘ri kalit", "Неверный ключ", "Invalid merchant key")
+
+    account = params.get("account") or {}
+    order_id = str(account.get("order_id") or params.get("id") or "").strip().upper()
+
+    if method == "CheckPerformTransaction":
+        res = await db.execute(select(PaymentOrderRecord).where(PaymentOrderRecord.order_id == order_id))
+        order = res.scalar_one_or_none()
+        if order is None:
+            return rpc_error(-31050, "Buyurtma topilmadi", "Заказ не найден", "Order not found")
+        amount_tiyin = int(params.get("amount") or 0)
+        if amount_tiyin != order.amount_uzs * 100:
+            return rpc_error(-31001, "Summa mos kelmadi", "Неверная сумма", "Invalid amount")
+        if order.status == "cancelled":
+            return rpc_error(-31008, "Buyurtma bekor qilingan", "Заказ отменен", "Order cancelled")
+        return {"jsonrpc": "2.0", "id": rpc_id, "result": {"allow": True}}
+
+    if method == "CreateTransaction":
+        res = await db.execute(select(PaymentOrderRecord).where(PaymentOrderRecord.order_id == order_id))
+        order = res.scalar_one_or_none()
+        if order is None:
+            return rpc_error(-31050, "Buyurtma topilmadi", "Заказ не найден", "Order not found")
+        amount_tiyin = int(params.get("amount") or 0)
+        if amount_tiyin != order.amount_uzs * 100:
+            return rpc_error(-31001, "Summa mos kelmadi", "Неверная сумма", "Invalid amount")
+        create_ms = int(order.created_at.timestamp() * 1000) if order.created_at else int(datetime.now(timezone.utc).timestamp() * 1000)
+        state = 2 if order.status == "paid" else 1
+        return {
+            "jsonrpc": "2.0",
+            "id": rpc_id,
+            "result": {"create_time": create_ms, "transaction": order.order_id, "state": state},
+        }
+
+    if method == "PerformTransaction":
+        res = await db.execute(select(PaymentOrderRecord).where(PaymentOrderRecord.order_id == order_id))
+        order = res.scalar_one_or_none()
+        if order is None:
+            return rpc_error(-31003, "Tranzaksiya topilmadi", "Транзакция не найдена", "Transaction not found")
+        await _mark_order_paid_idempotent(order, db, background_tasks, "Payme")
+        perform_ms = int(order.paid_at.timestamp() * 1000) if order.paid_at else int(datetime.now(timezone.utc).timestamp() * 1000)
+        return {
+            "jsonrpc": "2.0",
+            "id": rpc_id,
+            "result": {"transaction": order.order_id, "perform_time": perform_ms, "state": 2},
+        }
+
+    if method == "CancelTransaction":
+        res = await db.execute(select(PaymentOrderRecord).where(PaymentOrderRecord.order_id == order_id))
+        order = res.scalar_one_or_none()
+        if order is None:
+            return rpc_error(-31003, "Tranzaksiya topilmadi", "Транзакция не найдена", "Transaction not found")
+        order.status = "cancelled"
+        await db.commit()
+        now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+        return {
+            "jsonrpc": "2.0",
+            "id": rpc_id,
+            "result": {"transaction": order.order_id, "cancel_time": now_ms, "state": -1},
+        }
+
+    if method == "CheckTransaction":
+        res = await db.execute(select(PaymentOrderRecord).where(PaymentOrderRecord.order_id == order_id))
+        order = res.scalar_one_or_none()
+        if order is None:
+            return rpc_error(-31003, "Tranzaksiya topilmadi", "Транзакция не найдена", "Transaction not found")
+        create_ms = int(order.created_at.timestamp() * 1000) if order.created_at else 0
+        perform_ms = int(order.paid_at.timestamp() * 1000) if order.paid_at else 0
+        state = 2 if order.status == "paid" else (-1 if order.status == "cancelled" else 1)
+        return {
+            "jsonrpc": "2.0",
+            "id": rpc_id,
+            "result": {
+                "create_time": create_ms,
+                "perform_time": perform_ms,
+                "cancel_time": 0,
+                "transaction": order.order_id,
+                "state": state,
+                "reason": None,
+            },
+        }
+
+    return rpc_error(-32601, "Metod topilmadi", "Метод не найден", "Method not found")
+
+
+@router.post("/webhooks/click")
+async def click_shop_webhook(
+    request: Request,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_app_db),
+):
+    """
+    Click Shop API (Prepare action=0 / Complete action=1) callback with MD5 sign_string verification.
+    Supports both form-urlencoded (Click default) and JSON bodies.
+    """
+    content_type = request.headers.get("content-type", "")
+    if "application/json" in content_type:
+        data = await request.json()
+    else:
+        form = await request.form()
+        data = dict(form)
+
+    click_trans_id = str(data.get("click_trans_id", ""))
+    service_id = str(data.get("service_id", ""))
+    merchant_trans_id = str(data.get("merchant_trans_id", "")).strip().upper()
+    merchant_prepare_id = str(data.get("merchant_prepare_id", ""))
+    amount_raw = str(data.get("amount", "0"))
+    action = int(data.get("action", -1))
+    sign_time = str(data.get("sign_time", ""))
+    sign_string = str(data.get("sign_string", "")).lower()
+    click_error = int(data.get("error", 0))
+
+    # Verify MD5 signature when CLICK_SECRET_KEY is configured or in production
+    secret = settings.CLICK_SECRET_KEY.strip()
+    if secret or settings.ENV == "production":
+        sign_parts = (
+            f"{click_trans_id}{service_id}{secret}{merchant_trans_id}"
+            f"{merchant_prepare_id if action == 1 else ''}{amount_raw}{action}{sign_time}"
+        )
+        expected_sig = hashlib.md5(sign_parts.encode("utf-8")).hexdigest().lower()
+        if not secret or not hmac.compare_digest(sign_string, expected_sig):
+            return {"error": -1, "error_note": "SIGN CHECK FAILED"}
+
+    res = await db.execute(select(PaymentOrderRecord).where(PaymentOrderRecord.order_id == merchant_trans_id))
+    order = res.scalar_one_or_none()
+    if order is None:
+        return {"error": -5, "error_note": "Order does not exist"}
+
+    try:
+        amount_uzs = int(round(float(amount_raw)))
+    except ValueError:
+        return {"error": -2, "error_note": "Incorrect parameter amount"}
+
+    if amount_uzs != order.amount_uzs:
+        return {"error": -2, "error_note": "Incorrect parameter amount"}
+
+    if order.status == "cancelled":
+        return {"error": -9, "error_note": "Transaction cancelled"}
+
+    if action == 0:
+        if order.status == "paid":
+            return {"error": -4, "error_note": "Already paid"}
+        return {
+            "click_trans_id": click_trans_id,
+            "merchant_trans_id": order.order_id,
+            "merchant_prepare_id": order.order_id,
+            "error": 0,
+            "error_note": "Success",
+        }
+
+    if action == 1:
+        if click_error < 0:
+            order.status = "cancelled"
+            await db.commit()
+            return {"error": -9, "error_note": "Transaction cancelled"}
+
+        await _mark_order_paid_idempotent(order, db, background_tasks, "Click")
+        return {
+            "click_trans_id": click_trans_id,
+            "merchant_trans_id": order.order_id,
+            "merchant_confirm_id": order.order_id,
+            "error": 0,
+            "error_note": "Success",
+        }
+
+    return {"error": -3, "error_note": "Action not found"}

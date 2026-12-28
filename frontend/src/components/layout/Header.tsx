@@ -17,6 +17,7 @@ import {
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useBillingStore } from '../../store/useBillingStore';
+import { useT } from '../../store/useLanguageStore';
 import { SearchBar } from '../ui/SearchBar';
 import { initThemeFromStorage, toggleThemeWithoutSmear } from '../../utils/themeUtils';
 
@@ -38,6 +39,7 @@ export const Header: React.FC = () => {
   } = useAnalyticsStore();
   const { user, isGuest, logout, setAuthMode } = useAuthStore();
   const { isProUser, getRemainingScans, freeDailyScanLimit, openPaywall } = useBillingStore();
+  const { lang, t, toggleLang } = useT();
 
   const isPro = isProUser();
   const remainingScans = getRemainingScans();
@@ -92,7 +94,7 @@ export const Header: React.FC = () => {
             className="press-scale flex items-center gap-1.5 h-[34px] px-2.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.11] border border-black/[0.06] dark:border-white/[0.08] text-[#111312] dark:text-[#F4F4F5] text-xs font-medium group cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[#5C635F] dark:text-[#A1A1AA] group-hover:-translate-x-0.5 transition-transform duration-150" />
-            <span className="hidden lg:inline">Kabinet</span>
+            <span className="hidden lg:inline">{t.navCabinet}</span>
           </button>
 
           <button
@@ -226,6 +228,17 @@ export const Header: React.FC = () => {
             )}
           </div>
 
+          {/* Language Switcher (UZ / RU) */}
+          <button
+            type="button"
+            onClick={toggleLang}
+            title={lang === 'uz' ? 'Русский язык' : 'O‘zbek tili'}
+            aria-label={lang === 'uz' ? 'Rus tiliga o‘tish' : 'O‘zbek tiliga o‘tish'}
+            className="press-scale hidden sm:flex h-[34px] px-2.5 rounded-full bg-black/[0.035] dark:bg-white/[0.05] hover:bg-black/[0.07] dark:hover:bg-white/[0.1] border border-black/[0.06] dark:border-white/[0.08] items-center justify-center font-mono text-[10.5px] font-bold uppercase text-[#525855] dark:text-[#D4D4D8] cursor-pointer select-none"
+          >
+            {lang.toUpperCase()}
+          </button>
+
           {/* Theme Toggle */}
           <button
             type="button"
@@ -246,7 +259,7 @@ export const Header: React.FC = () => {
             className="press-scale flex items-center justify-center gap-1.5 h-[34px] w-[34px] sm:w-auto sm:px-3.5 rounded-full bg-[#111312] dark:bg-[#F4F4F5] hover:opacity-90 text-white dark:text-[#0A0B0C] font-semibold text-xs cursor-pointer select-none"
           >
             <FileText className="w-3.5 h-3.5 opacity-85" />
-            <span className="hidden md:inline">PDF Audit</span>
+            <span className="hidden md:inline">{t.navPdfAudit}</span>
           </button>
 
           {/* Profile Dropdown (Houses Quota, Pro Plan, Onboarding & Logout cleanly) */}

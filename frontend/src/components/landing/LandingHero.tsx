@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useBillingStore } from '../../store/useBillingStore';
+import { useT } from '../../store/useLanguageStore';
 import { InteractiveProductShowcase } from './InteractiveProductShowcase';
 
 const STATS = [
@@ -15,6 +16,7 @@ const STATS = [
 export const LandingHero: React.FC = () => {
   const { setCurrentView, clearSelectedPoint, setWorkspaceMode } = useAnalyticsStore();
   const { openDemoModal } = useBillingStore();
+  const { t } = useT();
 
   const handleLaunch = () => {
     clearSelectedPoint();
@@ -36,7 +38,7 @@ export const LandingHero: React.FC = () => {
           className="mb-6"
         >
           <span className="inline-flex items-center text-xs font-medium text-[#525855] dark:text-[#A1A1AA] bg-[#F5F6F5]/90 dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.09] rounded-full px-3.5 py-1.5">
-            O‘zbekiston tijoriy joylashuv tahlili platformasi
+            {t.heroBadge}
           </span>
         </motion.div>
 
@@ -47,7 +49,7 @@ export const LandingHero: React.FC = () => {
           transition={{ duration: 0.45, delay: 0.05 }}
           className="text-[clamp(2.4rem,5.4vw,4.5rem)] font-bold tracking-[-0.035em] leading-[1.06] text-center max-w-4xl mx-auto text-[#111312] dark:text-[#F5F7F6]"
         >
-          Yangi filialingiz uchun eng daromadli joyni aniqlang.
+          {t.heroTitleLine1} {t.heroTitleLine2}.
         </motion.h1>
 
         {/* Clear, Specific Value Proposition */}
@@ -57,8 +59,7 @@ export const LandingHero: React.FC = () => {
           transition={{ duration: 0.45, delay: 0.1 }}
           className="mt-5 text-base sm:text-lg text-[#5C635F] dark:text-[#9CA3AF] max-w-2xl mx-auto text-center leading-relaxed"
         >
-          Taxmin bilan ijara shartnomasi imzolamang. Real piyoda oqimi, raqobatchilar xaritasi,
-          Huff bozor ulushi va o‘zini oqlash muddatini bir bosishda ko‘ring.
+          {t.heroSubtitle}
         </motion.p>
 
         {/* Focused Action Pair */}
@@ -73,7 +74,7 @@ export const LandingHero: React.FC = () => {
             onClick={handleLaunch}
             className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#111312] dark:bg-[#F5F7F6] text-white dark:text-[#111312] text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-all shadow-sm cursor-pointer"
           >
-            <span>Xaritani bepul ochish</span>
+            <span>{t.heroPrimaryCta}</span>
             <ArrowRight
               size={15}
               className="transition-transform duration-200 group-hover:translate-x-0.5"
@@ -85,7 +86,7 @@ export const LandingHero: React.FC = () => {
             onClick={() => openDemoModal('pro_monthly')}
             className="inline-flex items-center gap-1.5 px-6 py-3.5 rounded-full text-sm font-medium bg-[#F5F6F5]/90 dark:bg-white/[0.04] border border-black/[0.09] dark:border-white/[0.11] text-[#111312] dark:text-[#E4E4E7] hover:bg-[#FAFAFA] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
           >
-            B2B Demo so‘rash
+            {t.heroSecondaryCta}
           </button>
         </motion.div>
 
