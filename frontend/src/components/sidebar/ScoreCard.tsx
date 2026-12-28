@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useBillingStore } from '../../store/useBillingStore';
+import { useT } from '../../store/useLanguageStore';
 import { AnimatedCounter } from '../ui/AnimatedCounter';
 import { BusinessCategory } from '../../types';
 
@@ -43,6 +44,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ onCollapseDesktop }) => {
   } = useAnalyticsStore();
 
   const { isLocationUnlocked, openPaywall } = useBillingStore();
+  const { t } = useT();
   const [justSaved, setJustSaved] = useState(false);
 
   const hasFullAccess = isLocationUnlocked(selectedCoords.latitude, selectedCoords.longitude);
@@ -60,16 +62,16 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ onCollapseDesktop }) => {
 
   let accentColor = '#0E9F6E';
   let statusPill = 'bg-[#0E9F6E]/10 text-[#057A55] dark:text-[#34D399]';
-  let statusLabel = 'Yuqori salohiyat';
+  let statusLabel: string = t.statusHigh;
 
   if (score < 55) {
     accentColor = '#E11D48';
     statusPill = 'bg-rose-500/10 text-rose-600 dark:text-rose-400';
-    statusLabel = 'Past salohiyat';
+    statusLabel = t.statusLow;
   } else if (score < 80) {
     accentColor = '#F59E0B';
     statusPill = 'bg-amber-500/10 text-amber-700 dark:text-amber-400';
-    statusLabel = 'O‘rtacha salohiyat';
+    statusLabel = t.statusMid;
   }
 
   const revMinK = fin ? Math.round(fin.monthly_revenue_min_usd / 1000) : 16;
@@ -181,14 +183,14 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ onCollapseDesktop }) => {
 
         <div className="grid grid-cols-3 divide-x divide-black/[0.07] dark:divide-white/[0.08] pt-0.5 select-text">
           <div className="pr-2.5">
-            <div className="text-[10px] text-[#6B726E] dark:text-[#8E9399] select-none">Kunlik oqim</div>
+            <div className="text-[10px] text-[#6B726E] dark:text-[#8E9399] select-none">{t.kpiDailyTraffic}</div>
             <div className="text-[12.5px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#FAFAFA] whitespace-nowrap mt-0.5">
               {(fin?.daily_foot_traffic || 12400).toLocaleString()}
             </div>
           </div>
 
           <div className="px-2.5">
-            <div className="text-[10px] text-[#6B726E] dark:text-[#8E9399] select-none">Oylik tushum</div>
+            <div className="text-[10px] text-[#6B726E] dark:text-[#8E9399] select-none">{t.kpiMonthlyRev}</div>
             {hasFullAccess ? (
               <div className="text-[12.5px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#FAFAFA] whitespace-nowrap mt-0.5">
                 ${revMinK}k–${revMaxK}k
@@ -211,7 +213,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ onCollapseDesktop }) => {
           </div>
 
           <div className="pl-2.5">
-            <div className="text-[10px] text-[#6B726E] dark:text-[#8E9399] select-none">Qoplash</div>
+            <div className="text-[10px] text-[#6B726E] dark:text-[#8E9399] select-none">{t.kpiPayback}</div>
             {hasFullAccess ? (
               <div className="text-[12.5px] font-mono tabular-nums font-bold text-[#111312] dark:text-[#FAFAFA] whitespace-nowrap mt-0.5">
                 ~{fin?.payback_months || 11.2} oy

@@ -138,12 +138,28 @@ export const AuditReportModal: React.FC = () => {
               <span className="hidden sm:inline">JSON</span>
             </button>
 
+            {auditReport && (
+              <a
+                href={`https://t.me/share/url?url=${encodeURIComponent(
+                  `${window.location.origin}/report/${auditReport.report_id}`
+                )}&text=${encodeURIComponent(
+                  `MakonSense Audit: ${auditReport.business_name} — MakonScore ${auditReport.makon_score.toFixed(1)}/100 (${auditReport.status})`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Telegram orqali hamkorga yuborish"
+                className="press-scale hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0E9F6E]/[0.12] hover:bg-[#0E9F6E]/20 text-[#057A55] dark:text-[#34D399] border border-[#0E9F6E]/25 text-xs font-semibold cursor-pointer"
+              >
+                <span>Telegram</span>
+              </a>
+            )}
+
             <button
               type="button"
               onClick={() => window.print()}
-              className="press-scale flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] font-semibold text-xs hover:opacity-90 shadow-sm cursor-pointer"
+              className="press-scale flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111312] dark:bg-[#F4F4F5] text-white dark:text-[#0A0B0C] font-semibold text-xs hover:opacity-90 shadow-sm cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5 text-[#0E9F6E]" />
+              <Printer className="w-3.5 h-3.5 opacity-85" />
               <span>Chop etish / PDF</span>
             </button>
 
@@ -212,7 +228,7 @@ export const AuditReportModal: React.FC = () => {
                 <h3 className="text-[11px] font-mono font-bold text-[#7A807C] dark:text-[#9CA3AF] uppercase tracking-wider">
                   01 · Xulosa va Ekspert Bahosi
                 </h3>
-                <div className="bg-white dark:bg-[#18181B] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 text-xs leading-relaxed space-y-2">
+                <div className="bg-[#ECEEEB]/75 dark:bg-[#15171A] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 text-xs leading-relaxed space-y-2">
                   <p className="text-[#27272A] dark:text-[#E5E7EB]">{auditReport.executive_summary}</p>
                   <div className="pt-2 border-t border-black/[0.05] dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px]">
                     <span className="text-[#7A807C]">
@@ -295,28 +311,28 @@ export const AuditReportModal: React.FC = () => {
                   03 · Fazoviy Baholash Matritsasi
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  <div className="bg-white dark:bg-[#18181B] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 text-center">
+                  <div className="bg-[#ECEEEB]/75 dark:bg-[#15171A] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 text-center">
                     <span className="text-[10px] text-[#7A807C] uppercase font-mono">Tranzit (T)</span>
                     <div className="text-xl font-bold font-mono text-[#0E9F6E] mt-1">
                       {auditReport.factors.transit_score.toFixed(1)}
                     </div>
                     <span className="text-[10px] text-[#7A807C]">Metro va yo‘laklar</span>
                   </div>
-                  <div className="bg-white dark:bg-[#18181B] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 text-center">
+                  <div className="bg-[#ECEEEB]/75 dark:bg-[#15171A] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 text-center">
                     <span className="text-[10px] text-[#7A807C] uppercase font-mono">Magnitlar (A)</span>
                     <div className="text-xl font-bold font-mono text-indigo-500 mt-1">
                       {auditReport.factors.anchor_score.toFixed(1)}
                     </div>
                     <span className="text-[10px] text-[#7A807C]">Mall va oliygohlar</span>
                   </div>
-                  <div className="bg-white dark:bg-[#18181B] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 text-center">
+                  <div className="bg-[#ECEEEB]/75 dark:bg-[#15171A] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 text-center">
                     <span className="text-[10px] text-[#7A807C] uppercase font-mono">Raqobat (C)</span>
                     <div className="text-xl font-bold font-mono text-amber-500 mt-1">
                       {auditReport.factors.competition_score.toFixed(1)}
                     </div>
                     <span className="text-[10px] text-[#7A807C]">Toifadosh bosimi</span>
                   </div>
-                  <div className="bg-white dark:bg-[#18181B] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 text-center">
+                  <div className="bg-[#ECEEEB]/75 dark:bg-[#15171A] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 text-center">
                     <span className="text-[10px] text-[#7A807C] uppercase font-mono">Rezidentlar (R)</span>
                     <div className="text-xl font-bold font-mono text-[#111111] dark:text-white mt-1">
                       {auditReport.factors.residential_density_score.toFixed(1)}

@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { ArrowRight, ArrowUp } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useBillingStore } from '../../store/useBillingStore';
+import { useT } from '../../store/useLanguageStore';
 import { MakonSenseWordmark } from '../brand/MakonSenseWordmark';
 import { MorphAnchor } from './MorphObject';
+import { LegalModal, type LegalDocType } from './LegalModal';
 
 interface FooterLinkItem {
   label: string;
@@ -19,7 +21,9 @@ interface FooterGroup {
 export const LandingFooter: React.FC = () => {
   const { setCurrentView, setSelectedCoords, generateAuditReport } = useAnalyticsStore();
   const { openDemoModal } = useBillingStore();
+  const { t } = useT();
   const [mousePos, setMousePos] = useState({ x: 0, y: 0, active: false });
+  const [legalDoc, setLegalDoc] = useState<LegalDocType>(null);
 
   const footerGroups: FooterGroup[] = [
     {
@@ -227,11 +231,27 @@ export const LandingFooter: React.FC = () => {
             </div>
           </div>
 
-          {/* Metadata & Back to top Row */}
+          {/* Metadata, Legal Links & Back to top Row */}
           <div className="mt-12 sm:mt-16 pt-6 border-t border-black/[0.05] dark:border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-neutral-600 dark:text-neutral-400">
-            <p className="font-normal tracking-wide">
-              © 2026 MakonSense. Barcha huquqlar himoyalangan.
-            </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <p className="font-normal tracking-wide">
+                © 2026 MakonSense. Barcha huquqlar himoyalangan.
+              </p>
+              <button
+                type="button"
+                onClick={() => setLegalDoc('offer')}
+                className="text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white underline-offset-4 hover:underline cursor-pointer"
+              >
+                {t.legalOffer}
+              </button>
+              <button
+                type="button"
+                onClick={() => setLegalDoc('privacy')}
+                className="text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white underline-offset-4 hover:underline cursor-pointer"
+              >
+                {t.legalPrivacy}
+              </button>
+            </div>
 
             <div className="flex items-center gap-6">
               <span className="hidden sm:inline-flex items-center font-mono text-[11px] text-neutral-700 dark:text-neutral-300">
@@ -242,11 +262,12 @@ export const LandingFooter: React.FC = () => {
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                 className="inline-flex items-center gap-1.5 text-xs text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors duration-200 cursor-pointer group/btn"
               >
-                <span>Yuqoriga</span>
+                <span>{t.footerBackTop}</span>
                 <ArrowUp className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:-translate-y-0.5" />
               </button>
             </div>
           </div>
+          <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
         </div>
 
         {/* Full-bleed Monumental Vector Wordmark Logo (100% full screen width, bottom 25% submerged) */}

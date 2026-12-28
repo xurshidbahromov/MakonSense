@@ -48,6 +48,22 @@ export const DICTIONARY = {
     pricingAnnual: 'Yillik',
     // Workspace
     workspaceSavedTitle: 'Saqlangan manzillar',
+    // ScoreCard KPIs
+    kpiDailyTraffic: 'Kunlik oqim',
+    kpiMonthlyRev: 'Oylik tushum',
+    kpiPayback: 'Qoplash',
+    statusHigh: 'Yuqori salohiyat',
+    statusMid: 'O‘rtacha salohiyat',
+    statusLow: 'Past salohiyat',
+    // Auth
+    authLoginTitle: 'Hisobga kirish',
+    authRegisterTitle: 'Hisob yaratish',
+    authLoginSub: 'Saqlangan lokatsiya va tahlillaringizni davom ettiring.',
+    authRegisterSub: 'Kuniga 10 ta bepul tahlil va PDF audit uchun ro‘yxatdan o‘ting.',
+    // Footer / Legal
+    legalOffer: 'Ommaviy oferta',
+    legalPrivacy: 'Maxfiylik siyosati',
+    footerBackTop: 'Yuqoriga',
     // Map Welcome & Setup
     welcomeReady: 'Sputnik tahlilga tayyor',
     welcomeTitleGuest: 'Joylashuvni tanlang',
@@ -95,6 +111,22 @@ export const DICTIONARY = {
     pricingAnnual: 'Годовой',
     // Workspace
     workspaceSavedTitle: 'Сохранённые локации',
+    // ScoreCard KPIs
+    kpiDailyTraffic: 'Трафик / день',
+    kpiMonthlyRev: 'Выручка / мес',
+    kpiPayback: 'Окупаемость',
+    statusHigh: 'Высокий потенциал',
+    statusMid: 'Средний потенциал',
+    statusLow: 'Низкий потенциал',
+    // Auth
+    authLoginTitle: 'Вход в аккаунт',
+    authRegisterTitle: 'Создать аккаунт',
+    authLoginSub: 'Продолжите работу с сохранёнными локациями и отчётами.',
+    authRegisterSub: 'Зарегистрируйтесь для 10 бесплатных анализов в день и PDF-аудита.',
+    // Footer / Legal
+    legalOffer: 'Публичная оферта',
+    legalPrivacy: 'Политика конфиденциальности',
+    footerBackTop: 'Наверх',
     // Map Welcome & Setup
     welcomeReady: 'Спутник готов к анализу',
     welcomeTitleGuest: 'Выберите локацию',
