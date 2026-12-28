@@ -6,6 +6,7 @@ import {
   PanelRightClose,
   ChevronDown,
   Lock,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useBillingStore } from '../../store/useBillingStore';
@@ -38,6 +39,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ onCollapseDesktop }) => {
     selectedCoords,
     savedLocations,
     saveCurrentLocation,
+    reconfigureCurrentPoint,
   } = useAnalyticsStore();
 
   const { isLocationUnlocked, openPaywall } = useBillingStore();
@@ -106,6 +108,16 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ onCollapseDesktop }) => {
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={reconfigureCurrentPoint}
+            aria-label="Tahlil parametrlarini qayta sozlash"
+            title="Parametrlarni sozlash"
+            className="press-scale w-8 h-8 rounded-full border bg-black/[0.03] dark:bg-white/[0.04] border-black/[0.07] dark:border-white/[0.08] text-[#6B726E] hover:text-[#111312] dark:hover:text-white flex items-center justify-center cursor-pointer select-none"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+          </button>
+
           <button
             type="button"
             onClick={handleSave}

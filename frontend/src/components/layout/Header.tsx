@@ -173,7 +173,7 @@ export const Header: React.FC = () => {
                         key={loc.id}
                         onClick={() => {
                           setCategory(loc.category);
-                          setSelectedCoords(loc.coordinates);
+                          setSelectedCoords(loc.coordinates, { autoRun: true });
                           setSavedMenuOpen(false);
                         }}
                         className="px-4 py-2.5 hover:bg-black/[0.035] dark:hover:bg-white/[0.05] flex items-center justify-between gap-2 cursor-pointer group transition-colors duration-150"

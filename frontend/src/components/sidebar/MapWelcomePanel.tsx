@@ -72,8 +72,8 @@ export const MapWelcomePanel: React.FC<MapWelcomePanelProps> = ({ onCollapseDesk
         </div>
 
         <p className="text-xs sm:text-[13px] text-[#5C635F] dark:text-[#9CA3AF] leading-relaxed">
-          Chapdagi sputnik xaritadan istalgan bino, ko‘cha yoki chorrahani bosing — tizim o‘sha
-          nuqta bo‘yicha salohiyatni darhol hisoblab beradi.
+          Sputnik xaritadan aniq bino yoki chorrahani belgilang, biznes parametrlarini sozlang va
+          chuqur hududiy tahlilni ishga tushiring.
         </p>
 
         {/* Pre-Scan Category & Radius Row */}
@@ -140,7 +140,7 @@ export const MapWelcomePanel: React.FC<MapWelcomePanelProps> = ({ onCollapseDesk
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-[#111312] dark:text-[#FAFAFA]">
-                  1. Xaritadan nuqtani bosing
+                  1. Xaritadan nuqtani belgilang
                 </div>
                 <p className="text-[11.5px] text-[#5C635F] dark:text-[#9CA3AF] leading-relaxed mt-0.5">
                   Sputnik tasvirini yaqinlashtirib, aniq bino yoki ko‘cha ustiga bosing yoxud
@@ -155,11 +155,12 @@ export const MapWelcomePanel: React.FC<MapWelcomePanelProps> = ({ onCollapseDesk
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-[#111312] dark:text-[#FAFAFA]">
-                  2. Bepul asosiy ko‘rsatkichlar
+                  2. Biznes formati va maydonni sozlang
                 </div>
                 <p className="text-[11.5px] text-[#5C635F] dark:text-[#9CA3AF] leading-relaxed mt-0.5">
-                  Umumiy <span className="font-semibold text-[#111312] dark:text-white">MakonScore™</span>,
-                  kunlik piyoda oqimi, yaqin metro va aholi zichligi darhol ko‘rinadi.
+                  Yo‘nalish, qamrov radiusi hamda bino maydonini tanlab,{' '}
+                  <span className="font-semibold text-[#111312] dark:text-white">Tahlilni boshlash</span>{' '}
+                  tugmasi bilan hisob-kitobni ishga tushiring.
                 </p>
               </div>
             </div>
@@ -170,11 +171,12 @@ export const MapWelcomePanel: React.FC<MapWelcomePanelProps> = ({ onCollapseDesk
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-[#111312] dark:text-[#FAFAFA]">
-                  3. Chuqur moliya va raqobat (PRO)
+                  3. Asosiy va PRO tahlil natijalari
                 </div>
                 <p className="text-[11.5px] text-[#5C635F] dark:text-[#9CA3AF] leading-relaxed mt-0.5">
-                  Oylik tushum, ijara va zararsizlik (Break-even), raqobatchilar xaritasi hamda
-                  MakonAI tahlilini bitta tugma bilan oching.
+                  <span className="font-semibold text-[#111312] dark:text-white">MakonScore™</span> va
+                  tranzit ko‘rsatkichlarini bepul ko‘ring; moliya, raqobat va MakonAI hisobotini PRO
+                  orqali oching.
                 </p>
               </div>
             </div>

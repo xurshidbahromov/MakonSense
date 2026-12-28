@@ -81,6 +81,7 @@ export const MetricsBreakdown: React.FC = () => {
     selectedCoords,
     category,
     radiusMeters,
+    targetAreaSqm,
     activeSidebarTab,
     setActiveSidebarTab,
     setSelectedCoords,
@@ -102,14 +103,14 @@ export const MetricsBreakdown: React.FC = () => {
 
   // Progressive disclosure: financial simulator stays collapsed by default even for PRO
   const [financeOpen, setFinanceOpen] = useState(false);
-  const [customAreaSqm, setCustomAreaSqm] = useState<number>(85);
+  const [customAreaSqm, setCustomAreaSqm] = useState<number>(targetAreaSqm || 80);
   const [customAvgCheck, setCustomAvgCheck] = useState<number>(fin?.avg_check_usd || 5.0);
   const [regionFilter, setRegionFilter] = useState<'all' | 'tashkent' | 'regions'>('all');
 
   useEffect(() => {
-    setCustomAreaSqm(formatAdvisor.defaultAreaSqm);
+    setCustomAreaSqm(targetAreaSqm || formatAdvisor.defaultAreaSqm);
     setCustomAvgCheck(fin?.avg_check_usd || 5.0);
-  }, [category, formatAdvisor.defaultAreaSqm, fin?.avg_check_usd]);
+  }, [category, targetAreaSqm, formatAdvisor.defaultAreaSqm, fin?.avg_check_usd]);
 
   const activeGroup: PrimaryGroupTab =
     activeSidebarTab === 'competitors' || activeSidebarTab === 'traffic'

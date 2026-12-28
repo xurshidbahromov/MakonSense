@@ -10,7 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
-import { LiquidWaveAura } from '../ui/LiquidWaveAura';
+import { LiquidWaveAura, MakonLocationBeacon, scoreToAccent } from '../ui/LiquidWaveAura';
 
 interface ShowcaseHub {
   id: string;
@@ -246,6 +246,7 @@ export const InteractiveProductShowcase: React.FC = () => {
               const pos = PIN_POSITIONS[hub.id] || { x: hub.x, y: hub.y };
 
               if (isSelected) {
+                const accent = scoreToAccent(hub.score);
                 return (
                   <button
                     key={hub.id}
@@ -255,58 +256,48 @@ export const InteractiveProductShowcase: React.FC = () => {
                     aria-label={`${hub.name} — ${hub.score.toFixed(1)} ball`}
                     className="absolute -translate-x-1/2 -translate-y-1/2 z-20 group cursor-pointer focus:outline-none active:scale-[0.97] transition-transform duration-150 ease-out"
                   >
-                    {/* Real Solid Undulating Ocean-Wave Layers (3 Harmonic Concentric Bodies) */}
+                    {/* Calm Solid Undulating Ocean-Wave Layers */}
                     <LiquidWaveAura
-                      size={300}
+                      size={290}
+                      rgb={accent.rgb}
                       className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
                     />
 
-                    {/* Exact Ground Contact Shadow + Precision Sculpted Location Pin Anchored at (x, y) */}
+                    {/* Exact Ground Contact Shadow Anchored at (x, y) */}
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-1.5 rounded-full bg-black/75 blur-[1.5px]"
+                      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-1 rounded-full bg-black/75 blur-[1.5px]"
                     />
 
-                    {/* Unified Floating Callout + Precision Ground Location Pin */}
+                    {/* Unified Compact Floating Callout + Solid MakonSense Logo Pin */}
                     <span className="pointer-events-none absolute left-1/2 bottom-1/2 -translate-x-1/2 flex flex-col items-center">
                       <span key={active.id} className="spatial-pin-enter flex flex-col items-center">
-                      {/* Concentric Callout Card: outer 13px = inner 8px + 5px padding */}
-                      <span className="pointer-events-auto flex items-center gap-2.5 p-[5px] pr-3 rounded-[13px] bg-[#121417]/95 dark:bg-[#F5F6F5] text-white dark:text-[#0A0B0C] backdrop-blur-xl shadow-[0_2px_6px_rgba(0,0,0,0.45),0_16px_36px_-6px_rgba(0,0,0,0.75),0_0_0_1px_rgba(255,255,255,0.16)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.35),0_16px_36px_-6px_rgba(0,0,0,0.65),0_0_0_1px_rgba(0,0,0,0.08)] transition-transform duration-200 ease-out group-hover:-translate-y-0.5">
+                      {/* Concentric Callout Card: outer 11px = inner 7px + 4px padding */}
+                      <span className="pointer-events-auto flex items-center gap-2 p-1 pr-2.5 rounded-[11px] bg-[#101214]/92 text-white backdrop-blur-xl shadow-[0_2px_6px_rgba(0,0,0,0.45),0_14px_32px_-6px_rgba(0,0,0,0.72),0_0_0_1px_rgba(255,255,255,0.14)] transition-transform duration-200 ease-out group-hover:-translate-y-0.5">
                         {/* Concentric Inner Tabular Score Tile */}
-                        <span className="h-7 px-2 rounded-[8px] bg-[#0E9F6E] text-white font-mono tabular-nums text-[11.5px] font-bold flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
+                        <span
+                          style={{ backgroundColor: accent.hex }}
+                          className="h-6 px-1.5 rounded-[7px] text-white font-mono tabular-nums text-[11px] font-bold flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.24)]"
+                        >
                           {hub.score.toFixed(1)}
                         </span>
 
                         {/* Optical 2-Line Spatial Label */}
                         <span className="flex flex-col text-left leading-none">
-                          <span className="text-[11.5px] font-semibold tracking-[-0.015em] whitespace-nowrap">
+                          <span className="text-[11px] font-semibold tracking-[-0.015em] whitespace-nowrap">
                             {hub.shortLabel}
                           </span>
-                          <span className="mt-1 text-[9.5px] text-white/60 dark:text-[#525855] font-mono whitespace-nowrap">
+                          <span className="mt-1 text-[9px] text-white/60 font-mono whitespace-nowrap">
                             {hub.nearestMetro}
                           </span>
                         </span>
                       </span>
 
-                      {/* Subtle 6px Hairline Bridge to Ground Pin */}
-                      <span className="w-px h-2 bg-gradient-to-b from-white/75 to-white/25 dark:from-[#F5F6F5] dark:to-white/30" />
+                      {/* Subtle 5px Hairline Bridge to Ground Pin */}
+                      <span className="w-px h-1.5 bg-gradient-to-b from-white/65 to-white/20" />
 
-                      {/* Sleek Miniature Precision Location Pin (Tip Lands Dead-Center on Ground Coordinate) */}
-                      <svg
-                        width="22"
-                        height="27"
-                        viewBox="0 0 22 27"
-                        fill="none"
-                        className="drop-shadow-[0_6px_12px_rgba(0,0,0,0.7)]"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M11 1C5.477 1 1 5.477 1 11C1 17.6 9.15 24.45 10.52 25.56C10.8 25.79 11.2 25.79 11.48 25.56C12.85 24.45 21 17.6 21 11C21 5.477 16.523 1 11 1Z"
-                          className="fill-[#121417] dark:fill-[#F5F6F5] stroke-white/40 dark:stroke-black/20"
-                          strokeWidth="1.2"
-                        />
-                        <circle cx="11" cy="10.8" r="3.4" fill="#0E9F6E" />
-                      </svg>
+                      {/* Authentic Solid Adaptive MakonSense Logo Pin */}
+                      <MakonLocationBeacon accentColor={accent.hex} width={25} height={31} />
                       </span>
                     </span>
                   </button>

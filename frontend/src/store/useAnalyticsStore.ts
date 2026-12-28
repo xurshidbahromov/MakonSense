@@ -19,6 +19,9 @@ import { getCategoryLabelUz } from '../utils/categoryLabels';
 
 export type AppViewMode = 'landing' | 'app' | 'auth' | 'report';
 export type WorkspaceMode = 'home' | 'map';
+export type AnalysisStage = 'idle' | 'configuring' | 'analyzing' | 'ready';
+
+let activeAnalysisRunId = 0;
 
 const ONBOARDING_KEY = 'makonsense_onboarding_done_v1';
 
@@ -126,6 +129,11 @@ function loadInitialSavedLocations(): SavedLocation[] {
 interface AnalyticsState {
   selectedCoords: Coordinates;
   hasSelectedPoint: boolean;
+  analysisStage: AnalysisStage;
+  analysisStepIndex: number;
+  targetAreaSqm: number;
+  pinPreviewLabel: string;
+  pinPreviewDistrict: string;
   category: BusinessCategory;
   radiusMeters: number;
   inspection: InspectResult;
@@ -156,7 +164,11 @@ interface AnalyticsState {
   recentHistory: Coordinates[];
 
   // Actions
-  setSelectedCoords: (coords: Coordinates) => void;
+  setSelectedCoords: (coords: Coordinates, options?: { autoRun?: boolean }) => void;
+  setTargetAreaSqm: (sqm: number) => void;
+  runLocationAnalysis: () => Promise<void>;
+  cancelAnalysis: () => void;
+  reconfigureCurrentPoint: () => void;
   clearSelectedPoint: () => void;
   goBackLocation: () => void;
   setCategory: (cat: BusinessCategory) => void;
@@ -188,6 +200,11 @@ interface AnalyticsState {
 export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
   selectedCoords: DEFAULT_COORDS,
   hasSelectedPoint: false,
+  analysisStage: 'idle',
+  analysisStepIndex: 0,
+  targetAreaSqm: 80,
+  pinPreviewLabel: 'Tanlangan nuqta',
+  pinPreviewDistrict: 'Toshkent sh.',
   category: 'cafe',
   radiusMeters: 500,
   inspection: calculateLocalSpatialScore(DEFAULT_COORDS, 'cafe', 500),
@@ -198,7 +215,7 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
     hexagons: false,
     pois: false,
     transit: false,
-    scanRadius: true,
+    scanRadius: false,
   },
   reportModalOpen: false,
   auditReport: null,
@@ -269,48 +286,173 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
     set({ currentView: resolved.view, sharedReportId: resolved.reportId });
   },
 
-  setSelectedCoords: (coords: Coordinates) => {
+  setSelectedCoords: (coords: Coordinates, options?: { autoRun?: boolean }) => {
     const prev = get().selectedCoords;
     const hadPoint = get().hasSelectedPoint;
     const isSame =
       hadPoint &&
       Math.abs(prev.latitude - coords.latitude) < 0.0001 &&
       Math.abs(prev.longitude - coords.longitude) < 0.0001;
-    if (!isSame && !useBillingStore.getState().recordScan()) {
-      return;
-    }
+
     const nextHistory =
       !hadPoint || isSame
         ? get().recentHistory
         : [prev, ...get().recentHistory].slice(0, 10);
+
+    // Lightweight local preview for street/district label only (score stays hidden until user commits to analyze)
+    const preview = calculateLocalSpatialScore(coords, get().category, get().radiusMeters);
+    activeAnalysisRunId += 1;
+
     set({
       selectedCoords: coords,
       hasSelectedPoint: true,
+      analysisStage: 'configuring',
+      analysisStepIndex: 0,
+      pinPreviewLabel: preview.context.location_label || 'Tanlangan nuqta',
+      pinPreviewDistrict: preview.context.district_name || 'Toshkent sh.',
       highlightedPoiCoords: null,
       recentHistory: nextHistory,
+      loading: false,
+      osmScanning: false,
     });
-    get().inspectPoint(coords);
+
+    if (options?.autoRun) {
+      get().runLocationAnalysis();
+    }
+  },
+
+  setTargetAreaSqm: (sqm: number) => {
+    set({ targetAreaSqm: sqm });
+  },
+
+  runLocationAnalysis: async () => {
+    const { selectedCoords, category, radiusMeters } = get();
+    if (!useBillingStore.getState().recordScan()) {
+      return;
+    }
+
+    const runId = ++activeAnalysisRunId;
+    const localData = calculateLocalSpatialScore(selectedCoords, category, radiusMeters);
+
+    set({
+      analysisStage: 'analyzing',
+      analysisStepIndex: 0,
+      loading: true,
+      osmScanning: true,
+      inspection: localData,
+      pinPreviewLabel: localData.context.location_label || get().pinPreviewLabel,
+      pinPreviewDistrict: localData.context.district_name || get().pinPreviewDistrict,
+    });
+
+    // Fire live OSM spatial intelligence in parallel while stepping through the 4 diagnostic stages
+    let resolvedLive: InspectResult | null = null;
+    const livePromise = fetchLiveOsmSpatialIntelligence(selectedCoords, category, radiusMeters)
+      .then((res) => {
+        resolvedLive = res;
+        return res;
+      })
+      .catch(() => null);
+
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const stepDurations = [560, 620, 620, 520];
+
+    for (let idx = 0; idx < stepDurations.length; idx++) {
+      await wait(stepDurations[idx]);
+      if (activeAnalysisRunId !== runId) return;
+      if (idx < stepDurations.length - 1) {
+        set({ analysisStepIndex: idx + 1 });
+      }
+    }
+
+    if (activeAnalysisRunId !== runId) return;
+
+    const finalInspection = resolvedLive || localData;
+    set({
+      inspection: finalInspection,
+      pinPreviewLabel: finalInspection.context.location_label || get().pinPreviewLabel,
+      pinPreviewDistrict: finalInspection.context.district_name || get().pinPreviewDistrict,
+      analysisStage: 'ready',
+      analysisStepIndex: 4,
+      loading: false,
+      osmScanning: !resolvedLive,
+    });
+
+    // If live OSM resolves slightly after step 4, seamlessly enrich in place
+    if (!resolvedLive) {
+      livePromise.then((liveOsmData) => {
+        if (activeAnalysisRunId !== runId || !liveOsmData) {
+          if (activeAnalysisRunId === runId) set({ osmScanning: false });
+          return;
+        }
+        set({
+          inspection: liveOsmData,
+          pinPreviewLabel: liveOsmData.context.location_label || get().pinPreviewLabel,
+          pinPreviewDistrict: liveOsmData.context.district_name || get().pinPreviewDistrict,
+          osmScanning: false,
+        });
+      });
+    }
+  },
+
+  cancelAnalysis: () => {
+    activeAnalysisRunId += 1;
+    set({
+      analysisStage: 'configuring',
+      analysisStepIndex: 0,
+      loading: false,
+      osmScanning: false,
+    });
+  },
+
+  reconfigureCurrentPoint: () => {
+    activeAnalysisRunId += 1;
+    set({
+      analysisStage: 'configuring',
+      analysisStepIndex: 0,
+      loading: false,
+      osmScanning: false,
+    });
   },
 
   clearSelectedPoint: () => {
-    set({ hasSelectedPoint: false, highlightedPoiCoords: null });
+    activeAnalysisRunId += 1;
+    set({
+      hasSelectedPoint: false,
+      analysisStage: 'idle',
+      analysisStepIndex: 0,
+      loading: false,
+      osmScanning: false,
+      highlightedPoiCoords: null,
+    });
   },
 
   goBackLocation: () => {
     const history = get().recentHistory;
     if (history.length === 0) return;
     const [prev, ...rest] = history;
-    set({ selectedCoords: prev, highlightedPoiCoords: null, recentHistory: rest });
-    get().inspectPoint(prev);
+    const preview = calculateLocalSpatialScore(prev, get().category, get().radiusMeters);
+    activeAnalysisRunId += 1;
+    set({
+      selectedCoords: prev,
+      hasSelectedPoint: true,
+      analysisStage: 'configuring',
+      analysisStepIndex: 0,
+      pinPreviewLabel: preview.context.location_label || 'Tanlangan nuqta',
+      pinPreviewDistrict: preview.context.district_name || 'Toshkent sh.',
+      highlightedPoiCoords: null,
+      recentHistory: rest,
+    });
   },
 
   setCategory: (cat: BusinessCategory) => {
-    const { compareCoords, radiusMeters } = get();
+    const { compareCoords, radiusMeters, analysisStage } = get();
     set({
       category: cat,
       compareInspection: calculateLocalSpatialScore(compareCoords, cat, radiusMeters),
     });
-    get().inspectPoint();
+    if (analysisStage === 'ready') {
+      get().inspectPoint();
+    }
     fetchLiveOsmSpatialIntelligence(compareCoords, cat, radiusMeters).then((liveComp) => {
       if (get().category === cat) {
         set({ compareInspection: liveComp });
@@ -319,12 +461,14 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
   },
 
   setRadiusMeters: (r: number) => {
-    const { compareCoords, category } = get();
+    const { compareCoords, category, analysisStage } = get();
     set({
       radiusMeters: r,
       compareInspection: calculateLocalSpatialScore(compareCoords, category, r),
     });
-    get().inspectPoint();
+    if (analysisStage === 'ready') {
+      get().inspectPoint();
+    }
     fetchLiveOsmSpatialIntelligence(compareCoords, category, r).then((liveComp) => {
       if (get().radiusMeters === r) {
         set({ compareInspection: liveComp });

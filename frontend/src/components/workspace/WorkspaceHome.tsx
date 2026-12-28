@@ -96,7 +96,7 @@ export const WorkspaceHome: React.FC = () => {
     if (cat && cat !== category) {
       setCategory(cat);
     }
-    setSelectedCoords(coords);
+    setSelectedCoords(coords, { autoRun: true });
     setWorkspaceMode('map');
     setTimeout(() => generateAuditReport(), 80);
   };

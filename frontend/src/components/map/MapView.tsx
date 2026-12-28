@@ -4,7 +4,12 @@ import { MapboxOverlay } from '@deck.gl/mapbox';
 import { GeoJsonLayer, ScatterplotLayer, PolygonLayer } from '@deck.gl/layers';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { LayerControl } from './LayerControl';
-import { mountLiquidWaveCanvas } from '../ui/LiquidWaveAura';
+import {
+  mountLiquidWaveCanvas,
+  buildMakonBeaconSvg,
+  scoreToAccent,
+  type LiquidWaveHandle,
+} from '../ui/LiquidWaveAura';
 import { HexFeature } from '../../types';
 import {
   haversineDistance,
@@ -87,11 +92,14 @@ export const MapView: React.FC = () => {
   const mapRef = useRef<maplibregl.Map | null>(null);
   const deckOverlayRef = useRef<MapboxOverlay | null>(null);
   const selectedMarkerRef = useRef<maplibregl.Marker | null>(null);
-  const waveCleanupRef = useRef<(() => void) | null>(null);
+  const waveHandleRef = useRef<LiquidWaveHandle | null>(null);
 
   const {
     selectedCoords,
     hasSelectedPoint,
+    analysisStage,
+    pinPreviewLabel,
+    pinPreviewDistrict,
     setSelectedCoords,
     inspection,
     recentHistory,
@@ -209,8 +217,8 @@ export const MapView: React.FC = () => {
     mapRef.current = map;
 
     return () => {
-      waveCleanupRef.current?.();
-      waveCleanupRef.current = null;
+      waveHandleRef.current?.cleanup();
+      waveHandleRef.current = null;
       selectedMarkerRef.current?.remove();
       selectedMarkerRef.current = null;
       map.remove();
@@ -218,18 +226,24 @@ export const MapView: React.FC = () => {
     };
   }, []);
 
-  // Crisp precision Location Pin marker + real undulating solid ocean-wave canvas on live satellite map
+  // Unified Authentic MakonSense Logo Pin + Stage-Aware Callout + Calm Solid Ocean Waves
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
     if (!hasSelectedPoint) {
-      waveCleanupRef.current?.();
-      waveCleanupRef.current = null;
+      waveHandleRef.current?.cleanup();
+      waveHandleRef.current = null;
       selectedMarkerRef.current?.remove();
       selectedMarkerRef.current = null;
       return;
     }
+
+    const isReady = analysisStage === 'ready';
+    const isAnalyzing = analysisStage === 'analyzing';
+    const score = isReady ? inspection?.makon_score ?? 0 : 0;
+    const accent = scoreToAccent(score);
+    const isLightBasemap = basemapMode === 'light';
 
     if (!selectedMarkerRef.current) {
       const el = document.createElement('div');
@@ -238,26 +252,36 @@ export const MapView: React.FC = () => {
       el.style.height = '0px';
       el.innerHTML = `
         <div style="position:relative;width:0;height:0;">
-          <div data-wave-host style="position:absolute;left:-125px;top:-125px;width:250px;height:250px;pointer-events:none;"></div>
+          <!-- Calm Seamless Undulating Solid Ocean-Wave Layers -->
+          <div data-wave-host style="position:absolute;left:-130px;top:-130px;width:260px;height:260px;pointer-events:none;"></div>
 
-          <!-- Ground Anchor Shadow -->
-          <span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:14px;height:5px;border-radius:9999px;background:rgba(0,0,0,0.7);filter:blur(2px);"></span>
+          <!-- Tight Ground Contact Shadow -->
+          <span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:14px;height:4.5px;border-radius:9999px;background:rgba(0,0,0,0.72);filter:blur(1.5px);"></span>
 
-          <!-- Precision Sculpted Location Pin Anchored by Tip at (0,0) -->
-          <div style="position:absolute;left:0;bottom:0;transform:translateX(-50%);">
-            <div class="spatial-pin-enter">
-              <svg width="30" height="38" viewBox="0 0 30 38" fill="none" style="filter:drop-shadow(0 8px 14px rgba(0,0,0,0.68));display:block;">
-                <path d="M15 1.2C7.38 1.2 1.2 7.38 1.2 15C1.2 24.4 12.45 34.45 14.36 36.1C14.73 36.42 15.27 36.42 15.64 36.1C17.55 34.45 28.8 24.4 28.8 15C28.8 7.38 22.62 1.2 15 1.2Z" fill="#F5F6F5" stroke="rgba(10,11,12,0.35)" stroke-width="1.4"/>
-                <circle cx="15" cy="14.6" r="5" fill="#0E9F6E"/>
-                <circle cx="15" cy="14.6" r="2" fill="#F5F6F5"/>
-              </svg>
+          <!-- Floating Live Callout + Authentic Solid Adaptive MakonSense Logo Pin -->
+          <div style="position:absolute;left:0;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;">
+            <div data-pin-anim class="spatial-pin-enter" style="display:flex;flex-direction:column;align-items:center;">
+              <!-- Concentric Floating Callout Card (outer 12px = inner 7px + 5px padding) -->
+              <div data-pin-card style="display:flex;align-items:center;gap:8px;padding:4.5px 11px 4.5px 4.5px;border-radius:12px;background:rgba(14,16,19,0.92);color:#FAFAFA;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 2px 6px rgba(0,0,0,0.42),0 14px 30px -6px rgba(0,0,0,0.68),0 0 0 1px rgba(255,255,255,0.14);white-space:nowrap;">
+                <span data-pin-score style="height:25px;min-width:35px;padding:0 7px;border-radius:7px;background:#26292E;color:#FFFFFF;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,0.2);">PIN</span>
+                <div style="display:flex;flex-direction:column;text-align:left;line-height:1.1;max-width:158px;">
+                  <span data-pin-title style="font-size:11px;font-weight:600;letter-spacing:-0.015em;color:#FAFAFA;overflow:hidden;text-overflow:ellipsis;">Tanlangan nuqta</span>
+                  <span data-pin-sub style="margin-top:2.5px;font-size:9px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:rgba(255,255,255,0.58);overflow:hidden;text-overflow:ellipsis;">Parametrlarni tanlang</span>
+                </div>
+              </div>
+
+              <!-- Subtle 5px Hairline Bridge -->
+              <span data-pin-stem style="width:1px;height:5px;background:linear-gradient(to bottom,rgba(255,255,255,0.62),rgba(255,255,255,0.2));display:block;"></span>
+
+              <!-- Authentic Solid Adaptive MakonSense Logo Pin (28x35) -->
+              ${buildMakonBeaconSvg(accent.hex, 28, 35)}
             </div>
           </div>
         </div>
       `;
       const waveHost = el.querySelector('[data-wave-host]') as HTMLElement | null;
       if (waveHost) {
-        waveCleanupRef.current = mountLiquidWaveCanvas(waveHost, 250);
+        waveHandleRef.current = mountLiquidWaveCanvas(waveHost, 260, accent.rgb);
       }
       selectedMarkerRef.current = new maplibregl.Marker({ element: el, anchor: 'center' })
         .setLngLat([selectedCoords.longitude, selectedCoords.latitude])
@@ -265,7 +289,87 @@ export const MapView: React.FC = () => {
     } else {
       selectedMarkerRef.current.setLngLat([selectedCoords.longitude, selectedCoords.latitude]);
     }
-  }, [hasSelectedPoint, selectedCoords.latitude, selectedCoords.longitude]);
+
+    // Update live telemetry, wave aura color, and real MakonSense logo color cleanly in place
+    waveHandleRef.current?.setColor(accent.rgb);
+
+    const rootEl = selectedMarkerRef.current.getElement();
+    const cardEl = rootEl.querySelector('[data-pin-card]') as HTMLElement | null;
+    const stemEl = rootEl.querySelector('[data-pin-stem]') as HTMLElement | null;
+    const scoreEl = rootEl.querySelector('[data-pin-score]') as HTMLElement | null;
+    const bodyEl = rootEl.querySelector('[data-pin-body]') as HTMLElement | null;
+    const coreEl = rootEl.querySelector('[data-pin-core]') as HTMLElement | null;
+    const titleEl = rootEl.querySelector('[data-pin-title]') as HTMLElement | null;
+    const subEl = rootEl.querySelector('[data-pin-sub]') as HTMLElement | null;
+
+    if (cardEl) {
+      cardEl.style.background = isLightBasemap ? 'rgba(255,255,255,0.95)' : 'rgba(14,16,19,0.92)';
+      cardEl.style.color = isLightBasemap ? '#111312' : '#FAFAFA';
+      cardEl.style.boxShadow = isLightBasemap
+        ? '0 2px 6px rgba(0,0,0,0.08),0 12px 28px -6px rgba(0,0,0,0.22),0 0 0 1px rgba(17,19,18,0.1)'
+        : '0 2px 6px rgba(0,0,0,0.42),0 14px 30px -6px rgba(0,0,0,0.68),0 0 0 1px rgba(255,255,255,0.14)';
+    }
+    if (stemEl) {
+      stemEl.style.background = isLightBasemap
+        ? 'linear-gradient(to bottom,rgba(17,19,18,0.5),rgba(17,19,18,0.15))'
+        : 'linear-gradient(to bottom,rgba(255,255,255,0.62),rgba(255,255,255,0.2))';
+    }
+    if (bodyEl) {
+      bodyEl.style.backgroundColor = isLightBasemap ? '#111312' : '#0D0F12';
+    }
+    if (coreEl) {
+      coreEl.style.backgroundColor = accent.hex;
+    }
+    if (scoreEl) {
+      if (isReady && score > 0) {
+        scoreEl.textContent = score.toFixed(1);
+        scoreEl.style.background = accent.hex;
+        scoreEl.style.color = '#FFFFFF';
+      } else if (isAnalyzing) {
+        scoreEl.textContent = '...';
+        scoreEl.style.background = isLightBasemap ? '#111312' : '#262A30';
+        scoreEl.style.color = '#FFFFFF';
+      } else {
+        scoreEl.textContent = '1/2';
+        scoreEl.style.background = isLightBasemap ? '#111312' : '#262A30';
+        scoreEl.style.color = '#FFFFFF';
+      }
+    }
+    if (titleEl) {
+      titleEl.textContent = isReady
+        ? inspection?.context?.location_label || pinPreviewLabel
+        : pinPreviewLabel || 'Tanlangan nuqta';
+      titleEl.style.color = isLightBasemap ? '#111312' : '#FAFAFA';
+    }
+    if (subEl) {
+      const distName = (
+        (isReady ? inspection?.context?.district_name : pinPreviewDistrict) || 'Toshkent'
+      )
+        .split('·')[0]
+        .trim();
+      const radLabel = radiusMeters === 1000 ? '1km' : `${radiusMeters}m`;
+      if (isReady) {
+        subEl.textContent = `${distName} · ${radLabel}`;
+      } else if (isAnalyzing) {
+        subEl.textContent = `Tahlil qilinmoqda · ${radLabel}`;
+      } else {
+        subEl.textContent = `Parametrlarni tanlang · ${radLabel}`;
+      }
+      subEl.style.color = isLightBasemap ? 'rgba(17,19,18,0.58)' : 'rgba(255,255,255,0.58)';
+    }
+  }, [
+    hasSelectedPoint,
+    analysisStage,
+    pinPreviewLabel,
+    pinPreviewDistrict,
+    selectedCoords.latitude,
+    selectedCoords.longitude,
+    inspection?.makon_score,
+    inspection?.context?.location_label,
+    inspection?.context?.district_name,
+    radiusMeters,
+    basemapMode,
+  ]);
 
   useEffect(() => {
     if (!mapRef.current) return;
@@ -374,10 +478,10 @@ export const MapView: React.FC = () => {
           id: 'scan-radius-layer',
           data: circleData,
           filled: true,
-          getFillColor: [14, 159, 110, 22],
+          getFillColor: [14, 159, 110, 8],
           stroked: true,
-          getLineColor: [14, 159, 110, 210],
-          getLineWidth: 1.75,
+          getLineColor: [255, 255, 255, 130],
+          getLineWidth: 1.25,
           lineWidthUnits: 'pixels',
         })
       );
@@ -581,25 +685,6 @@ export const MapView: React.FC = () => {
           stroked: true,
           getLineColor: [255, 255, 255, 255],
           getLineWidth: 2,
-          lineWidthUnits: 'pixels',
-        })
-      );
-    }
-
-    if (hasSelectedPoint) {
-      layers.push(
-        new ScatterplotLayer({
-          id: 'selected-point-outer-pulse',
-          data: [{ position: [selectedCoords.longitude, selectedCoords.latitude] }],
-          getPosition: (d: any) => d.position,
-          radiusUnits: 'pixels',
-          getRadius: 14,
-          radiusMinPixels: 10,
-          radiusMaxPixels: 18,
-          getFillColor: [14, 159, 110, 38],
-          stroked: true,
-          getLineColor: [255, 255, 255, 180],
-          getLineWidth: 1.25,
           lineWidthUnits: 'pixels',
         })
       );

@@ -5,6 +5,7 @@ import { MapView } from '../map/MapView';
 import { ScoreCard } from '../sidebar/ScoreCard';
 import { MetricsBreakdown } from '../sidebar/MetricsBreakdown';
 import { MapWelcomePanel } from '../sidebar/MapWelcomePanel';
+import { AnalysisSetupPanel } from '../sidebar/AnalysisSetupPanel';
 import { AuditReportModal } from '../sidebar/AuditReportModal';
 import { UpgradePaywallModal } from '../billing/UpgradePaywallModal';
 import { DemoRequestModal } from '../landing/DemoRequestModal';
@@ -16,7 +17,8 @@ export const WorkspaceView: React.FC = () => {
   const {
     inspection,
     hasSelectedPoint,
-    inspectPoint,
+    analysisStage,
+    pinPreviewLabel,
     syncSavedLocationsFromServer,
     workspaceMode,
     hasCompletedOnboarding,
@@ -25,20 +27,20 @@ export const WorkspaceView: React.FC = () => {
   const [desktopPanelCollapsed, setDesktopPanelCollapsed] = useState(false);
 
   useEffect(() => {
-    if (hasSelectedPoint) {
-      inspectPoint();
-    }
     syncSavedLocationsFromServer();
-  }, [hasSelectedPoint, inspectPoint, syncSavedLocationsFromServer]);
+  }, [syncSavedLocationsFromServer]);
 
-  // Whenever the user clicks a point on the map, open the inspector smoothly on both desktop & mobile
+  // Whenever the user clicks a point on the map, open the setup/inspector smoothly on both desktop & mobile
   useEffect(() => {
     if (hasSelectedPoint) {
       setDesktopPanelCollapsed(false);
       setMobileSheetExpanded(true);
     }
-  }, [hasSelectedPoint]);
+  }, [hasSelectedPoint, analysisStage]);
 
+  const isReady = hasSelectedPoint && analysisStage === 'ready';
+  const isConfiguringOrAnalyzing =
+    hasSelectedPoint && (analysisStage === 'configuring' || analysisStage === 'analyzing');
   const score = inspection?.makon_score ?? 0;
 
   if (workspaceMode === 'home') {
@@ -71,26 +73,32 @@ export const WorkspaceView: React.FC = () => {
           className="hidden md:flex fixed z-20 top-[74px] right-4 h-11 px-4 rounded-full spatial-glass-island items-center gap-2.5 hover:border-black/25 dark:hover:border-white/25 transition-colors cursor-pointer"
         >
           <span className="font-mono text-xs font-bold text-[#111312] dark:text-white">
-            {hasSelectedPoint ? score.toFixed(1) : 'Yo‘riqnoma'}
+            {isReady
+              ? score.toFixed(1)
+              : analysisStage === 'analyzing'
+              ? '...'
+              : isConfiguringOrAnalyzing
+              ? 'Sozlash'
+              : 'Yo‘riqnoma'}
           </span>
           {hasSelectedPoint && (
             <span className="text-xs font-medium text-[#5C635F] dark:text-[#A1A1AA] max-w-[160px] truncate">
-              {inspection?.context?.location_label || 'Tanlangan nuqta'}
+              {isReady ? inspection?.context?.location_label || pinPreviewLabel : pinPreviewLabel}
             </span>
           )}
           <span className="h-4 w-px bg-black/10 dark:bg-white/10" />
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#111312] dark:text-[#F4F4F5]">
             <PanelRightOpen className="w-3.5 h-3.5" />
-            <span>{hasSelectedPoint ? 'Tahlil' : 'Ochish'}</span>
+            <span>{isReady ? 'Tahlil' : 'Ochish'}</span>
           </span>
         </button>
       )}
 
-      {/* Sleek Right Spatial Panel: Welcome Guide Before Click -> Live Inspection After Click */}
+      {/* Sleek Right Spatial Panel: Welcome -> Parameter Setup -> Deliberate Analysis -> Live Results */}
       <aside
-        aria-label={hasSelectedPoint ? "Manzil tahlili va ko'rsatkichlar paneli" : "Xarita bo'yicha yo'riqnoma"}
+        aria-label={isReady ? "Manzil tahlili va ko'rsatkichlar paneli" : "Joylashuvni sozlash va yo'riqnoma"}
         className={`fixed z-20 bottom-2.5 left-2.5 right-2.5 md:top-[70px] md:bottom-4 md:right-4 md:left-auto md:w-[388px] lg:w-[398px] md:h-auto spatial-glass-island rounded-[22px] flex flex-col overflow-hidden transition-[height] duration-300 ${
-          mobileSheetExpanded ? 'h-[54vh]' : 'h-[60px]'
+          mobileSheetExpanded ? 'h-[58vh]' : 'h-[60px]'
         } ${desktopPanelCollapsed ? 'md:hidden' : ''}`}
       >
         {/* Mobile Collapsible Drag Handle & Compact Summary Strip */}
@@ -102,7 +110,7 @@ export const WorkspaceView: React.FC = () => {
           className="md:hidden flex-shrink-0 w-full px-4 py-2.5 flex items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/[0.07] bg-white/40 dark:bg-white/[0.03] cursor-pointer"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            {hasSelectedPoint ? (
+            {isReady ? (
               <>
                 <span className="px-2 py-0.5 rounded-full bg-[#0E9F6E]/12 text-[#057A55] dark:text-[#34D399] font-mono tabular-nums text-xs font-bold shrink-0">
                   {score.toFixed(1)}
@@ -111,6 +119,13 @@ export const WorkspaceView: React.FC = () => {
                   {inspection?.context?.location_label || 'Tanlangan nuqta'}
                 </span>
               </>
+            ) : isConfiguringOrAnalyzing ? (
+              <>
+                <span className="px-2 py-0.5 rounded-full bg-black/[0.07] dark:bg-white/[0.1] font-mono text-[10.5px] font-semibold shrink-0">
+                  {analysisStage === 'analyzing' ? 'Tahlil...' : '2-qadam'}
+                </span>
+                <span className="text-xs font-bold truncate">{pinPreviewLabel}</span>
+              </>
             ) : (
               <span className="text-xs font-semibold truncate">
                 Xaritadan istalgan nuqtani bosing
@@ -118,7 +133,15 @@ export const WorkspaceView: React.FC = () => {
             )}
           </div>
           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5C635F] dark:text-[#A1A1AA] shrink-0">
-            <span>{mobileSheetExpanded ? 'Xarita' : hasSelectedPoint ? 'Tahlil' : 'Yo‘riqnoma'}</span>
+            <span>
+              {mobileSheetExpanded
+                ? 'Xarita'
+                : isReady
+                ? 'Tahlil'
+                : isConfiguringOrAnalyzing
+                ? 'Sozlash'
+                : 'Yo‘riqnoma'}
+            </span>
             {mobileSheetExpanded ? (
               <ChevronDown className="w-4 h-4" />
             ) : (
@@ -130,6 +153,10 @@ export const WorkspaceView: React.FC = () => {
         {!hasSelectedPoint ? (
           <div className={`flex-1 min-h-0 flex flex-col ${mobileSheetExpanded ? 'flex' : 'hidden md:flex'}`}>
             <MapWelcomePanel onCollapseDesktop={() => setDesktopPanelCollapsed(true)} />
+          </div>
+        ) : isConfiguringOrAnalyzing ? (
+          <div className={`flex-1 min-h-0 flex flex-col ${mobileSheetExpanded ? 'flex' : 'hidden md:flex'}`}>
+            <AnalysisSetupPanel onCollapseDesktop={() => setDesktopPanelCollapsed(true)} />
           </div>
         ) : (
           <>
