@@ -40,4 +40,4 @@ jobs:
       - run: pytest -q
       - name: Verify FastAPI routes & Payme/Click webhooks
         run: |
-          python -c "from app.main import app; routes = {r.path for r in app.routes}; assert '/api/v1/billing/webhooks/payme' in routes; assert '/api/v1/billing/webhooks/click' in routes; assert '/api/v1/billing/entitlements' in routes; print('Verified routes:', len(routes))"
+          python -c "from app.main import app; paths = set(app.openapi()['paths'].keys()); assert '/api/v1/billing/webhooks/payme' in paths; assert '/api/v1/billing/webhooks/click' in paths; assert '/api/v1/billing/entitlements' in paths; assert '/api/v1/locations/{location_id}' in paths; print('Verified OpenAPI paths:', len(paths))"
