@@ -42,6 +42,7 @@ ENV/
 
 # Database & Tiles
 pgdata/
+deploy/backups/
 *.mvt
 *.sqlite3
 *.db

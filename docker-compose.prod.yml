@@ -42,10 +42,23 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+    command:
+      [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--workers",
+        "2",
+        "--proxy-headers",
+        "--forwarded-allow-ips=*",
+      ]
     environment:
       ENV: production
       PORT: 8000
+      ENABLE_API_DOCS: ${ENABLE_API_DOCS:-false}
       SECRET_KEY: ${SECRET_KEY:?Set strong random SECRET_KEY in .env}
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-makonsense_db}
       SYNC_DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-makonsense_db}
@@ -77,13 +90,35 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    expose:
+      - "80"
+    networks:
+      - makon-network
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: makonsense-tls
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-makonsense.uz}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@makonsense.uz}
     ports:
       - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
     networks:
       - makon-network
 
 volumes:
   pgdata:
+  caddy_data:
+  caddy_config:
 
 networks:
   makon-network:

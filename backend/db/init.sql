@@ -228,6 +228,9 @@ CREATE TABLE IF NOT EXISTS saved_locations (
     radius_meters INTEGER NOT NULL DEFAULT 500,
     score DOUBLE PRECISION NOT NULL DEFAULT 0.0,
     status VARCHAR(80) NOT NULL DEFAULT 'O''RTACHA SALOHIYAT',
+    deal_status VARCHAR(32) NOT NULL DEFAULT 'reviewing',
+    asking_rent_sqm_usd DOUBLE PRECISION,
+    note TEXT,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_saved_locations_user ON saved_locations (user_id);

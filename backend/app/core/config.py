@@ -5,9 +5,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "MakonSense Spatial Intelligence"
-    VERSION: str = "1.1.0"
+    VERSION: str = "2.0.0"
     API_V1_STR: str = "/api/v1"
     ENV: str = "development"
+    ENABLE_API_DOCS: bool = False
 
     # Security & JWT
     SECRET_KEY: str = os.getenv(
@@ -70,6 +71,15 @@ class Settings(BaseSettings):
     WEIGHT_ANCHOR: float = 0.25
     WEIGHT_COMPETITION: float = 0.25
     WEIGHT_RESIDENTIAL: float = 0.20
+
+    @property
+    def has_strong_secret_key(self) -> bool:
+        key = (self.SECRET_KEY or "").strip()
+        return (
+            len(key) >= 32
+            and "change-this" not in key.lower()
+            and "makonsense-dev-secret" not in key.lower()
+        )
 
     model_config = SettingsConfigDict(
         env_file=".env",

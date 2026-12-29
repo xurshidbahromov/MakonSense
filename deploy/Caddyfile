@@ -1,0 +1,24 @@
+{
+    email {$ACME_EMAIL:admin@makonsense.uz}
+}
+
+www.{$SITE_DOMAIN:makonsense.uz} {
+    redir https://{$SITE_DOMAIN:makonsense.uz}{uri} permanent
+}
+
+{$SITE_DOMAIN:makonsense.uz} {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    reverse_proxy frontend:80 {
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}
