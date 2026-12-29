@@ -10,7 +10,6 @@ import {
   DollarSign,
   ShieldCheck,
   Compass,
-  Loader2,
   Sun,
   Moon,
 } from 'lucide-react';
@@ -18,6 +17,7 @@ import { AuditReport, BusinessCategory } from '../../types';
 import { apiRequest } from '../../utils/apiClient';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { toggleThemeWithoutSmear, useIsDarkTheme } from '../../utils/themeUtils';
+import { MakonScreenLoader } from '../ui/MakonLoader';
 
 interface SharedReportPageProps {
   reportId: string;
@@ -84,12 +84,10 @@ export const SharedReportPage: React.FC<SharedReportPageProps> = ({ reportId }) 
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#ECEEEB] dark:bg-[#0A0B0C] text-[#111312] dark:text-[#F4F4F5] flex flex-col items-center justify-center gap-3 p-6">
-        <Loader2 className="w-7 h-7 text-[#0E9F6E] animate-spin" />
-        <p className="text-sm font-medium text-[#5C635F] dark:text-[#9CA3AF]">
-          Audit hisoboti yuklanmoqda ({reportId})...
-        </p>
-      </div>
+      <MakonScreenLoader
+        label="Audit hisoboti yuklanmoqda..."
+        sublabel={reportId}
+      />
     );
   }
 

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { getCategoryLabelUz } from '../../utils/categoryLabels';
+import { MakonScreenLoader } from '../ui/MakonLoader';
 
 export const AuditReportModal: React.FC = () => {
   const { reportModalOpen, setReportModalOpen, auditReport, auditLoading, setCurrentView } =
@@ -178,12 +179,11 @@ export const AuditReportModal: React.FC = () => {
         {/* Printable Audit Content */}
         <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain space-y-5">
           {auditLoading ? (
-            <div className="py-20 flex flex-col items-center justify-center gap-3 text-center">
-              <div className="w-9 h-9 border-2 border-[#0E9F6E] border-t-transparent rounded-full animate-spin" />
-              <p className="text-sm text-[#7A807C] dark:text-[#9CA3AF]">
-                Fazoviy qatlamlar va ROI ko‘rsatkichlari hisoblanmoqda...
-              </p>
-            </div>
+            <MakonScreenLoader
+              compact
+              label="Fazoviy qatlamlar va ROI hisoblanmoqda..."
+              sublabel="MakonSense PDF Engine"
+            />
           ) : auditReport ? (
             <>
               {/* Report Title & Score Hero Banner with Branded Satellite Visual */}

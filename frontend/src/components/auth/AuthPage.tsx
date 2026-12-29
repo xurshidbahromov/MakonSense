@@ -13,6 +13,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { useAnalyticsStore } from '../../store/useAnalyticsStore';
 import { useT } from '../../store/useLanguageStore';
 import { initThemeFromStorage, toggleThemeWithoutSmear } from '../../utils/themeUtils';
+import { MakonWaveLoader } from '../ui/MakonLoader';
 
 const AUTH_SATELLITE_PLATES = [
   {
@@ -76,7 +77,8 @@ function formatUzPhoneIfNumeric(raw: string): string {
 
 export const AuthPage: React.FC = () => {
   const { setCurrentView, setWorkspaceMode } = useAnalyticsStore();
-  const { t } = useT();
+  const { lang, t } = useT();
+  const isRu = lang === 'ru';
   const { authMode, setAuthMode, login, register, loginWithSocial, continueAsGuest } = useAuthStore();
 
   const [name, setName] = useState('');
@@ -84,6 +86,8 @@ export const AuthPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [authSuccess, setAuthSuccess] = useState(false);
+  const [socialLoading, setSocialLoading] = useState<'google' | 'telegram' | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [touched, setTouched] = useState<{ name?: boolean; emailOrPhone?: boolean; password?: boolean }>({});
@@ -178,26 +182,34 @@ export const AuthPage: React.FC = () => {
         return;
       }
 
+      setAuthSuccess(true);
+      await new Promise((resolve) => setTimeout(resolve, 340));
       setWorkspaceMode('home');
       setCurrentView('app');
     } catch {
       setFormError('Kutilmagan xatolik yuz berdi. Qaytadan urinib ko‘ring.');
     } finally {
       setLoading(false);
+      setAuthSuccess(false);
     }
   };
 
   const handleSocialAuth = async (provider: 'google' | 'telegram') => {
     setLoading(true);
+    setSocialLoading(provider);
     setFormError(null);
     try {
       await loginWithSocial(provider);
+      setAuthSuccess(true);
+      await new Promise((resolve) => setTimeout(resolve, 320));
       setWorkspaceMode('home');
       setCurrentView('app');
     } catch {
       setFormError('Ijtimoiy tarmoq orqali kirishda xatolik yuz berdi.');
     } finally {
       setLoading(false);
+      setSocialLoading(null);
+      setAuthSuccess(false);
     }
   };
 
@@ -631,13 +643,49 @@ export const AuthPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-10 mt-1 rounded-xl bg-[#111312] dark:bg-[#F4F4F5] text-white dark:text-[#0A0B0C] text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
+                  className={`w-full h-10 mt-1 rounded-xl text-sm font-semibold flex items-center justify-center gap-2.5 active:scale-[0.99] transition-all cursor-pointer disabled:cursor-wait ${
+                    authSuccess
+                      ? 'bg-[#0E9F6E] text-white'
+                      : 'bg-[#111312] dark:bg-[#F4F4F5] text-white dark:text-[#0A0B0C] hover:opacity-90 disabled:opacity-85'
+                  }`}
                 >
-                  {loading ? (
-                    <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  {authSuccess ? (
+                    <>
+                      <Check className="w-4 h-4" strokeWidth={2.5} />
+                      <span>{isRu ? 'Готово · Входим' : 'Tayyor · Kirilmoqda'}</span>
+                    </>
+                  ) : loading ? (
+                    <>
+                      <MakonWaveLoader />
+                      <span>
+                        {socialLoading === 'google'
+                          ? isRu
+                            ? 'Вход через Google...'
+                            : 'Google orqali kirilmoqda...'
+                          : socialLoading === 'telegram'
+                          ? isRu
+                            ? 'Вход через Telegram...'
+                            : 'Telegram orqali kirilmoqda...'
+                          : authMode === 'login'
+                          ? isRu
+                            ? 'Проверка данных...'
+                            : 'Kirilmoqda...'
+                          : isRu
+                          ? 'Создание аккаунта...'
+                          : 'Hisob yaratilmoqda...'}
+                      </span>
+                    </>
                   ) : (
                     <>
-                      <span>{authMode === 'login' ? 'Kirish' : 'Hisob yaratish'}</span>
+                      <span>
+                        {authMode === 'login'
+                          ? isRu
+                            ? 'Войти'
+                            : 'Kirish'
+                          : isRu
+                          ? 'Создать аккаунт'
+                          : 'Hisob yaratish'}
+                      </span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
