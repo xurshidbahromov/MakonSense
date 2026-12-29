@@ -218,6 +218,13 @@ class OverpassScanRequest(BaseModel):
     radius_meters: int = Field(default=500, ge=200, le=1500)
 
 
+class IsochroneRequest(BaseModel):
+    latitude: float = Field(..., ge=-90.0, le=90.0)
+    longitude: float = Field(..., ge=-180.0, le=180.0)
+    radius_meters: int = Field(default=500, ge=200, le=1500)
+    profile: str = Field(default="foot", pattern="^(foot|driving)$")
+
+
 # ============================
 # Leads & B2B Demo Schemas
 # ============================
@@ -309,3 +316,56 @@ class AiConsultResponse(BaseModel):
     answer: str
     ai_mode: str
     suggested_followups: List[str] = Field(default_factory=list)
+
+
+class AiSpotFinderRequest(BaseModel):
+    query: str = Field(..., min_length=3, max_length=600)
+    default_category: str = Field(default="cafe", max_length=64)
+    radius_meters: int = Field(default=500, ge=250, le=1500)
+    limit: int = Field(default=5, ge=1, le=8)
+
+
+class SpotCandidateItem(BaseModel):
+    id: str
+    name: str
+    district: str
+    region: str
+    latitude: float
+    longitude: float
+    category: str
+    score: float
+    estimated_rent_sqm_usd: int
+    monthly_revenue_range: str
+    metro_name: Optional[str] = None
+    metro_distance_m: Optional[int] = None
+    competitors_level: str
+    reason: str
+
+
+class AiSpotFinderResponse(BaseModel):
+    summary: str
+    ai_mode: str
+    parsed_filters: List[str] = Field(default_factory=list)
+    detected_category: str
+    spots: List[SpotCandidateItem] = Field(default_factory=list)
+
+
+class AiVisionAuditRequest(BaseModel):
+    image_base64: Optional[str] = Field(default=None, max_length=3_800_000)
+    mime_type: str = Field(default="image/jpeg", max_length=64)
+    notes: Optional[str] = Field(default=None, max_length=500)
+    location_context: Dict[str, Any] = Field(default_factory=dict)
+
+
+class AiVisionAuditResponse(BaseModel):
+    ai_mode: str
+    vision_active: bool
+    overall_score: int
+    visibility_score: int
+    signage_score: int
+    parking_access_score: int
+    pedestrian_appeal_score: int
+    verdict: str
+    strengths: List[str] = Field(default_factory=list)
+    risks: List[str] = Field(default_factory=list)
+    action_items: List[str] = Field(default_factory=list)

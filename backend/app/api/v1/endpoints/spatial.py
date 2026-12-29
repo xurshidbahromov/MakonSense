@@ -2,11 +2,12 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_app_db
-from app.models.schemas import OverpassScanRequest
+from app.models.schemas import IsochroneRequest, OverpassScanRequest
 from app.services.osm_proxy_service import (
     overpass_scan_cached,
     reverse_geocode_cached,
     search_places_cached,
+    walking_isochrone_cached,
 )
 
 router = APIRouter()
@@ -42,4 +43,19 @@ async def spatial_overpass_scan(
         lat=payload.latitude,
         lon=payload.longitude,
         radius_meters=payload.radius_meters,
+    )
+
+
+@router.post("/isochrone")
+async def spatial_walking_isochrone(
+    payload: IsochroneRequest,
+    app_db: AsyncSession = Depends(get_app_db),
+):
+    """Server-side 2-tier cached real street-network walking isochrone (OSRM foot router with urban-grid fallback)."""
+    return await walking_isochrone_cached(
+        app_db,
+        lat=payload.latitude,
+        lon=payload.longitude,
+        radius_meters=payload.radius_meters,
+        profile=payload.profile,
     )

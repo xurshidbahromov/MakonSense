@@ -654,3 +654,209 @@ export function calculateABOverlapMetrics(
     summary: `Mustaqil mijoz oqimlari (${Math.round(d)}m masofa) — kannibalizatsiya xavfi minimal.`,
   };
 }
+
+export interface LandlordRentVerdict {
+  verdict: 'great' | 'fair' | 'overpriced';
+  badgeLabel: string;
+  maxHealthyRentSqmUsd: number;
+  counterOfferSqmUsd: number;
+  rentToRevenuePercent: number;
+  monthlyRentTotalUsd: number;
+  paybackMonthsAtAsking: number;
+  advice: string;
+}
+
+/**
+ * Evaluates a landlord's real asking rent ($/m²) against district medians and the location's
+ * predicted revenue ceiling (healthy retail rent-to-revenue target <= 13%).
+ */
+export function evaluateLandlordRentOffer(params: {
+  askingRentSqmUsd: number;
+  areaSqm: number;
+  baseMonthlyRevenueUsd: number;
+  estimatedCapexUsd: number;
+  grossMarginPercent: number;
+  monthlyFixedOpexUsd: number;
+  districtMedianSqmUsd: number;
+  districtMinSqmUsd: number;
+  districtMaxSqmUsd: number;
+}): LandlordRentVerdict {
+  const asking = Math.max(4, params.askingRentSqmUsd);
+  const area = Math.max(15, params.areaSqm);
+  const monthlyRentTotalUsd = Math.round(asking * area);
+  const rentToRevenuePercent = Math.round(
+    (monthlyRentTotalUsd / Math.max(1, params.baseMonthlyRevenueUsd)) * 100
+  );
+
+  // Healthy retail ceiling: <= 13% of projected base revenue
+  const revenueBasedMaxSqm = Math.max(
+    8,
+    Math.floor((params.baseMonthlyRevenueUsd * 0.13) / area)
+  );
+  const maxHealthyRentSqmUsd = Math.min(params.districtMaxSqmUsd, revenueBasedMaxSqm);
+  const counterOfferSqmUsd = Math.max(
+    params.districtMinSqmUsd,
+    Math.round(Math.min(asking * 0.88, maxHealthyRentSqmUsd))
+  );
+
+  const grossProfit = params.baseMonthlyRevenueUsd * (params.grossMarginPercent / 100);
+  const netProfit = Math.max(250, grossProfit - params.monthlyFixedOpexUsd - monthlyRentTotalUsd);
+  const paybackMonthsAtAsking = Number(
+    Math.min(60, Math.max(4.0, params.estimatedCapexUsd / netProfit)).toFixed(1)
+  );
+
+  if (asking <= maxHealthyRentSqmUsd * 0.92 && rentToRevenuePercent <= 12) {
+    return {
+      verdict: 'great',
+      badgeLabel: 'Zo‘r bitim',
+      maxHealthyRentSqmUsd,
+      counterOfferSqmUsd: Math.min(asking, counterOfferSqmUsd),
+      rentToRevenuePercent,
+      monthlyRentTotalUsd,
+      paybackMonthsAtAsking,
+      advice: `$${asking}/m² bozor chegarasidan foydali — ijara tushumning atigi ${rentToRevenuePercent}% ini egallaydi. 30 kun ta’mir kanikuli so‘rab imzolash mumkin.`,
+    };
+  }
+
+  if (asking <= maxHealthyRentSqmUsd * 1.12 && rentToRevenuePercent <= 16) {
+    return {
+      verdict: 'fair',
+      badgeLabel: 'Savdolashing',
+      maxHealthyRentSqmUsd,
+      counterOfferSqmUsd,
+      rentToRevenuePercent,
+      monthlyRentTotalUsd,
+      paybackMonthsAtAsking,
+      advice: `Bozor o‘rtachasida ($${params.districtMinSqmUsd}–$${params.districtMaxSqmUsd}/m²), lekin muzokarada $${counterOfferSqmUsd}/m² ga tushirsangiz oylik sof foyda sezilarli oshadi.`,
+    };
+  }
+
+  return {
+    verdict: 'overpriced',
+    badgeLabel: 'Qimmat · Xavfli',
+    maxHealthyRentSqmUsd,
+    counterOfferSqmUsd,
+    rentToRevenuePercent,
+    monthlyRentTotalUsd,
+    paybackMonthsAtAsking,
+    advice: `$${asking}/m² bu nuqta tushumi uchun og‘ir (${rentToRevenuePercent}% yuklama, qoplash ~${paybackMonthsAtAsking} oy). Maksimal xavfsiz chegara: $${maxHealthyRentSqmUsd}/m².`,
+  };
+}
+
+export interface TwinSiteReference {
+  name: string;
+  coordinates: Coordinates;
+  category: BusinessCategory;
+  actualMonthlyRevenueUsd: number;
+  areaSqm: number;
+  factors: {
+    transit_score: number;
+    anchor_score: number;
+    competition_score: number;
+    residential_density_score: number;
+  };
+  modelBaseRevenueUsd: number;
+  calibrationMultiplier: number;
+}
+
+export interface TwinSiteMatch {
+  id: string;
+  name: string;
+  district: string;
+  region: string;
+  coordinates: Coordinates;
+  similarityPercent: number;
+  makonScore: number;
+  calibratedRevenueUsd: number;
+  revenueDeltaPercent: number;
+  distanceFromRefKm: number;
+  matchSummary: string;
+}
+
+/**
+ * Twin-Site Calibration Engine:
+ * Builds a 4D spatial DNA profile from the founder's best existing branch and its actual revenue,
+ * then ranks candidate zones by spatial similarity + brand-calibrated revenue potential.
+ */
+export function computeTwinSiteMatches(
+  ref: TwinSiteReference,
+  candidates: Array<{
+    id: string;
+    name: string;
+    district: string;
+    region: string;
+    coordinates: Coordinates;
+  }>,
+  radiusMeters: number
+): TwinSiteMatch[] {
+  const R_EARTH = 6371;
+  const distKm = (a: Coordinates, b: Coordinates) => {
+    const dLat = ((b.latitude - a.latitude) * Math.PI) / 180;
+    const dLon = ((b.longitude - a.longitude) * Math.PI) / 180;
+    const s =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos((a.latitude * Math.PI) / 180) *
+        Math.cos((b.latitude * Math.PI) / 180) *
+        Math.sin(dLon / 2) ** 2;
+    return 2 * R_EARTH * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+  };
+
+  const results: TwinSiteMatch[] = [];
+  for (const cand of candidates) {
+    const km = distKm(ref.coordinates, cand.coordinates);
+    // Skip spots virtually on top of the existing branch (avoid self-match & immediate cannibalization)
+    if (km < 0.65) continue;
+
+    const evalRes = calculateLocalSpatialScore(cand.coordinates, ref.category, radiusMeters);
+    const f = evalRes.factors;
+
+    // Weighted 4D normalized Euclidean similarity against the reference branch DNA
+    const dTransit = (f.transit_score - ref.factors.transit_score) / 100;
+    const dAnchor = (f.anchor_score - ref.factors.anchor_score) / 100;
+    const dRes = (f.residential_density_score - ref.factors.residential_density_score) / 100;
+    const dComp = (f.competition_score - ref.factors.competition_score) / 100;
+
+    const weightedDist = Math.sqrt(
+      0.34 * dTransit * dTransit +
+        0.26 * dAnchor * dAnchor +
+        0.24 * dRes * dRes +
+        0.16 * dComp * dComp
+    );
+    const similarityPercent = Math.round(Math.max(42, Math.min(99, (1 - weightedDist * 1.15) * 100)));
+
+    const fin = evalRes.context.financials!;
+    const rawMidRev = (fin.monthly_revenue_min_usd + fin.monthly_revenue_max_usd) / 2;
+    const calibratedRevenueUsd = Math.round((rawMidRev * ref.calibrationMultiplier) / 100) * 100;
+    const revenueDeltaPercent = Math.round(
+      ((calibratedRevenueUsd - ref.actualMonthlyRevenueUsd) / Math.max(1, ref.actualMonthlyRevenueUsd)) *
+        100
+    );
+
+    let matchSummary = 'Tranzit va aholi profili filialingizga juda yaqin';
+    if (f.competition_score < ref.factors.competition_score - 8) {
+      matchSummary = 'O‘xshash oqim + raqobat sizning filialingizdan pastroq';
+    } else if (f.transit_score > ref.factors.transit_score + 5) {
+      matchSummary = 'Filialingizdan kuchliroq metro/piyoda tranzit oqimi';
+    } else if (f.residential_density_score > ref.factors.residential_density_score + 5) {
+      matchSummary = 'Kuchliroq turar-joy zichligi va yetkazib berish salohiyati';
+    }
+
+    results.push({
+      id: cand.id,
+      name: cand.name,
+      district: cand.district,
+      region: cand.region,
+      coordinates: cand.coordinates,
+      similarityPercent,
+      makonScore: evalRes.makon_score,
+      calibratedRevenueUsd,
+      revenueDeltaPercent,
+      distanceFromRefKm: Number(km.toFixed(1)),
+      matchSummary,
+    });
+  }
+
+  return results
+    .sort((a, b) => b.similarityPercent * 0.6 + b.makonScore * 0.4 - (a.similarityPercent * 0.6 + a.makonScore * 0.4))
+    .slice(0, 6);
+}

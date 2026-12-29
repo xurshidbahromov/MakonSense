@@ -206,7 +206,9 @@ export function resolveDistrictMarketBenchmark(
 export interface DataConfidenceMetrics {
   confidencePercent: number;
   label: string;
+  tier: 'high' | 'medium' | 'sparse';
   sourceSummary: string;
+  coverageWarning?: string;
   negotiationTargetRentUsd: number;
   benchmark: DistrictMarketBenchmark;
 }
@@ -216,29 +218,56 @@ export function computeDataConfidenceAndBenchmark(params: {
   regionName?: string;
   isLiveOsm?: boolean;
   scannedObjectsCount?: number;
+  isochroneSource?: string;
   makonScore: number;
 }): DataConfidenceMetrics {
   const benchmark = resolveDistrictMarketBenchmark(params.districtName, params.regionName);
 
-  let confidence = 68;
-  if (benchmark.key !== 'default') confidence += 8;
-  if (params.isLiveOsm) confidence += 12;
+  // Honest scoring: start conservatively so sparse areas never show misleading 85%+ confidence
+  let confidence = 46;
+  if (benchmark.key !== 'default') confidence += 10;
+
   const objCount = params.scannedObjectsCount || 0;
-  if (objCount >= 80) confidence += 9;
-  else if (objCount >= 25) confidence += 6;
-  else if (objCount > 0) confidence += 3;
+  if (params.isLiveOsm) {
+    if (objCount >= 70) confidence += 28;
+    else if (objCount >= 30) confidence += 22;
+    else if (objCount >= 10) confidence += 15;
+    else if (objCount > 0) confidence += 8;
+  }
 
-  const confidencePercent = Math.min(97, confidence);
+  const hasRealRoadIsochrone = Boolean(
+    params.isochroneSource && params.isochroneSource.startsWith('osrm_')
+  );
+  if (hasRealRoadIsochrone) {
+    confidence += 9;
+  }
+
+  const confidencePercent = Math.min(96, Math.max(44, confidence));
+  const tier: 'high' | 'medium' | 'sparse' =
+    confidencePercent >= 80 ? 'high' : confidencePercent >= 64 ? 'medium' : 'sparse';
+
   const label =
-    confidencePercent >= 88
+    tier === 'high'
       ? 'Yuqori aniqlik'
-      : confidencePercent >= 78
-      ? 'Ishonchli'
-      : 'Bazaviy baho';
+      : tier === 'medium'
+      ? 'O‘rtacha aniqlik'
+      : 'Ma’lumot siyrak';
 
-  const sourceSummary = params.isLiveOsm
-    ? `Live OSM (${objCount} obyekt) + ${benchmark.label} medianasi`
-    : `${benchmark.label} bazaviy modeli`;
+  const parts: string[] = [];
+  if (params.isLiveOsm && objCount > 0) {
+    parts.push(`OSM (${objCount} obyekt)`);
+  } else {
+    parts.push('Bazaviy model');
+  }
+  if (hasRealRoadIsochrone) {
+    parts.push('Real OSRM yo‘l tarmog‘i');
+  }
+  parts.push(benchmark.label);
+
+  const coverageWarning =
+    tier === 'sparse'
+      ? 'Bu hududda ochiq xarita obyektlari kam — ijaradan oldin joyida piyoda oqimini tekshiring.'
+      : undefined;
 
   // Target rent to negotiate with landlord (8-12% below 1st-line ceiling, scaled by MakonScore)
   const scoreWeight = Math.min(1, Math.max(0, (params.makonScore - 40) / 55));
@@ -253,7 +282,9 @@ export function computeDataConfidenceAndBenchmark(params: {
   return {
     confidencePercent,
     label,
-    sourceSummary,
+    tier,
+    sourceSummary: parts.join(' · '),
+    coverageWarning,
     negotiationTargetRentUsd,
     benchmark,
   };

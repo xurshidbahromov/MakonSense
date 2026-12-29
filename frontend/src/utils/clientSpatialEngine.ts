@@ -53,12 +53,27 @@ export const CLIENT_TRANSIT = [
   { id: 26, name: "Olmazor", transit_type: "metro_station", line_name: "Chilonzor yo'nalishi", passenger_flow_score: 88, lat: 41.2564, lon: 69.1965 },
   { id: 27, name: "Sergeli", transit_type: "metro_station", line_name: "Sergeli yo'nalishi", passenger_flow_score: 86, lat: 41.2248, lon: 69.2185 },
   { id: 28, name: "Qo'yliq", transit_type: "metro_station", line_name: "Yer usti halqa yo'li", passenger_flow_score: 92, lat: 41.2389, lon: 69.3274 },
-  // Regional Hubs
+  { id: 34, name: "Minor", transit_type: "metro_station", line_name: "Yunusobod yo'nalishi", passenger_flow_score: 88, lat: 41.3257, lon: 69.2848 },
+  { id: 35, name: "Abdulla Qodiriy", transit_type: "metro_station", line_name: "Yunusobod yo'nalishi", passenger_flow_score: 87, lat: 41.3207, lon: 69.2836 },
+  { id: 36, name: "Turkiston", transit_type: "metro_station", line_name: "Yunusobod yo'nalishi", passenger_flow_score: 86, lat: 41.3752, lon: 69.2958 },
+  { id: 37, name: "Texnopark (Do'stlik-2)", transit_type: "metro_station", line_name: "Yer usti halqa yo'li", passenger_flow_score: 85, lat: 41.2941, lon: 69.3238 },
+  { id: 38, name: "Yashnobod", transit_type: "metro_station", line_name: "Yer usti halqa yo'li", passenger_flow_score: 83, lat: 41.2966, lon: 69.3422 },
+  { id: 39, name: "Tuzel", transit_type: "metro_station", line_name: "Yer usti halqa yo'li", passenger_flow_score: 81, lat: 41.2948, lon: 69.3604 },
+  { id: 40, name: "Olmos", transit_type: "metro_station", line_name: "Yer usti halqa yo'li", passenger_flow_score: 80, lat: 41.2812, lon: 69.3574 },
+  { id: 41, name: "Rohat", transit_type: "metro_station", line_name: "Yer usti halqa yo'li", passenger_flow_score: 84, lat: 41.2647, lon: 69.3446 },
+  { id: 42, name: "Yangiobod", transit_type: "metro_station", line_name: "Yer usti halqa yo'li", passenger_flow_score: 83, lat: 41.2512, lon: 69.3358 },
+  { id: 43, name: "Chinor (Bekat-5)", transit_type: "metro_station", line_name: "Sergeli yo'nalishi", passenger_flow_score: 84, lat: 41.2134, lon: 69.2226 },
+  { id: 44, name: "Qipchoq", transit_type: "metro_station", line_name: "Yer usti halqa yo'li", passenger_flow_score: 82, lat: 41.2139, lon: 69.2391 },
+  // Regional & Central Asia Hubs
   { id: 29, name: "Registon Markaziy Hab", transit_type: "transit_hub", line_name: "Samarqand Tranzit", passenger_flow_score: 92, lat: 39.6542, lon: 66.9758 },
   { id: 30, name: "Labi Hovuz Tranzit", transit_type: "transit_hub", line_name: "Buxoro Markaz", passenger_flow_score: 89, lat: 39.7732, lon: 64.4215 },
   { id: 31, name: "Farg'ona Markaziy Bekati", transit_type: "transit_hub", line_name: "Farg'ona Markaz", passenger_flow_score: 88, lat: 40.3842, lon: 71.7843 },
   { id: 32, name: "Andijon Yangi Bozor Hab", transit_type: "transit_hub", line_name: "Andijon Tranzit", passenger_flow_score: 90, lat: 40.7821, lon: 72.3442 },
   { id: 33, name: "Namangan Chorsu Hab", transit_type: "transit_hub", line_name: "Namangan Tranzit", passenger_flow_score: 89, lat: 41.0011, lon: 71.6683 },
+  { id: 45, name: "Nukus Markaziy Bozor Hab", transit_type: "transit_hub", line_name: "Qoraqalpog'iston", passenger_flow_score: 85, lat: 42.4619, lon: 59.6166 },
+  { id: 46, name: "Urganch Al-Xorazmiy Hab", transit_type: "transit_hub", line_name: "Xorazm Tranzit", passenger_flow_score: 86, lat: 41.5504, lon: 60.6317 },
+  { id: 47, name: "Qarshi Markaziy Hab", transit_type: "transit_hub", line_name: "Qashqadaryo", passenger_flow_score: 85, lat: 38.8606, lon: 65.7891 },
+  { id: 48, name: "Navoiy Karimov Shoh Ko'chasi", transit_type: "transit_hub", line_name: "Navoiy Markaz", passenger_flow_score: 84, lat: 40.1039, lon: 65.3688 },
 ];
 
 export const CLIENT_POIS = [
@@ -169,11 +184,22 @@ export const KNOWN_DISTRICTS = [
   { name: "Sergeli Markaziy Yo'nalishi", district: "Sergeli tumani", region: "Toshkent sh.", lat: 41.2248, lon: 69.2185 },
   { name: "Qo'yliq & Compass Savdo Hab", district: "Bektemir tumani", region: "Toshkent sh.", lat: 41.2389, lon: 69.3274 },
   { name: "Magic City & Milliy Bog'", district: "Chilonzor / Shayxontohur", region: "Toshkent sh.", lat: 41.3041, lon: 69.2458 },
+  { name: "Taras Shevchenko Gastro-Koridor", district: "Mirobod tumani", region: "Toshkent sh.", lat: 41.3036, lon: 69.2764 },
+  { name: "Shota Rustaveli & Yakkasaroy", district: "Yakkasaroy tumani", region: "Toshkent sh.", lat: 41.2896, lon: 69.2572 },
+  { name: "C-1 (Markaz-1) & Ecopark", district: "Mirzo Ulug'bek tumani", region: "Toshkent sh.", lat: 41.3125, lon: 69.2932 },
+  { name: "Minor & Oloy Bozori Koridori", district: "Yunusobod tumani", region: "Toshkent sh.", lat: 41.3248, lon: 69.2845 },
+  { name: "Farhod Bozori & Uchtepa Markazi", district: "Uchtepa tumani", region: "Toshkent sh.", lat: 41.2836, lon: 69.1856 },
+  { name: "Parkent & Yashnobod Savdo Yo'lagi", district: "Yashnobod tumani", region: "Toshkent sh.", lat: 41.3085, lon: 69.3274 },
+  { name: "IT Park & Ipak Yo'li Texno-Klasteri", district: "Mirzo Ulug'bek tumani", region: "Toshkent sh.", lat: 41.3408, lon: 69.3368 },
   { name: "Samarqand — Registon Markazi", district: "Samarqand shahri", region: "Samarqand vil.", lat: 39.6542, lon: 66.9758 },
   { name: "Buxoro — Labi Hovuz Markazi", district: "Buxoro shahri", region: "Buxoro vil.", lat: 39.7732, lon: 64.4215 },
   { name: "Farg'ona — Al-Farg'oniy Markazi", district: "Farg'ona shahri", region: "Farg'ona vil.", lat: 40.3842, lon: 71.7843 },
   { name: "Andijon — Bobur Shoh Ko'chasi", district: "Andijon shahri", region: "Andijon vil.", lat: 40.7821, lon: 72.3442 },
   { name: "Namangan — Chorsu Markazi", district: "Namangan shahri", region: "Namangan vil.", lat: 41.0011, lon: 71.6683 },
+  { name: "Nukus — Markaziy Savdo Hab", district: "Nukus shahri", region: "Qoraqalpog'iston", lat: 42.4619, lon: 59.6166 },
+  { name: "Urganch — Al-Xorazmiy Markazi", district: "Urganch shahri", region: "Xorazm vil.", lat: 41.5504, lon: 60.6317 },
+  { name: "Qarshi — Mustaqillik Shoh Ko'chasi", district: "Qarshi shahri", region: "Qashqadaryo vil.", lat: 38.8606, lon: 65.7891 },
+  { name: "Navoiy — Markaziy Koridor", district: "Navoiy shahri", region: "Navoiy vil.", lat: 40.1039, lon: 65.3688 },
 ];
 
 export function resolveLocationIdentity(lat: number, lon: number): {

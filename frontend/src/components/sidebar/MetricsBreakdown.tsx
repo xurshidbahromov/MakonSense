@@ -25,11 +25,13 @@ import { CompetitorsRadar } from './CompetitorsRadar';
 import { FootTrafficDynamics } from './FootTrafficDynamics';
 import { CompareLocations } from './CompareLocations';
 import { AiConsultantChat } from './AiConsultantChat';
+import { TwinSiteCalibrator } from './TwinSiteCalibrator';
 import { scanTopHotspots } from '../../utils/clientSpatialEngine';
 import {
   recommendOptimalBusinessFormat,
   simulateUnitEconomics,
   computeScoreAttributions,
+  evaluateLandlordRentOffer,
 } from '../../utils/spatialIntelligenceModels';
 import { computeDataConfidenceAndBenchmark } from '../../utils/uzbekistanMarketData';
 import { getCategoryLabelUz } from '../../utils/categoryLabels';
@@ -114,17 +116,21 @@ export const MetricsBreakdown: React.FC = () => {
   const [financeOpen, setFinanceOpen] = useState(false);
   const [customAreaSqm, setCustomAreaSqm] = useState<number>(targetAreaSqm || 80);
   const [customAvgCheck, setCustomAvgCheck] = useState<number>(fin?.avg_check_usd || 5.0);
+  const [askingRentInput, setAskingRentInput] = useState<string>('');
   const [regionFilter, setRegionFilter] = useState<'all' | 'tashkent' | 'regions'>('all');
 
   useEffect(() => {
     setCustomAreaSqm(targetAreaSqm || formatAdvisor.defaultAreaSqm);
     setCustomAvgCheck(fin?.avg_check_usd || 5.0);
-  }, [category, targetAreaSqm, formatAdvisor.defaultAreaSqm, fin?.avg_check_usd]);
+    setAskingRentInput('');
+  }, [category, targetAreaSqm, formatAdvisor.defaultAreaSqm, fin?.avg_check_usd, selectedCoords.latitude, selectedCoords.longitude]);
 
   const activeGroup: PrimaryGroupTab =
     activeSidebarTab === 'competitors' || activeSidebarTab === 'traffic'
       ? 'bozor'
-      : activeSidebarTab === 'compare' || activeSidebarTab === 'hotspots'
+      : activeSidebarTab === 'compare' ||
+        activeSidebarTab === 'hotspots' ||
+        activeSidebarTab === 'twinsite'
       ? 'tanlash'
       : activeSidebarTab === 'ai'
       ? 'ai'
@@ -133,7 +139,12 @@ export const MetricsBreakdown: React.FC = () => {
   const handleGroupClick = (group: PrimaryGroupTab) => {
     if (group === 'tahlil') setActiveSidebarTab('factors');
     else if (group === 'bozor') setActiveSidebarTab(activeSidebarTab === 'traffic' ? 'traffic' : 'competitors');
-    else if (group === 'tanlash') setActiveSidebarTab(activeSidebarTab === 'hotspots' ? 'hotspots' : 'compare');
+    else if (group === 'tanlash')
+      setActiveSidebarTab(
+        activeSidebarTab === 'hotspots' || activeSidebarTab === 'twinsite'
+          ? activeSidebarTab
+          : 'compare'
+      );
     else setActiveSidebarTab('ai');
   };
 
@@ -173,6 +184,7 @@ export const MetricsBreakdown: React.FC = () => {
         regionName: context?.region_name,
         isLiveOsm: context?.is_live_osm,
         scannedObjectsCount: context?.scanned_objects_count,
+        isochroneSource: context?.isochrone_source,
         makonScore: inspection?.makon_score ?? 0,
       }),
     [context, inspection?.makon_score]
@@ -188,6 +200,24 @@ export const MetricsBreakdown: React.FC = () => {
       ),
     [inspection, category, customAreaSqm, customAvgCheck, rentPerSqm]
   );
+
+  const parsedAskingRent = Number(askingRentInput);
+  const rentVerdict = useMemo(() => {
+    if (!askingRentInput.trim() || Number.isNaN(parsedAskingRent) || parsedAskingRent < 4) {
+      return null;
+    }
+    return evaluateLandlordRentOffer({
+      askingRentSqmUsd: parsedAskingRent,
+      areaSqm: customAreaSqm,
+      baseMonthlyRevenueUsd: unitEcon.scenarios.base.monthlyRevenueUsd,
+      estimatedCapexUsd: unitEcon.estimatedCapexUsd,
+      grossMarginPercent: unitEcon.grossMarginPercent,
+      monthlyFixedOpexUsd: unitEcon.monthlyFixedOpexUsd,
+      districtMedianSqmUsd: dataConfidence.benchmark.rentMedianUsd,
+      districtMinSqmUsd: dataConfidence.benchmark.rentFirstLineMinUsd,
+      districtMaxSqmUsd: dataConfidence.benchmark.rentFirstLineMaxUsd,
+    });
+  }, [askingRentInput, parsedAskingRent, customAreaSqm, unitEcon, dataConfidence]);
 
   const primaryTabs: { id: PrimaryGroupTab; label: string; icon: React.ReactNode; locked?: boolean }[] = [
     { id: 'tahlil', label: isRu ? 'Анализ' : 'Tahlil', icon: <Layers className="w-3.5 h-3.5" /> },
@@ -491,22 +521,102 @@ export const MetricsBreakdown: React.FC = () => {
                   {formatAdvisor.strategicAdvice}
                 </p>
 
-                <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between gap-2 text-[11px]">
-                  <span
-                    title={dataConfidence.sourceSummary}
-                    className="inline-flex items-center gap-1 font-mono text-[#6B726E] dark:text-[#8E9399]"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#0E9F6E]" />
-                    <span>Aniqlik {dataConfidence.confidencePercent}%</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setActiveSidebarTab('ai')}
-                    className="font-semibold text-[#111312] dark:text-[#FAFAFA] hover:underline cursor-pointer"
-                  >
-                    MakonAI dan so‘rash →
-                  </button>
+                <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.07] space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span
+                      title={dataConfidence.sourceSummary}
+                      className="inline-flex items-center gap-1 font-mono text-[#6B726E] dark:text-[#8E9399]"
+                    >
+                      <ShieldCheck
+                        className={`w-3.5 h-3.5 ${
+                          dataConfidence.tier === 'high'
+                            ? 'text-[#0E9F6E]'
+                            : dataConfidence.tier === 'medium'
+                            ? 'text-amber-500'
+                            : 'text-rose-500'
+                        }`}
+                      />
+                      <span>
+                        Aniqlik {dataConfidence.confidencePercent}% · {dataConfidence.label}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSidebarTab('ai')}
+                      className="font-semibold text-[#111312] dark:text-[#FAFAFA] hover:underline cursor-pointer shrink-0"
+                    >
+                      MakonAI →
+                    </button>
+                  </div>
+                  <div className="text-[10px] font-mono text-[#6B726E] dark:text-[#8E9399] truncate">
+                    {dataConfidence.sourceSummary}
+                    {context?.isochrone_minutes ? ` · ~${context.isochrone_minutes} daq piyoda` : ''}
+                  </div>
+                  {dataConfidence.coverageWarning && (
+                    <div className="text-[10.5px] text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5 leading-snug">
+                      {dataConfidence.coverageWarning}
+                    </div>
+                  )}
                 </div>
+              </div>
+
+              {/* Optional Power Action: Live Landlord Rent Verdict */}
+              <div className="spatial-glass-subcard rounded-2xl p-3 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="asking-rent-input"
+                    className="text-[11px] font-semibold text-[#111312] dark:text-[#FAFAFA]"
+                  >
+                    Ijarachi narxini tekshirish
+                  </label>
+                  <span className="text-[10px] font-mono text-[#6B726E] dark:text-[#8E9399]">
+                    Bozor: ${dataConfidence.benchmark.rentFirstLineMinUsd}–${dataConfidence.benchmark.rentFirstLineMaxUsd}/m²
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <input
+                      id="asking-rent-input"
+                      type="number"
+                      min={5}
+                      max={200}
+                      step={1}
+                      value={askingRentInput}
+                      onChange={(e) => setAskingRentInput(e.target.value)}
+                      placeholder={`Masalan: ${dataConfidence.benchmark.rentMedianUsd} ($/m²)`}
+                      className="w-full h-8 pl-2.5 pr-12 rounded-xl bg-white/70 dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.1] focus:border-[#0E9F6E] text-xs font-mono text-[#111312] dark:text-[#FAFAFA] placeholder-[#7A807C] focus:outline-none"
+                    />
+                    <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[#6B726E] dark:text-[#8E9399] pointer-events-none">
+                      $/m²
+                    </span>
+                  </div>
+                  {rentVerdict && (
+                    <span
+                      className={`shrink-0 px-2.5 py-1 rounded-xl text-[10.5px] font-semibold ${
+                        rentVerdict.verdict === 'great'
+                          ? 'bg-[#0E9F6E]/[0.14] text-[#057A55] dark:text-[#34D399]'
+                          : rentVerdict.verdict === 'fair'
+                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+                          : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                      }`}
+                    >
+                      {rentVerdict.badgeLabel}
+                    </span>
+                  )}
+                </div>
+                {rentVerdict && (
+                  <div className="space-y-1.5 pt-1 border-t border-black/[0.05] dark:border-white/[0.06]">
+                    <p className="text-[11px] leading-relaxed text-[#4B524E] dark:text-[#D1D5DB]">
+                      {rentVerdict.advice}
+                    </p>
+                    <div className="flex items-center justify-between text-[10px] font-mono tabular-nums text-[#6B726E] dark:text-[#9CA3AF]">
+                      <span>Jami: ${rentVerdict.monthlyRentTotalUsd.toLocaleString()}/oy ({rentVerdict.rentToRevenuePercent}%)</span>
+                      <span className="text-[#0E9F6E] font-bold">
+                        Maqsad: ${rentVerdict.counterOfferSqmUsd}/m²
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Collapsible Financial & Rent Simulator (PRO) */}
@@ -694,12 +804,12 @@ export const MetricsBreakdown: React.FC = () => {
           />
         ) : (
           <div className="space-y-3">
-            <div className="grid grid-cols-2 p-1 rounded-full bg-black/[0.045] dark:bg-[#141619] border border-black/[0.06] dark:border-white/[0.08]">
+            <div className="grid grid-cols-3 p-1 rounded-full bg-black/[0.045] dark:bg-[#141619] border border-black/[0.06] dark:border-white/[0.08]">
               <button
                 type="button"
                 onClick={() => setActiveSidebarTab('compare')}
-                className={`py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                  activeSidebarTab !== 'hotspots'
+                className={`py-1.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                  activeSidebarTab !== 'hotspots' && activeSidebarTab !== 'twinsite'
                     ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-sm'
                     : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
                 }`}
@@ -709,7 +819,7 @@ export const MetricsBreakdown: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveSidebarTab('hotspots')}
-                className={`py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                className={`py-1.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                   activeSidebarTab === 'hotspots'
                     ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-sm'
                     : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
@@ -717,9 +827,22 @@ export const MetricsBreakdown: React.FC = () => {
               >
                 Top nuqtalar
               </button>
+              <button
+                type="button"
+                onClick={() => setActiveSidebarTab('twinsite')}
+                className={`py-1.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                  activeSidebarTab === 'twinsite'
+                    ? 'bg-[#111312] text-white dark:bg-[#F4F4F5] dark:text-[#0A0B0C] shadow-sm'
+                    : 'text-[#5C635F] dark:text-[#9CA3AF] hover:text-[#111312] dark:hover:text-white'
+                }`}
+              >
+                O‘xshash joy
+              </button>
             </div>
 
-            {activeSidebarTab === 'hotspots' ? (
+            {activeSidebarTab === 'twinsite' ? (
+              <TwinSiteCalibrator />
+            ) : activeSidebarTab === 'hotspots' ? (
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[#111312] dark:text-[#FAFAFA]">

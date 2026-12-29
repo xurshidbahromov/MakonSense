@@ -71,9 +71,15 @@ export interface AnalysisContext {
   street_address?: string;
   mahalla_name?: string;
   bus_stops_count?: number;
+  parking_spots_count?: number;
+  buildings_scanned_count?: number;
   scanned_objects_count?: number;
+  osm_coverage_tier?: 'high' | 'medium' | 'sparse';
   is_live_osm?: boolean;
   live_pois_geojson?: any[];
+  walking_isochrone_geojson?: any;
+  isochrone_source?: 'osrm_foot_network' | 'urban_grid_model' | string;
+  isochrone_minutes?: number;
   financials?: FinancialForecast;
   hourly_traffic?: HourlyTrafficSlot[];
 }

@@ -95,6 +95,55 @@ interface ReverseGeocodeData {
 
 const reverseGeocodeCache = new Map<string, ReverseGeocodeData>();
 const overpassInspectionCache = new Map<string, InspectResult>();
+const isochroneCache = new Map<
+  string,
+  { feature: any; source: string; walkingMinutes: number }
+>();
+
+/**
+ * Fetches a real street-network walking isochrone polygon from the backend OSRM proxy.
+ * Falls back cleanly to null so MapView uses the deterministic urban-grid polygon.
+ */
+export async function fetchLiveWalkingIsochrone(
+  lat: number,
+  lon: number,
+  radiusMeters: number
+): Promise<{ feature: any; source: string; walkingMinutes: number } | null> {
+  const key = `${lat.toFixed(4)}_${lon.toFixed(4)}_${radiusMeters}`;
+  const cached = isochroneCache.get(key);
+  if (cached) return cached;
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3800);
+    const res = await fetch('/api/v1/spatial/isochrone', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        latitude: lat,
+        longitude: lon,
+        radius_meters: radiusMeters,
+        profile: 'foot',
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data?.feature?.geometry?.type === 'Polygon') {
+      const payload = {
+        feature: data.feature,
+        source: data.source || 'urban_grid_model',
+        walkingMinutes: Number(data.walking_minutes || Math.max(3, Math.round(radiusMeters / 80))),
+      };
+      isochroneCache.set(key, payload);
+      return payload;
+    }
+  } catch {
+    // Offline or backend unavailable — MapView gracefully uses urban-grid isochrone
+  }
+  return null;
+}
 
 /**
  * Live OpenStreetMap Nominatim Reverse Geocoder
@@ -444,13 +493,14 @@ export async function fetchLiveOsmSpatialIntelligence(
     out center tags qt 240;
   `;
 
-  const [geoIdentity, overpassData] = await Promise.all([
+  const [geoIdentity, overpassData, liveIsochrone] = await Promise.all([
     reverseGeocodeOsm(lat, lon, {
       location_label: baseLocal.context.location_label,
       district_name: baseLocal.context.district_name,
       region_name: baseLocal.context.region_name,
     }),
     queryOverpass(lat, lon, scanRadius, overpassQuery).catch(() => null),
+    fetchLiveWalkingIsochrone(lat, lon, radiusMeters).catch(() => null),
   ]);
 
   // If Overpass didn't return elements, still return baseLocal enriched with real Nominatim street/district name
@@ -464,7 +514,12 @@ export async function fetchLiveOsmSpatialIntelligence(
         region_name: geoIdentity.region_name,
         street_address: geoIdentity.street_address,
         mahalla_name: geoIdentity.mahalla_name,
-        is_live_osm: true,
+        scanned_objects_count: 0,
+        osm_coverage_tier: 'sparse',
+        is_live_osm: false,
+        walking_isochrone_geojson: liveIsochrone?.feature,
+        isochrone_source: liveIsochrone?.source || 'urban_grid_model',
+        isochrone_minutes: liveIsochrone?.walkingMinutes || Math.max(3, Math.round(radiusMeters / 80)),
       },
     };
     overpassInspectionCache.set(cacheKey, enrichedFallback);
@@ -477,8 +532,10 @@ export async function fetchLiveOsmSpatialIntelligence(
   const liveGeoJsonFeatures: any[] = [];
 
   let busStopsCount = 0;
+  let parkingSpotsCount = 0;
   let residentialUnitsFromOsm = 0;
   let commercialBuildingsCount = 0;
+  let buildingsScannedCount = 0;
   let nearestOsmSubway: { name: string; distance_meters: number; lat: number; lon: number } | null = null;
 
   for (const el of elements) {
@@ -569,9 +626,12 @@ export async function fetchLiveOsmSpatialIntelligence(
       }
     }
 
-    // 3. Check Transit (Bus stops & Subway)
+    // 3. Check Transit (Bus stops, Parking & Subway)
     if (classified.isBusStop && dist <= scanRadius) {
       busStopsCount++;
+    }
+    if ((tags.amenity || '').toLowerCase() === 'parking' && dist <= scanRadius) {
+      parkingSpotsCount++;
     }
     if (classified.isSubway && cleanName) {
       if (!nearestOsmSubway || dist < nearestOsmSubway.distance_meters) {
@@ -586,9 +646,11 @@ export async function fetchLiveOsmSpatialIntelligence(
 
     // 4. Check Buildings & Residential Density
     if (classified.isResidentialBuilding) {
+      buildingsScannedCount++;
       const unitsPerLevel = tags.building === 'apartments' || classified.buildingLevels >= 4 ? 12 : 2;
       residentialUnitsFromOsm += classified.buildingLevels * unitsPerLevel;
     } else if (tags.building) {
+      buildingsScannedCount++;
       commercialBuildingsCount++;
     }
   }
@@ -722,9 +784,16 @@ export async function fetchLiveOsmSpatialIntelligence(
       street_address: geoIdentity.street_address,
       mahalla_name: geoIdentity.mahalla_name,
       bus_stops_count: busStopsCount,
+      parking_spots_count: parkingSpotsCount,
+      buildings_scanned_count: buildingsScannedCount,
       scanned_objects_count: elements.length,
+      osm_coverage_tier:
+        elements.length >= 60 ? 'high' : elements.length >= 18 ? 'medium' : 'sparse',
       is_live_osm: true,
       live_pois_geojson: liveGeoJsonFeatures,
+      walking_isochrone_geojson: liveIsochrone?.feature,
+      isochrone_source: liveIsochrone?.source || 'urban_grid_model',
+      isochrone_minutes: liveIsochrone?.walkingMinutes || Math.max(3, Math.round(radiusMeters / 80)),
       financials: {
         ...baseFin,
         daily_foot_traffic,

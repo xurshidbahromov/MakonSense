@@ -489,21 +489,30 @@ export const MapView: React.FC = () => {
       );
     }
 
-    if (hasSelectedPoint && (activeLayers.scanRadius || showComparePinOnMap)) {
-      const walkIsochroneA = createWalkingIsochroneGeoJSON(
-        selectedCoords.latitude,
-        selectedCoords.longitude,
-        radiusMeters
+    if (hasSelectedPoint && (activeLayers.scanRadius || showComparePinOnMap || analysisStage === 'ready')) {
+      const walkIsochroneA =
+        inspection?.context?.walking_isochrone_geojson ||
+        createWalkingIsochroneGeoJSON(
+          selectedCoords.latitude,
+          selectedCoords.longitude,
+          radiusMeters
+        );
+      const isRealRoadIso = Boolean(
+        inspection?.context?.isochrone_source?.startsWith('osrm_')
       );
       layers.push(
         new GeoJsonLayer({
           id: 'scan-radius-layer',
           data: walkIsochroneA,
           filled: true,
-          getFillColor: [14, 159, 110, 26],
+          getFillColor: activeLayers.scanRadius
+            ? [14, 159, 110, 26]
+            : [14, 159, 110, 14],
           stroked: true,
-          getLineColor: [16, 185, 129, 200],
-          getLineWidth: 1.6,
+          getLineColor: isRealRoadIso
+            ? [16, 185, 129, 215]
+            : [16, 185, 129, 155],
+          getLineWidth: isRealRoadIso ? 1.8 : 1.4,
           lineWidthUnits: 'pixels',
         })
       );
@@ -719,6 +728,9 @@ export const MapView: React.FC = () => {
     transit,
     selectedCoords,
     hasSelectedPoint,
+    analysisStage,
+    inspection?.context?.walking_isochrone_geojson,
+    inspection?.context?.isochrone_source,
     compareCoords,
     showComparePinOnMap,
     highlightedPoiCoords,
