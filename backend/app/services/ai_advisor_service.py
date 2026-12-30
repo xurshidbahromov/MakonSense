@@ -161,6 +161,20 @@ def _deterministic_uzbek_advisor(question: str, ctx: Dict[str, Any]) -> Tuple[st
     return answer, followups
 
 
+def _gemini_model_candidates() -> List[str]:
+    ordered = [
+        (settings.GEMINI_MODEL or "").strip() or "gemini-flash-lite-latest",
+        "gemini-flash-lite-latest",
+        "gemini-flash-latest",
+        "gemini-3.1-flash-lite",
+    ]
+    seen = set()
+    return [m for m in ordered if m and not (m in seen or seen.add(m))]
+
+
+_RETRYABLE_STATUS_CODES = (400, 404, 429, 500, 502, 503, 504)
+
+
 async def consult_makon_ai(
     question: str,
     location_context: Dict[str, Any],
@@ -168,64 +182,76 @@ async def consult_makon_ai(
 ) -> Dict[str, Any]:
     """
     Answers founder strategy questions grounded in real spatial & financial metrics.
-    Uses Gemini API when GEMINI_API_KEY is configured, with deterministic Uzbek strategist fallback.
+    Uses Gemini API when GEMINI_API_KEY is configured, with automatic per-model fallback
+    on 404/429/503/timeout and deterministic Uzbek strategist fallback.
     """
     api_key = (settings.GEMINI_API_KEY or "").strip()
     if api_key:
-        try:
-            brief = _build_spatial_context_brief(location_context)
-            system_instruction = (
-                "Sen MakonSense AI — O‘zbekiston (Toshkent va viloyatlar) tijoriy ko‘chmas mulk, "
-                "retail va HoReCa joylashuv strategiyasi bo‘yicha tajribali B2B maslahatchisan. "
-                "Faqat o‘zbek tilida (lotin alifbosida), aniq raqamlarga tayangan, lo‘nda va amaliy javob ber "
-                "(ko‘pi bilan 4-5 ta qisqa band). Faqat quyidagi real fazoviy ma’lumotlarga tayan, uydirma raqam qo‘shma:\n\n"
-                f"{brief}"
-            )
+        brief = _build_spatial_context_brief(location_context)
+        system_instruction = (
+            "Sen MakonSense AI — O‘zbekiston (Toshkent va viloyatlar) tijoriy ko‘chmas mulk, "
+            "retail va HoReCa joylashuv strategiyasi bo‘yicha tajribali B2B maslahatchisan. "
+            "Faqat o‘zbek tilida (lotin alifbosida), aniq raqamlarga tayangan, lo‘nda va amaliy javob ber "
+            "(ko‘pi bilan 4-5 ta qisqa band). Faqat quyidagi real fazoviy ma’lumotlarga tayan, uydirma raqam qo‘shma:\n\n"
+            f"{brief}"
+        )
 
-            contents = []
-            for turn in history[-6:]:
-                role = "model" if turn.get("role") == "assistant" else "user"
-                text = (turn.get("content") or "").strip()
-                if text:
-                    contents.append({"role": role, "parts": [{"text": text}]})
-            contents.append({"role": "user", "parts": [{"text": question.strip()}]})
+        contents = []
+        for turn in history[-6:]:
+            role = "model" if turn.get("role") == "assistant" else "user"
+            text = (turn.get("content") or "").strip()
+            if text:
+                contents.append({"role": role, "parts": [{"text": text}]})
+        contents.append({"role": "user", "parts": [{"text": question.strip()}]})
 
-            url = (
-                f"https://generativelanguage.googleapis.com/v1beta/models/"
-                f"{settings.GEMINI_MODEL}:generateContent?key={api_key}"
-            )
-            async with httpx.AsyncClient(timeout=12.0) as client:
-                resp = await client.post(
-                    url,
-                    json={
-                        "system_instruction": {"parts": [{"text": system_instruction}]},
-                        "contents": contents,
-                        "generationConfig": {
-                            "temperature": 0.45,
-                            "maxOutputTokens": 480,
-                        },
-                    },
+        async with httpx.AsyncClient(timeout=12.0) as client:
+            for model_name in _gemini_model_candidates():
+                url = (
+                    f"https://generativelanguage.googleapis.com/v1beta/models/"
+                    f"{model_name}:generateContent"
                 )
-                if resp.status_code == 200:
-                    data = resp.json()
-                    candidates = data.get("candidates") or []
-                    if candidates:
-                        parts = candidates[0].get("content", {}).get("parts") or []
-                        reply_text = "".join(p.get("text", "") for p in parts).strip()
-                        if reply_text:
-                            return {
-                                "answer": reply_text,
-                                "ai_mode": f"gemini:{settings.GEMINI_MODEL}",
-                                "suggested_followups": [
-                                    "Ijara egasi bilan qancha narxga savdolashishim kerak?",
-                                    "Yaqin raqobatchilarni qanday yengish mumkin?",
-                                    "Birinchi 90 kunlik ochilish va marketing rejasi",
-                                ],
-                            }
-                else:
-                    logger.warning(f"Gemini API returned {resp.status_code}: {resp.text[:160]}")
-        except Exception as exc:
-            logger.warning(f"Gemini AI advisor fallback activated: {exc}")
+                try:
+                    resp = await client.post(
+                        url,
+                        headers={"x-goog-api-key": api_key},
+                        json={
+                            "system_instruction": {"parts": [{"text": system_instruction}]},
+                            "contents": contents,
+                            "generationConfig": {
+                                "temperature": 0.45,
+                                "maxOutputTokens": 2048,
+                            },
+                        },
+                    )
+                    if resp.status_code == 200:
+                        data = resp.json()
+                        candidates = data.get("candidates") or []
+                        if candidates:
+                            parts = candidates[0].get("content", {}).get("parts") or []
+                            reply_text = "".join(
+                                p.get("text", "") for p in parts if not p.get("thought")
+                            ).strip()
+                            if reply_text:
+                                return {
+                                    "answer": reply_text,
+                                    "ai_mode": f"gemini:{model_name}",
+                                    "suggested_followups": [
+                                        "Ijara egasi bilan qancha narxga savdolashishim kerak?",
+                                        "Yaqin raqobatchilarni qanday yengish mumkin?",
+                                        "Birinchi 90 kunlik ochilish va marketing rejasi",
+                                    ],
+                                }
+                    else:
+                        logger.warning(
+                            f"Gemini API ({model_name}) returned {resp.status_code}: {resp.text[:160]}"
+                        )
+                        if resp.status_code not in _RETRYABLE_STATUS_CODES:
+                            break
+                except Exception as exc:
+                    logger.warning(
+                        f"Gemini API ({model_name}) failed ({type(exc).__name__}): {exc}"
+                    )
+                    continue
 
     answer, followups = _deterministic_uzbek_advisor(question, location_context)
     return {
@@ -949,60 +975,71 @@ async def audit_storefront_vision(
             + (f"Mijoz izohi: {notes}\n" if notes else "")
         )
 
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{settings.GEMINI_MODEL}:generateContent?key={api_key}"
-        )
-        try:
-            async with httpx.AsyncClient(timeout=18.0) as client:
-                resp = await client.post(
-                    url,
-                    json={
-                        "contents": [
-                            {
-                                "role": "user",
-                                "parts": [
-                                    {"text": prompt},
-                                    {
-                                        "inline_data": {
-                                            "mime_type": final_mime,
-                                            "data": clean_b64,
-                                        }
-                                    },
-                                ],
-                            }
-                        ],
-                        "generationConfig": {
-                            "temperature": 0.3,
-                            "maxOutputTokens": 600,
-                            "responseMimeType": "application/json",
-                        },
-                    },
+        async with httpx.AsyncClient(timeout=18.0) as client:
+            for model_name in _gemini_model_candidates():
+                url = (
+                    f"https://generativelanguage.googleapis.com/v1beta/models/"
+                    f"{model_name}:generateContent"
                 )
-                if resp.status_code == 200:
-                    data = resp.json()
-                    candidates = data.get("candidates") or []
-                    if candidates:
-                        parts = candidates[0].get("content", {}).get("parts") or []
-                        raw_text = "".join(p.get("text", "") for p in parts).strip()
-                        raw_text = re.sub(r"^```json\s*|\s*```$", "", raw_text)
-                        parsed = json.loads(raw_text)
-                        return {
-                            "ai_mode": f"gemini-vision:{settings.GEMINI_MODEL}",
-                            "vision_active": True,
-                            "overall_score": int(max(0, min(100, parsed.get("overall_score", 72)))),
-                            "visibility_score": int(max(0, min(100, parsed.get("visibility_score", 72)))),
-                            "signage_score": int(max(0, min(100, parsed.get("signage_score", 70)))),
-                            "parking_access_score": int(max(0, min(100, parsed.get("parking_access_score", 65)))),
-                            "pedestrian_appeal_score": int(max(0, min(100, parsed.get("pedestrian_appeal_score", 75)))),
-                            "verdict": str(parsed.get("verdict") or "Fasad vizual auditi yakunlandi."),
-                            "strengths": list(parsed.get("strengths") or [])[:4],
-                            "risks": list(parsed.get("risks") or [])[:4],
-                            "action_items": list(parsed.get("action_items") or [])[:4],
-                        }
-                else:
-                    logger.warning(f"Gemini Vision returned {resp.status_code}: {resp.text[:160]}")
-        except Exception as exc:
-            logger.warning(f"Gemini Vision fallback activated: {exc}")
+                try:
+                    resp = await client.post(
+                        url,
+                        headers={"x-goog-api-key": api_key},
+                        json={
+                            "contents": [
+                                {
+                                    "role": "user",
+                                    "parts": [
+                                        {"text": prompt},
+                                        {
+                                            "inline_data": {
+                                                "mime_type": final_mime,
+                                                "data": clean_b64,
+                                            }
+                                        },
+                                    ],
+                                }
+                            ],
+                            "generationConfig": {
+                                "temperature": 0.3,
+                                "maxOutputTokens": 2048,
+                                "responseMimeType": "application/json",
+                            },
+                        },
+                    )
+                    if resp.status_code == 200:
+                        data = resp.json()
+                        candidates = data.get("candidates") or []
+                        if candidates:
+                            parts = candidates[0].get("content", {}).get("parts") or []
+                            raw_text = "".join(
+                                p.get("text", "") for p in parts if not p.get("thought")
+                            ).strip()
+                            raw_text = re.sub(r"^```json\s*|\s*```$", "", raw_text)
+                            parsed = json.loads(raw_text)
+                            return {
+                                "ai_mode": f"gemini-vision:{model_name}",
+                                "vision_active": True,
+                                "overall_score": int(max(0, min(100, parsed.get("overall_score", 72)))),
+                                "visibility_score": int(max(0, min(100, parsed.get("visibility_score", 72)))),
+                                "signage_score": int(max(0, min(100, parsed.get("signage_score", 70)))),
+                                "parking_access_score": int(max(0, min(100, parsed.get("parking_access_score", 65)))),
+                                "pedestrian_appeal_score": int(max(0, min(100, parsed.get("pedestrian_appeal_score", 75)))),
+                                "verdict": str(parsed.get("verdict") or "Fasad vizual auditi yakunlandi."),
+                                "strengths": list(parsed.get("strengths") or [])[:4],
+                                "risks": list(parsed.get("risks") or [])[:4],
+                                "action_items": list(parsed.get("action_items") or [])[:4],
+                            }
+                    else:
+                        logger.warning(
+                            f"Gemini Vision ({model_name}) returned {resp.status_code}: {resp.text[:160]}"
+                        )
+                        if resp.status_code not in _RETRYABLE_STATUS_CODES:
+                            break
+                except Exception as exc:
+                    logger.warning(
+                        f"Gemini Vision ({model_name}) failed ({type(exc).__name__}): {exc}"
+                    )
+                    continue
 
     return _spatial_visibility_checklist_fallback(location_context, notes, has_image)

@@ -72,7 +72,7 @@ services:
       ALLOW_SANDBOX_PAYMENT_CONFIRM: ${ALLOW_SANDBOX_PAYMENT_CONFIRM:-false}
       RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-flash-lite-latest}
     networks:
       - makon-network
     healthcheck:

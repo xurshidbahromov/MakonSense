@@ -47,7 +47,7 @@ class Settings(BaseSettings):
 
     # Gemini AI Strategic Consultant (optional; falls back to spatial rule engine if unset)
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
-    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest")
 
     # Freemium Quotas
     FREE_DAILY_SCANS: int = 10
@@ -82,7 +82,7 @@ class Settings(BaseSettings):
         )
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(".env", "../.env"),
         env_file_encoding="utf-8",
         case_sensitive=True,
         extra="ignore",
