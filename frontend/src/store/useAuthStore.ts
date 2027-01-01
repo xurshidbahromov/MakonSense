@@ -6,8 +6,9 @@ export interface UserProfile {
   name: string;
   emailOrPhone: string;
   businessCategory?: string;
-  role: 'owner' | 'analyst' | 'investor';
+  role: 'owner' | 'analyst' | 'investor' | 'admin';
   plan?: 'free' | 'pro' | 'enterprise';
+  isAdmin?: boolean;
   createdAt: string;
 }
 

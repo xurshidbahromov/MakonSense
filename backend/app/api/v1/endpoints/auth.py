@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.database import get_app_db
 from app.core.security import (
     create_access_token,
@@ -29,6 +30,11 @@ def _normalize_identifier(identifier: str) -> str:
     return cleaned.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
 
 
+def is_admin_user(user: User) -> bool:
+    ident = (user.email_or_phone or "").strip().lower().replace(" ", "")
+    return user.role == "admin" or ident in settings.admin_identifier_set
+
+
 def _to_user_profile(user: User) -> UserProfileResponse:
     return UserProfileResponse(
         id=user.id,
@@ -37,6 +43,7 @@ def _to_user_profile(user: User) -> UserProfileResponse:
         businessCategory=user.business_category,
         role=user.role,
         plan=user.plan,
+        isAdmin=is_admin_user(user),
         createdAt=user.created_at.isoformat() if user.created_at else "",
     )
 

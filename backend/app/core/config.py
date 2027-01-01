@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     )
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
+    # Comma-separated emails/phones granted Founder Admin Dashboard (/admin) access
+    ADMIN_IDENTIFIERS: str = os.getenv("ADMIN_IDENTIFIERS", "")
 
     # Payment webhook & sandbox confirmation safety
     BILLING_WEBHOOK_SECRET: str = os.getenv("BILLING_WEBHOOK_SECRET", "")
@@ -80,6 +82,15 @@ class Settings(BaseSettings):
             and "change-this" not in key.lower()
             and "makonsense-dev-secret" not in key.lower()
         )
+
+    @property
+    def admin_identifier_set(self) -> set[str]:
+        raw = self.ADMIN_IDENTIFIERS or ""
+        return {
+            item.strip().lower().replace(" ", "")
+            for item in raw.split(",")
+            if item.strip()
+        }
 
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"),

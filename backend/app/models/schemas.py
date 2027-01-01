@@ -120,6 +120,7 @@ class UserProfileResponse(BaseModel):
     businessCategory: str
     role: str
     plan: str
+    isAdmin: bool = False
     createdAt: str
 
 

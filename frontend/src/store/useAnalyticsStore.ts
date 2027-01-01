@@ -18,7 +18,7 @@ import { apiRequest, getStoredAuthToken } from '../utils/apiClient';
 import { useBillingStore } from './useBillingStore';
 import { getCategoryLabelUz } from '../utils/categoryLabels';
 
-export type AppViewMode = 'landing' | 'app' | 'auth' | 'report';
+export type AppViewMode = 'landing' | 'app' | 'auth' | 'report' | 'admin';
 export type WorkspaceMode = 'home' | 'map';
 export type AnalysisStage = 'idle' | 'configuring' | 'analyzing' | 'ready';
 
@@ -50,6 +50,9 @@ function resolveRouteFromWindow(): { view: AppViewMode; reportId: string | null 
   if (pathname === '/auth') {
     return { view: 'auth', reportId: null };
   }
+  if (pathname === '/admin') {
+    return { view: 'admin', reportId: null };
+  }
   return { view: 'landing', reportId: null };
 }
 
@@ -58,6 +61,7 @@ function pushUrlForView(view: AppViewMode, reportId?: string | null) {
   let targetPath = '/';
   if (view === 'app') targetPath = '/app';
   else if (view === 'auth') targetPath = '/auth';
+  else if (view === 'admin') targetPath = '/admin';
   else if (view === 'report' && reportId) targetPath = `/report/${reportId}`;
 
   if (window.location.pathname !== targetPath || window.location.hash) {

@@ -10,6 +10,7 @@ import { useT } from './store/useLanguageStore';
 const WorkspaceView = lazy(() => import('./components/workspace/WorkspaceView'));
 const AuthPage = lazy(() => import('./components/auth/AuthPage'));
 const SharedReportPage = lazy(() => import('./components/report/SharedReportPage'));
+const AdminDashboard = lazy(() => import('./components/admin/AdminDashboard'));
 
 export const App: React.FC = () => {
   const { currentView, sharedReportId, syncRouteFromWindow, syncSavedLocationsFromServer } =
@@ -57,6 +58,23 @@ export const App: React.FC = () => {
           }
         >
           <AuthPage />
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
+
+  if (currentView === 'admin') {
+    return (
+      <ErrorBoundary>
+        <Suspense
+          fallback={
+            <MakonScreenLoader
+              label="Founder Admin paneli yuklanmoqda..."
+              sublabel="MakonSense Operations"
+            />
+          }
+        >
+          <AdminDashboard />
         </Suspense>
       </ErrorBoundary>
     );
